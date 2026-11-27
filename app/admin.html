@@ -174,7 +174,7 @@ function checkNew(){ const n=D.getOrders().filter(o=>o.status==='received').leng
 window.addEventListener('storage',e=>{ if(e.key&&e.key.startsWith('qasr_')){ checkNew(); if(S.page==='orders'){ orders(); } renderNav(); } });
 document.addEventListener('qasr:sync',()=>{ checkNew(); if(S.page==='orders') orders(); renderNav(); });
 setInterval(()=>{ checkNew(); if(S.page==='orders') orders(); },D.cloud?30000:8000);
-async function boot(){ const u=await D.auth.user(); if(!u){ $('#login').hidden=false; return; } $('#login').hidden=true; $('#whoName').textContent=u.email||'staff'; $('#whoAv').textContent=(u.email||'S')[0].toUpperCase();
+async function boot(){ const u=await D.auth.user(); if(!u){ $('#login').hidden=false; return; } if(!(await D.auth.isStaff())){ $('#login').hidden=false; $('#lErr').textContent=L({en:'This account is not on the staff list. Ask the owner to add it.',ar:'هذا الحساب ليس ضمن قائمة الموظفين. اطلب من المالك إضافته.'}); await D.auth.signOut(); return; } $('#login').hidden=true; $('#whoName').textContent=u.email||'staff'; $('#whoAv').textContent=(u.email||'S')[0].toUpperCase();
   await Promise.all([D.syncConfig(),D.syncOrders(),D.syncCustomers()]); lastNew=D.getOrders().filter(o=>o.status==='received').length; D.subscribeOrders(); setInterval(()=>D.syncOrders(),60000); render(); }
 $('#loginForm').onsubmit=async e=>{ e.preventDefault(); $('#lGo').disabled=true; $('#lErr').textContent=''; const {error}=await D.auth.signIn($('#lEmail').value.trim(),$('#lPass').value); $('#lGo').disabled=false; if(error){ $('#lErr').textContent=error.message; return; } boot(); };
 $('#signOut').onclick=async e=>{ e.preventDefault(); await D.auth.signOut(); location.reload(); };

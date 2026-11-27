@@ -213,7 +213,9 @@ window.QASR = (function () {
   // Staff: load everything + live updates. Customer: only the ids this device placed.
   async function syncOrders(ids) {
     if (!sb) return;
-    if (ids) { if (!ids.length) return; const { data, error } = await sb.rpc('my_orders', { ids }); if (!error) mergeRows(data); return; }
+    if (ids) { const { data: sess } = await sb.auth.getSession();
+      if (sess && sess.session) { const { data, error } = await sb.from('orders').select('*').order('ts', { ascending: false }).limit(200); if (!error) { mergeRows(data); (data || []).forEach(r => { if (!ids.includes(r.id)) ids.push(r.id); }); save('qasr_my_orders', ids); } }
+      if (!ids.length) return; const { data, error } = await sb.rpc('my_orders', { ids }); if (!error) mergeRows(data); return; }
     const { data, error } = await sb.from('orders').select('*').order('ts', { ascending: false }).limit(1000);
     if (!error) { ORDERS = data.map(fromRow); save(KEY, ORDERS); emit(); }
   }
@@ -258,6 +260,7 @@ window.QASR = (function () {
 
   // ---- Staff auth ----
   const auth = {
+    async isStaff() { if (!sb) return true; const { data, error } = await sb.rpc('is_staff'); return !error && data === true; },
     async user() { if (!sb) return { email: 'local@device' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async signIn(email, password) { if (!sb) return { error: null }; return sb.auth.signInWithPassword({ email, password }); },
     async signOut() { if (sb) await sb.auth.signOut(); },
