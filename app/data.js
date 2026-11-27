@@ -204,7 +204,7 @@ window.QASR = (function () {
   function getOrders() { return ORDERS; }
   function setOrders(o) { ORDERS = o; save(KEY, o); emit(); }
   function addOrder(order) { ORDERS = [order, ...ORDERS]; save(KEY, ORDERS); emit();
-    if (sb) sb.from('orders').insert(toRow(order)).then(({ error }) => { if (error) console.warn('order insert', error); });
+    if (sb) sb.from('orders').insert(toRow(order)).then(({ error }) => { if (error) console.warn('order insert', error); else fetch('https://qasralhalaweyat.com/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order.id }), keepalive: true }).catch(() => {}); });
     return order; }
   function updateOrder(id, patch) { ORDERS = ORDERS.map(x => x.id === id ? { ...x, ...patch } : x); save(KEY, ORDERS); emit();
     const o = ORDERS.find(x => x.id === id);
