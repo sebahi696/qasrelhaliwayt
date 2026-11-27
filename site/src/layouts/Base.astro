@@ -33,7 +33,7 @@ const nav = [['menu', 'nav_menu'], ['shop', 'nav_shop'], ['branches', 'nav_branc
 <meta name="theme-color" content="#FBF7F0">
 <link rel="icon" href={`${base}/img/menu/icon-192.png`}><link rel="apple-touch-icon" href={`${base}/img/menu/icon-192.png`}>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap"></noscript>
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {jsonld.map(j => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
 <script is:inline define:vars={{ lang, base }}>window.QS = { lang, base };</script>
@@ -49,7 +49,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .wrap{max-width:var(--w);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep);font-weight:800} [dir=rtl] .eyebrow{letter-spacing:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;transition:transform .15s,filter .15s;white-space:nowrap}
-.btn:hover{filter:brightness(1.05)} .btn:active{transform:scale(.98)} .btn.p{background:var(--indigo);color:#fff} .btn.g{background:linear-gradient(135deg,#C6903A,var(--gold-deep));color:#fff} .btn.o{background:var(--paper);border:1.5px solid var(--line)} .btn.wa{background:#25D366;color:#fff} .btn.sm{height:40px;padding:0 14px;font-size:14px;border-radius:11px}
+.btn:hover{filter:brightness(1.05)} .btn:active{transform:scale(.98)} .btn.p{background:var(--indigo);color:#fff} .btn.g{background:linear-gradient(135deg,#9C6A1A,#7A5214);color:#fff} .btn.o{background:var(--paper);border:1.5px solid var(--line)} .btn.wa{background:#25D366;color:#fff} .btn.sm{height:40px;padding:0 14px;font-size:14px;border-radius:11px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--gold-soft);color:var(--gold-deep)} .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.ind{background:var(--indigo-soft);color:var(--indigo)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:22px}
 .muted{color:var(--muted)} .money{font-variant-numeric:tabular-nums}
@@ -95,11 +95,11 @@ footer{background:var(--indigo-deep);color:#C9C4DA;margin-top:70px;padding:50px 
 </head>
 <body data-lang={lang} data-base={base} data-wa={wa}>
 <header class="top"><div class="wrap">
-  <a class="logo" href={url(lang, '')}><img src={`${base}/img/menu/mark.png`} alt="" width="34" height="40"><span><b>{t(lang,'brand')}</b><small>{t(lang,'brandAr')}</small></span></a>
+  <a class="logo" href={url(lang, '')}><img src={`${base}/img/menu/mark-sm.webp`} alt="" width="34" height="36"><span><b>{t(lang,'brand')}</b><small>{t(lang,'brandAr')}</small></span></a>
   <nav class="main" id="mainNav">{nav.map(([p,k]) => <a href={url(lang,p)} aria-current={path.split('/')[0]===p?'page':undefined}>{t(lang,k as any)}</a>)}<a href={`${base}/app/`} class="btn p sm" style="margin-inline-start:8px">{t(lang,'nav_app')}</a></nav>
   <div class="hdr-actions">
     <a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a>
-    <button class="cartbtn" id="cartBtn" aria-label={t(lang,'cart')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><i id="cartN" hidden>0</i></button>
+    <button class="cartbtn" id="cartBtn" title={t(lang,'cart')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><i id="cartN" hidden>0</i></button>
     <button class="burger" id="burger" aria-label="Menu">☰</button>
   </div>
 </div></header>
@@ -107,7 +107,7 @@ footer{background:var(--indigo-deep);color:#C9C4DA;margin-top:70px;padding:50px 
 <slot />
 
 <footer><div class="wrap">
-  <div><a class="logo" href={url(lang,'')} style="margin-bottom:12px"><img src={`${base}/img/menu/mark_white.png`} alt="" width="34" height="40"><span><b style="color:#fff">{t(lang,'brand')}</b><small>{t(lang,'brandAr')}</small></span></a><p style="font-size:14px;max-width:34ch;margin:0">{t(lang,'tagline')}. Malla · Corniche El Mazraa · Aramoun.</p></div>
+  <div><a class="logo" href={url(lang,'')} style="margin-bottom:12px"><img src={`${base}/img/menu/mark_white-sm.webp`} alt="" width="34" height="40"><span><b style="color:#fff">{t(lang,'brand')}</b><small>{t(lang,'brandAr')}</small></span></a><p style="font-size:14px;max-width:34ch;margin:0">{t(lang,'tagline')}. Malla · Corniche El Mazraa · Aramoun.</p></div>
   <div><h4>{t(lang,'nav_menu')}</h4>{menu.categories.map(c => <a href={url(lang,`menu/${c.id}`)}>{(c.name as any)[lang]}</a>)}</div>
   <div><h4>{t(lang,'nav_shop')}</h4><a href={url(lang,'shop')}>{t(lang,'shop_title')}</a><a href={url(lang,'shipping')}>{t(lang,'shipping_title')}</a><a href={url(lang,'branches')}>{t(lang,'nav_branches')}</a><a href={url(lang,'about')}>{t(lang,'nav_about')}</a><a href={url(lang,'contact')}>{t(lang,'nav_contact')}</a></div>
   <div><h4>{t(lang,'follow')}</h4><a href="https://www.instagram.com/qasralhalaweyat/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/QasrAlHalaweyat/" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@qasralhalaweyat" target="_blank" rel="noopener">TikTok</a><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener">WhatsApp</a><a href={`${base}/app/`}>{t(lang,'nav_app')}</a></div>

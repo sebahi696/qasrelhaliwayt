@@ -1,4 +1,5 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qasr Al Halaweyat</title>
@@ -230,7 +231,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
   <div class="phone" id="phone">
     <!-- SPLASH -->
     <section class="screen on" id="splash">
-      <img class="arch" src="img/mark.png" alt="">
+      <img class="arch" src="img/mark.webp" alt="" width="572" height="600">
       <div class="word"><div class="disp">Qasr Al-Halaweyat</div><div class="ar">قصر الحلويات العربية</div></div>
       <div class="line"></div>
       <div class="since">Tripoli heritage · Beirut since 1980</div>
@@ -240,7 +241,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 
     <!-- AUTH -->
     <section class="screen" id="auth">
-      <div class="hero-arch"><img src="img/mark_white.png" alt=""></div>
+      <div class="hero-arch"><img src="img/mark_white.webp" alt="" width="572" height="600"></div>
       <div class="scroll pad" style="padding-top:0;padding-bottom:24px">
         <div style="position:relative;z-index:1">
           <div class="card" style="padding:18px 16px 16px">
@@ -263,7 +264,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 
     <!-- MODE / BRANCH -->
     <section class="screen" id="mode">
-      <div class="hero-arch"><img src="img/mark_white.png" alt=""></div>
+      <div class="hero-arch"><img src="img/mark_white.webp" alt="" width="572" height="600"></div>
       <div class="scroll pad" style="padding-top:0;padding-bottom:24px">
         <div style="position:relative;z-index:1">
           <div class="card" style="padding:18px 16px 16px">
@@ -293,7 +294,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
     <section class="screen" id="home">
       <div class="scroll pad" id="homeScroll">
         <div class="topbar" style="padding-left:0;padding-right:0">
-          <div class="brandbar grow"><img class="mark" src="img/mark.png" alt=""><div><div class="where" id="whereLbl"></div><button class="bname" id="changeBranch"><span id="bnameTx"></span> <span style="color:var(--gold)">▾</span></button></div></div>
+          <div class="brandbar grow"><img class="mark" src="img/mark-sm.webp" alt="" width="40" height="42"><div><div class="where" id="whereLbl"></div><button class="bname" id="changeBranch"><span id="bnameTx"></span> <span style="color:var(--gold)">▾</span></button></div></div>
           <button class="iconbtn" id="langBtn" aria-label="Language"><b id="langTx" style="font-size:13px">ع</b></button>
         </div>
         <div class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" data-ph="search"><button class="clear" id="qClear" aria-label="Clear">✕</button></div>
@@ -453,7 +454,7 @@ const t = k => T[S.lang][k] ?? k, L = o => o ? (o[S.lang] || o.en) : '';
 const fmt = D.money;
 
 function applyLang(){
-  document.documentElement.dir = S.lang==='ar'?'rtl':'ltr'; document.body.classList.toggle('ar',S.lang==='ar');
+  document.documentElement.dir = S.lang==='ar'?'rtl':'ltr'; document.documentElement.lang=S.lang; document.body.classList.toggle('ar',S.lang==='ar');
   $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t)); $$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
   $('#langTx').textContent = S.lang==='ar'?'EN':'ع';
   D.save('qasr_lang',S.lang);
@@ -690,3 +691,4 @@ const setOnline=()=>$('#offline').classList.toggle('show',!navigator.onLine); wi
 const savedBranch=D.load('qasr_branch',null), savedMode=D.load('qasr_mode',null), savedCountry=D.load('qasr_country',null); if(savedLang&&location.hash!=='#fresh'&&((savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||(savedMode==='intl'&&savedCountry&&D.intl.countries.some(c=>c.code===savedCountry&&c.enabled)))){ S.mode=savedMode; S.branch=savedMode==='lb'?savedBranch:null; if(savedCountry) S.country=savedCountry; setTimeout(()=>{ enterHome(); if(location.hash==='#orders') go('orders'); },900); }
 })();
 </script>
+</html>

@@ -12,7 +12,7 @@ const wa = (b: any) => `https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'
 const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org', '@type': 'Bakery', name: `Qasr Al Halaweyat – ${b.name.en}`, image: `${Astro.site}img/menu/gallery2.webp`, telephone: '+961 ' + b.phone.replace(/^0/, ''), address: { '@type': 'PostalAddress', streetAddress: b.area.en, addressLocality: 'Beirut', addressCountry: 'LB' }, geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng }, servesCuisine: 'Lebanese sweets', priceRange: '$', url: Astro.site }));
 ---
 <Base lang={lang} title={t(lang,'brand')} description={t(lang,'hero_sub')} path="" jsonld={jsonld}>
-<section class="hero"><div class="bg" style={`background-image:url(${base}/img/menu/gallery3.webp)`}></div><img class="arch" src={`${base}/img/menu/mark_white.png`} alt="">
+<section class="hero"><div class="bg" style={`background-image:url(${base}/img/menu/gallery3.webp)`}></div><img class="arch" src={`${base}/img/menu/mark_white.webp`} alt="">
   <div class="wrap"><div class="eyebrow">{t(lang,'hero_eyebrow')}</div><h1 class="disp">{t(lang,'hero_title')}</h1><p>{t(lang,'hero_sub')}</p>
   <div class="row"><a class="btn g" href={`${base}/app/`}>{t(lang,'cta_app')}</a><a class="btn wa" href={wa(menu.branches[0])} target="_blank" rel="noopener">💬 {t(lang,'cta_whatsapp')}</a><a class="btn o" href={u('shop')} style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff">✈️ {t(lang,'cta_shop')}</a></div></div>
 </section>
