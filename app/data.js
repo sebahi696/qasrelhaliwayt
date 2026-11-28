@@ -2,12 +2,12 @@
 window.QASR = (function () {
   const branches = [
     { id: 'malla', name: { en: 'Malla · Beirut', ar: 'الملا · بيروت' }, area: { en: 'Algeria St, Sanayeh / Aisha Bakkar', ar: 'شارع الجزائر، الصنائع / عائشة بكار' },
-      phone: '01 745 752', wa: '9613215616', hours: { en: 'Mon–Sat 5:30 AM – 9 PM · Sun until 1 PM', ar: 'الإثنين–السبت ٥:٣٠ ص – ٩ م · الأحد حتى ١ م' },
+      phone: '01 745 752', wa: '9613215616', hours: { en: 'Daily 6 AM – 10 PM', ar: 'يومياً ٦ ص – ١٠ م' },
       open: true, paused: false, deliveryFee: 1.67, minOrder: 5, eta: '25–35 min', lat: 33.8906, lng: 35.4893, main: true,
       zones: ['Hamra', 'Sanayeh', 'Verdun', 'Ras Beirut', 'Ain El Mreisseh', 'Mazraa', 'Tallet El Khayat', 'Koraytem', 'Manara'] },
     { id: 'mazraa', name: { en: 'Corniche El Mazraa', ar: 'كورنيش المزرعة' }, area: { en: 'Corniche El Mazraa, Beirut', ar: 'كورنيش المزرعة، بيروت' },
       phone: '01 818 161', wa: '9613215616', hours: { en: 'Daily 6 AM – 10 PM', ar: 'يومياً ٦ ص – ١٠ م' },
-      open: true, paused: false, deliveryFee: 2.0, minOrder: 5, eta: '30–40 min', lat: 33.8778, lng: 35.4960,
+      open: false, paused: false, deliveryFee: 2.0, minOrder: 5, eta: '30–40 min', lat: 33.8778, lng: 35.4960, note: { en: 'Temporarily closed — order from Malla', ar: 'مغلق مؤقتاً — اطلب من فرع الملا' },
       zones: ['Mazraa', 'Barbir', 'Tarik El Jdideh', 'Bachoura', 'Mar Elias', 'Dahye (Ghobeiry)', 'Chiyah'] },
     { id: 'aramoun', name: { en: 'Aramoun · Choueifat', ar: 'عرمون · الشويفات' }, area: { en: 'Aramoun main road, Choueifat', ar: 'طريق عرمون العام، الشويفات' },
       phone: '05 810 404', wa: '9613215616', hours: { en: 'Daily 7 AM – 10 PM', ar: 'يومياً ٧ ص – ١٠ م' },
@@ -145,7 +145,7 @@ window.QASR = (function () {
 
   const banners = [
     { id: 'b1', img: 'img/gallery3.webp', title: { en: 'Baklawa by the tray', ar: 'بقلاوة بالصينية' }, sub: { en: 'Mixed trays from $11.11 / ½ kg', ar: 'صواني مشكلة من ١١.١١$ / نص كيلو' }, active: true, link: 'baklawa' },
-    { id: 'b2', img: 'img/gallery2.webp', title: { en: 'Halawet El Jibn, fresh every morning', ar: 'حلاوة الجبن طازجة كل صباح' }, sub: { en: 'From 5:30 AM at Malla', ar: 'من ٥:٣٠ صباحاً في الملا' }, active: true, link: 'platters' },
+    { id: 'b2', img: 'img/gallery2.webp', title: { en: 'Halawet El Jibn, fresh every morning', ar: 'حلاوة الجبن طازجة كل صباح' }, sub: { en: 'From 6 AM at Malla', ar: 'من ٦ صباحاً في الملا' }, active: true, link: 'platters' },
     { id: 'b3', img: 'img/gallery1.webp', title: { en: '10% off delivery orders', ar: 'خصم ١٠٪ على طلبات التوصيل' }, sub: { en: 'Applied automatically at checkout', ar: 'يُطبّق تلقائياً عند الدفع' }, active: true, link: 'knefeh' },
   ];
 

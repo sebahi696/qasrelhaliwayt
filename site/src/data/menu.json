@@ -1238,8 +1238,8 @@
    "phone": "01 745 752",
    "wa": "9613215616",
    "hours": {
-    "en": "Mon–Sat 5:30 AM – 9 PM · Sun until 1 PM",
-    "ar": "الإثنين–السبت ٥:٣٠ ص – ٩ م · الأحد حتى ١ م"
+    "en": "Daily 6 AM – 10 PM",
+    "ar": "يومياً ٦ ص – ١٠ م"
    },
    "open": true,
    "paused": false,
@@ -1277,7 +1277,7 @@
     "en": "Daily 6 AM – 10 PM",
     "ar": "يومياً ٦ ص – ١٠ م"
    },
-   "open": true,
+   "open": false,
    "paused": false,
    "deliveryFee": 2,
    "minOrder": 5,
@@ -1292,7 +1292,11 @@
     "Mar Elias",
     "Dahye (Ghobeiry)",
     "Chiyah"
-   ]
+   ],
+   "note": {
+    "en": "Temporarily closed",
+    "ar": "مغلق مؤقتاً"
+   }
   },
   {
    "id": "aramoun",
@@ -1506,8 +1510,8 @@
     "ar": "حلاوة الجبن طازجة كل صباح"
    },
    "sub": {
-    "en": "From 5:30 AM at Malla",
-    "ar": "من ٥:٣٠ صباحاً في الملا"
+    "en": "From 6 AM at Malla",
+    "ar": "من ٦ صباحاً في الملا"
    },
    "active": true,
    "link": "platters"
