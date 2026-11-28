@@ -350,6 +350,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
             <div class="field" id="areaField"><label data-t="area"></label><select id="cArea"></select></div>
             <div class="field" id="cityField" hidden><label data-t="city"></label><input id="cCity"></div>
             <div class="field"><label data-t="street"></label><input id="cStreet" data-ph="streetPh"></div>
+            <button class="btn o" type="button" id="shareLoc" style="justify-content:flex-start;gap:8px;height:46px"><span>📍</span><span id="shareLocT"></span></button>
             <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr">
               <div class="field"><label data-t="building"></label><input id="cBldg"></div>
               <div class="field"><label id="floorLbl" data-t="floor"></label><input id="cFloor"></div>
@@ -453,7 +454,7 @@ const S = { lang:'en', mode:null, branch:null, country:D.load('qasr_country','AE
 const t = k => T[S.lang][k] ?? k, L = o => o ? (o[S.lang] || o.en) : '';
 const fmt = D.money;
 
-function applyLang(){
+function applyLang(){ if(typeof shareLocUI==='function') setTimeout(shareLocUI,0);
   document.documentElement.dir = S.lang==='ar'?'rtl':'ltr'; document.documentElement.lang=S.lang; document.body.classList.toggle('ar',S.lang==='ar');
   $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t)); $$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
   $('#langTx').textContent = S.lang==='ar'?'EN':'ع';
@@ -495,6 +496,9 @@ function renderBranches(){
 }
 $('#modeLb').onclick=()=>{ $('#modeLb').classList.add('sel');$('#modeIntl').classList.remove('sel'); $('#intlPick').hidden=true; $('#branchList').hidden=false; renderBranches(); $('#branchList').scrollIntoView({behavior:'smooth',block:'start'}); };
 $('#modeIntl').onclick=()=>{ $('#modeIntl').classList.add('sel');$('#modeLb').classList.remove('sel'); $('#branchList').hidden=true; $('#intlPick').hidden=false; renderCountry(); $('#intlPick').scrollIntoView({behavior:'smooth',block:'start'}); };
+function shareLocUI(){ const b=$('#shareLoc'); if(!b) return; const tt=$('#shareLocT'); b.classList.toggle('ok',!!S.geo); tt.textContent=S.geo?(S.lang==='ar'?'تم تحديد موقعك ✓ (اضغط للتحديث)':'Location pinned ✓ (tap to refresh)'):(S.lang==='ar'?'شارك موقعي مع السائق':'Share my location with the driver'); }
+$('#shareLoc').onclick=()=>{ const b=$('#shareLoc'); if(!navigator.geolocation){ toast(t('locUnavailable')); return; } b.disabled=true; $('#shareLocT').textContent=t('findingYou'); navigator.geolocation.getCurrentPosition(pos=>{ S.geo={lat:+pos.coords.latitude.toFixed(6),lng:+pos.coords.longitude.toFixed(6),acc:Math.round(pos.coords.accuracy||0)}; b.disabled=false; shareLocUI(); toast(t('locFound')); },()=>{ b.disabled=false; shareLocUI(); toast(t('locUnavailable')); },{enableHighAccuracy:true,timeout:10000,maximumAge:0}); };
+shareLocUI();
 $('#locate').onclick=()=>{ const btn=$('#locate'); btn.disabled=true; btn.innerHTML='📍 '+t('findingYou'); const done=(lat,lng,msg)=>{ S.me={lat,lng}; btn.disabled=false; btn.innerHTML='📍 <span>'+t('useLoc')+'</span>'; toast(msg); renderBranches(); }; if(!navigator.geolocation){ done(33.8938,35.5018,t('locUnavailable')); return; } navigator.geolocation.getCurrentPosition(pos=>done(pos.coords.latitude,pos.coords.longitude,t('locFound')),()=>done(33.8938,35.5018,t('locUnavailable')),{timeout:6000,maximumAge:60000}); };
 function renderCountry(){
   const sel=$('#country'); sel.innerHTML=D.liveCountries().filter(c=>c.enabled).map(c=>`<option value="${c.code}" ${c.code===S.country?'selected':''}>${c.flag} ${L(c.name)}</option>`).join('');
@@ -616,7 +620,7 @@ $('#placeOrder').onclick=()=>{
   S.user.name=name; S.user.phone=phone; if(intl) S.user.email=$('#cEmail').value.trim(); D.save('qasr_user',S.user); if(needAddr) D.save('qasr_addr',{street:$('#cStreet').value,bldg:$('#cBldg').value,floor:$('#cFloor').value,area:$('#cArea').value});
   const f=fees(); const id='Q'+String(Date.now()).slice(-7)+String(Math.floor(Math.random()*10));
   const order={id,ts:Date.now(),status:'received',branch:intl?'intl':S.branch,type:intl?'intl':S.type,country:intl?S.country:undefined,city:intl?$('#cCity').value.trim():undefined,postal:intl?$('#cFloor').value.trim():undefined,weight:intl?Math.max(1,Math.ceil(cartWeight())):undefined,
-    lines:S.cart.map(l=>({id:l.id,qty:l.qty,opts:l.opts,price:l.unit,note:l.note})),customer:{name,phone,email:intl?$('#cEmail').value.trim():(S.user.email||''),verified:S.user.verified,address:addr},eta:intl?etaRange(country().days):undefined,notes:$('#cNotes').value,
+    lines:S.cart.map(l=>({id:l.id,qty:l.qty,opts:l.opts,price:l.unit,note:l.note})),customer:{name,phone,email:intl?$('#cEmail').value.trim():(S.user.email||''),verified:S.user.verified,address:addr,geo:(!intl&&S.type==='delivery'&&S.geo)?S.geo:undefined},eta:intl?etaRange(country().days):undefined,notes:$('#cNotes').value,
     subtotal:f.sub,delivery:intl?f.ship:f.del,discount:f.disc,total:f.total,pay:S.pay,promo:S.promo?.code,source:'app'};
   if(!S.user.phone&&phone){ S.user.phone=phone; D.save('qasr_user',S.user); } D.addOrder(order); S.myOrders.unshift(id); D.save('qasr_my_orders',S.myOrders); S.user.points+=f.earn; D.save('qasr_user',S.user); D.upsertCustomer({...S.user,source:S.user.source||'app'});
   S.cart=[]; S.promo=null; S.lastOrder=id; renderCartbar(); renderNav();
