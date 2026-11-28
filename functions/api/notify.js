@@ -1,6 +1,7 @@
 // POST /api/notify { order: "Q12345678" } — called by the app/site right after an order is stored. Reads the order back
 // from the database (so the e-mail reflects what was really saved) and alerts the shop.
 import { orderEmail, sendMail } from '../_lib/mail.js';
+import { pushStaff } from '../_lib/push.js';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 export const onRequestOptions = () => new Response(null, { headers: cors });
 export async function onRequestPost({ request, env }) {
@@ -11,6 +12,11 @@ export async function onRequestPost({ request, env }) {
   const rows = r.ok ? await r.json() : []; const row = rows[0]; if (!row) return new Response('not found', { status: 404, headers: cors });
   const o = { ...row.data, status: row.status, id: row.id };
   if (Date.now() - (+o.ts || 0) > 15 * 60 * 1000) return new Response('too old', { status: 409, headers: cors }); // only fresh orders trigger alerts
-  const res = await sendMail(env, { kind: 'shop', ...orderEmail(o, 'new') });
-  return new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json', ...cors } });
+  const where = o.type === 'intl' ? '🌍 International' : (o.type === 'pickup' ? '🏬 Pickup' : '🛵 Delivery') + (o.branch ? ' · ' + o.branch : '');
+  const who = (o.customer && (o.customer.name || o.customer.phone)) || '';
+  const [res, push] = await Promise.all([
+    sendMail(env, { kind: 'shop', ...orderEmail(o, 'new') }),
+    pushStaff(env, { title: `New order ${o.id} · $${(+o.total || 0).toFixed(0)}`, body: `${where}${who ? ' · ' + who : ''}`, tag: 'order-' + o.id, url: './admin.html' }),
+  ]);
+  return new Response(JSON.stringify({ ...res, push }), { headers: { 'Content-Type': 'application/json', ...cors } });
 }

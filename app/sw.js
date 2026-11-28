@@ -1,5 +1,5 @@
 // Qasr PWA service worker — cache-first for the app shell & photos, network-first for HTML so updates land.
-const V = 'qasr-v9';
+const V = 'qasr-v10';
 const SHELL = ['./', './index.html', './admin.html', './config.js', './data.js', './manifest.json', './admin.webmanifest', './img/mark.webp', './img/mark-sm.webp', './img/mark_white.webp', './img/banner.webp', './img/gallery1.webp', './img/gallery2.webp', './img/gallery3.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -12,4 +12,14 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) caches.open(V).then(c => c.put(e.request, r.clone())); return r; })));
+});
+
+// ---- Staff push notifications (new orders) ----
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Qasr Al Halaweyat', { body: d.body || '', icon: './img/admin-icon-192.png', badge: './img/admin-icon-192.png', tag: d.tag || 'order', renotify: true, vibrate: [200, 100, 200], data: { url: d.url || './admin.html' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const url = new URL((e.notification.data && e.notification.data.url) || './admin.html', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => { const w = list.find(c => c.url.includes('admin.html')); if (w) { w.focus(); return; } return clients.openWindow(url); }));
 });
