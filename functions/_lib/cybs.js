@@ -1,4 +1,4 @@
-export const svcHeaders = env => env.SUPABASE_SERVICE_KEY && env.SUPABASE_SERVICE_KEY.startsWith('sb_') ? { apikey: env.SUPABASE_SERVICE_KEY } : { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}` };
+export const svcHeaders = env => { const k = String(env.SUPABASE_SERVICE_KEY || '').trim(); return k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: `Bearer ${k}` }; };
 // Cybersource Secure Acceptance (Hosted Checkout) helpers — HMAC-SHA256 signing, per Cybersource SA spec.
 export const endpoint = env => env.CYBS_ENV === 'prod' ? 'https://secureacceptance.cybersource.com/pay' : 'https://testsecureacceptance.cybersource.com/pay';
 export const configured = env => !!(env.CYBS_ACCESS_KEY && env.CYBS_PROFILE_ID && env.CYBS_SECRET_KEY);

@@ -4,7 +4,7 @@
 // Needs SUPABASE_SERVICE_KEY. Uses DB functions create_staff_login / delete_staff_login (no Auth admin API, no e-mails).
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
 async function ctx(request, env) {
-  const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = env.SUPABASE_SERVICE_KEY;
+  const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = String(env.SUPABASE_SERVICE_KEY || '').trim();
   const anon = env.SUPABASE_ANON_KEY || 'sb_publishable_dfgRQB2SRW-3JNyAYRF9CA_T1bvn4Gi';
   if (!key) return { err: J({ error: 'not configured: SUPABASE_SERVICE_KEY' }, 503) };
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -45,9 +45,9 @@ export async function onRequestDelete({ request, env }) {
 async function rpcSafe(c, fn, body) { return c.rpc(fn, body); }
 // GET /api/staff → diagnostics (no secrets): does the configured service key actually have service_role?
 export async function onRequestGet({ env }) {
-  const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = env.SUPABASE_SERVICE_KEY || '';
+  const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = String(env.SUPABASE_SERVICE_KEY || '').trim();
   const H = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
-  const r = await fetch(`${url}/rest/v1/staff?select=email`, { headers: H }); const t = await r.text();
+  let r, t; try { r = await fetch(`${url}/rest/v1/staff?select=email`, { headers: H }); t = await r.text(); } catch (e) { return J({ keyPresent: !!key, keyLen: key.length, fetchError: e.message, hasWhitespace: /\s/.test(env.SUPABASE_SERVICE_KEY || '') }); }
   let n = null; try { n = JSON.parse(t).length; } catch (e) {}
   return J({ keyPresent: !!key, keyKind: key.startsWith('sb_secret_') ? 'secret' : key.startsWith('sb_publishable_') ? 'PUBLISHABLE (wrong key)' : key.startsWith('eyJ') ? 'legacy jwt' : 'unknown', keyLen: key.length, status: r.status, staffRowsVisible: n, detail: n === null ? t.slice(0, 120) : undefined });
 }
