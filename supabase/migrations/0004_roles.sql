@@ -19,3 +19,13 @@ create policy "manager delete config" on public.config for delete to authenticat
 drop policy if exists "staff all customers" on public.customers;
 create policy "manager all customers" on public.customers for all to authenticated
   using (public.staff_role() in ('owner','manager')) with check (public.staff_role() in ('owner','manager'));
+
+-- Confirm a staff e-mail without the Auth admin API (called by /api/staff with the service key only).
+create or replace function public.confirm_staff_user(p_email text) returns boolean
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now() where lower(email) = lower(p_email);
+  return found;
+end $$;
+revoke execute on function public.confirm_staff_user(text) from public, anon, authenticated;
+grant execute on function public.confirm_staff_user(text) to service_role;

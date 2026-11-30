@@ -21,19 +21,14 @@ export async function onRequestPost({ request, env }) {
   if (!/^\S+@\S+\.\S+$/.test(email)) return J({ error: 'invalid e-mail' }, 400);
   if (password.length < 8) return J({ error: 'password: at least 8 characters' }, 400);
   if (role === 'owner' && caller[0].role !== 'owner') return J({ error: 'only an owner can add owners' }, 403);
-  // create (or update password of) the auth user, confirmed
-  let r = await fetch(`${url}/auth/v1/admin/users`, { method: 'POST', headers: A, body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { name } }) });
-  let u = await r.json();
-  if (!r.ok) {
-    if (/already|exists|registered/i.test(u.msg || u.message || u.error_description || '')) {
-      const list = await fetch(`${url}/auth/v1/admin/users?page=1&per_page=1000`, { headers: A }).then(x => x.json());
-      const ex = (list.users || []).find(x => (x.email || '').toLowerCase() === email);
-      if (!ex) return J({ error: 'user exists but not found' }, 500);
-      r = await fetch(`${url}/auth/v1/admin/users/${ex.id}`, { method: 'PUT', headers: A, body: JSON.stringify({ password, email_confirm: true }) }); u = await r.json();
-      if (!r.ok) return J({ error: u.msg || u.message || 'update failed' }, 500);
-    } else return J({ error: 'auth admin: ' + (u.msg || u.message || u.error_description || JSON.stringify(u).slice(0, 160)) }, 500);
-  }
+  // 1) public sign-up with the chosen password (anon key), 2) confirm the e-mail via a security-definer RPC (service key)
+  let r = await fetch(`${url}/auth/v1/signup`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email, password, data: { name } }) });
+  let u = await r.json().catch(() => ({}));
+  if (!r.ok) return J({ error: 'sign-up: ' + (u.msg || u.message || u.error_description || JSON.stringify(u).slice(0, 160)) }, 500);
+  const existed = Array.isArray(u.identities) ? u.identities.length === 0 : (u.user && Array.isArray(u.user.identities) && u.user.identities.length === 0);
+  const c = await fetch(`${url}/rest/v1/rpc/confirm_staff_user`, { method: 'POST', headers: H, body: JSON.stringify({ p_email: email }) });
+  if (!c.ok) return J({ error: 'confirm: ' + (await c.text()).slice(0, 160) }, 500);
   const st = await fetch(`${url}/rest/v1/staff`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ email, name: name || null, role }) });
   if (!st.ok) return J({ error: 'staff table: ' + (await st.text()).slice(0, 160) }, 500);
-  return J({ ok: true, email, role });
+  return J({ ok: true, email, role, existed, note: existed ? 'This e-mail already had a login; its old password still applies. Ask them to use "Forgot password" or tell me to reset it.' : undefined });
 }
