@@ -114,7 +114,7 @@ td .img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:va
     <div class="brand"><img src="img/mark_white.webp" alt=""><div><b>Qasr Al Halaweyat</b><small data-t="staffPanel"></small></div></div>
     <nav id="nav"></nav>
     <div class="who"><div class="av" id="whoAv">·</div><div style="min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis" id="whoName">—</div><div style="font-size:11px"><span id="whoRole">staff</span> · <a href="#" id="signOut" style="color:#D9D4E6">sign out</a></div></div></div>
-    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#D9D4E6;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.8 (30)</span></div>
+    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#D9D4E6;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.8.1 (31)</span></div>
   </aside>
   <div class="main">
     <div class="head"><div><h1 class="disp" id="title"></h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><span class="live" id="liveTag"><i></i><span data-t="live"></span></span><button class="btn sm o" id="sndBtn" title="Ring on new orders" style="margin-inline-start:8px"></button><div id="headActions"></div></div>
@@ -439,17 +439,19 @@ async function renderStaff(){ const el=$('#staffList'); if(!el||!D.sb) return; c
   el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=async()=>{ const em=b.dataset.pw; const pw=prompt(L({en:'New password for '+em+' (min 8 characters):',ar:'كلمة سر جديدة لـ '+em+' (٨ أحرف على الأقل):'})); if(pw===null) return; if(pw.length<8){ toast(L({en:'At least 8 characters',ar:'٨ أحرف على الأقل'})); return; } const row=data.find(x=>x.email===em); try{ await api('POST',{email:em,name:row.name||'',role:row.role,password:pw}); toast(L({en:'Password updated for '+em,ar:'تم تحديث كلمة سر '+em})); }catch(e){ toast(e.message); } }); }
 const PUSH_KEY=(window.QASR_CONFIG||{}).vapidPublicKey||'';
 function b64u(s){ const p='='.repeat((4-s.length%4)%4); const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); }
+async function pushTest(){ try{ const {data:{session}}=await D.sb.auth.getSession(); const r=await fetch(CFGSITE+'/api/push-test',{method:'POST',headers:{Authorization:'Bearer '+(session&&session.access_token||'')}}); const j=await r.json(); toast(j.sent?L({en:'Test notification sent — check your notification bar',ar:'أُرسلت تجربة — تحقق من شريط الإشعارات'}):L({en:'No device registered: ',ar:'لا جهاز مسجل: '})+JSON.stringify(j)); }catch(e){ toast(e.message); } }
 async function pushUI(){ const st=$('#pushState'), btn=$('#pushBtn'); if(!st||!btn) return;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone; const ios=/iPhone|iPad/.test(navigator.userAgent);
   if(!('PushManager' in window)||!('serviceWorker' in navigator)){ st.textContent=ios&&!standalone?L({en:'Add the panel to your Home Screen first, then enable here.',ar:'أضف اللوحة إلى الشاشة الرئيسية أولاً ثم فعّل من هنا.'}):L({en:'This browser does not support notifications.',ar:'هذا المتصفح لا يدعم التنبيهات.'}); btn.style.display='none'; return; }
   const reg=await navigator.serviceWorker.ready; const sub=await reg.pushManager.getSubscription();
   if(Notification.permission==='denied'){ st.textContent=L({en:'Notifications are blocked in the browser settings for this site.',ar:'التنبيهات محظورة في إعدادات المتصفح لهذا الموقع.'}); btn.style.display='none'; return; }
-  if(sub){ st.innerHTML='✅ '+L({en:'Enabled on this device. You will get a notification for every new order.',ar:'مفعّلة على هذا الجهاز. ستصلك إشعارات بكل طلب جديد.'}); btn.textContent='🔕 '+L({en:'Disable',ar:'إيقاف'}); btn.className='btn sm';
+  if(sub){ st.innerHTML='✅ '+L({en:'Enabled on this device. You will get a notification for every new order.',ar:'مفعّلة على هذا الجهاز. ستصلك إشعارات بكل طلب جديد.'})+` <a href="#" id="pushTestL">${L({en:'Send a test',ar:'أرسل تجربة'})}</a>`; btn.textContent='🔕 '+L({en:'Disable',ar:'إيقاف'}); btn.className='btn sm';
+    $('#pushTestL').onclick=e=>{ e.preventDefault(); pushTest(); };
     btn.onclick=async()=>{ await D.sb.from('push_subs').delete().eq('endpoint',sub.endpoint); await sub.unsubscribe(); pushUI(); }; return; }
   st.textContent=L({en:'Not enabled on this device yet.',ar:'غير مفعّلة على هذا الجهاز بعد.'}); btn.style.display=''; btn.className='btn p sm'; btn.textContent='🔔 '+L({en:'Enable notifications',ar:'تفعيل التنبيهات'});
   btn.onclick=async()=>{ try{ const perm=await Notification.requestPermission(); if(perm!=='granted'){ pushUI(); return; }
       const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSH_KEY)}); const email=(S.user&&S.user.email||'').toLowerCase();
-      const {error}=await D.sb.from('push_subs').upsert({endpoint:s.endpoint,email,sub:s.toJSON(),ua:navigator.userAgent.slice(0,160)}); if(error){ toast(error.message); await s.unsubscribe(); } else toast(t('saved'));
+      const {error}=await D.sb.from('push_subs').upsert({endpoint:s.endpoint,email,sub:s.toJSON(),ua:navigator.userAgent.slice(0,160)}); if(error){ toast(L({en:'Could not save: ',ar:'تعذّر الحفظ: '})+error.message); await s.unsubscribe(); } else { toast(t('saved')); pushTest(); }
     }catch(e){ toast(e.message); } pushUI(); }; }
 function renderDrivers(){ const el=$('#drvList'); if(!el) return; const list=D.settings.drivers||[]; el.innerHTML=list.length?list.map((d,i)=>`<div class="row" style="justify-content:space-between;padding:8px 10px;background:var(--ivory);border-radius:10px"><span>🛵 <b>${d.name}</b> · <span dir="ltr">${d.phone}</span></span><button class="btn sm d" data-rmd="${i}">✕</button></div>`).join(''):`<div class="muted">${L({en:'No drivers yet.',ar:'لا يوجد سائقون بعد.'})}</div>`;
   el.querySelectorAll('[data-rmd]').forEach(b=>b.onclick=()=>{ const l=[...(D.settings.drivers||[])]; l.splice(+b.dataset.rmd,1); D.setSettings({drivers:l}); renderDrivers(); }); }
