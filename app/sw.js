@@ -1,5 +1,5 @@
 // Qasr PWA service worker — cache-first for the app shell & photos, network-first for HTML so updates land.
-const V = 'qasr-v22';
+const V = 'qasr-v23';
 const SHELL = ['./', './index.html', './admin.html', './config.js', './data.js', './manifest.json', './admin.webmanifest', './img/mark.webp', './img/mark-sm.webp', './img/mark_white.webp', './img/banner.webp', './img/gallery1.webp', './img/gallery2.webp', './img/gallery3.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -17,7 +17,11 @@ self.addEventListener('fetch', e => {
 // ---- Staff push notifications (new orders) ----
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Qasr Al Halaweyat', { body: d.body || '', icon: './img/admin-icon-192.png', badge: './img/admin-icon-192.png', tag: d.tag || 'order', renotify: true, requireInteraction: true, silent: false, vibrate: [300, 120, 300, 120, 300, 120, 600], data: { url: d.url || './admin.html' } }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Qasr Al Halaweyat', { body: d.body || '', icon: './img/admin-icon-192.png', badge: './img/admin-icon-192.png', tag: d.tag || 'order', renotify: true, requireInteraction: true, silent: false, vibrate: [400, 150, 400, 150, 400, 150, 800], data: { url: d.url || './admin.html' } }),
+    // wake any open panel (even in the background) so it starts ringing immediately
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => list.forEach(c => { if (/\/admin(\.html)?(\?|#|$)/.test(c.url)) c.postMessage({ type: 'push', tag: d.tag || 'order' }); }))
+  ]));
 });
 // Browser rotated/expired the push token: ask the open panel (if any) to re-register; the panel also re-syncs on every open.
 self.addEventListener('pushsubscriptionchange', e => {
