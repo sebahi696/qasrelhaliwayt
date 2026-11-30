@@ -1,5 +1,15 @@
 # App shell + service worker: always revalidate so installed PWAs pick up updates immediately
-/app/*
+/app/*.html
+  Cache-Control: no-cache
+/app/*.js
+  Cache-Control: no-cache
+/app/*.webmanifest
+  Cache-Control: no-cache
+/app/manifest.json
+  Cache-Control: no-cache
+/app/admin
+  Cache-Control: no-cache
+/app/
   Cache-Control: no-cache
 /app/img/*
   Cache-Control: public, max-age=604800
