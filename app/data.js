@@ -161,7 +161,7 @@ window.QASR = (function () {
     { id: 'r3', name: { en: '½ kg Baklawa Mix', ar: 'نص كيلو بقلاوة مشكل' }, points: 1100, itemId: 1380 },
   ];
 
-  const settings = { pointsPerUsd: 10, cashbackPct: 5, welcomeBonus: 100, currency: 'USD', lbpRate: 89500, minBuild: 13, unverifiedLimit: 2, intlLive: false, driverMode: 'staff', drivers: [], driverMsg: '' };
+  const settings = { pointsPerUsd: 10, cashbackPct: 5, welcomeBonus: 100, currency: 'USD', lbpRate: 89500, minBuild: 13, unverifiedLimit: 2, intlLive: false, driverMode: 'staff', drivers: [], driverMsg: '', dealsOn: false, loyaltyOn: false };
 
   // ---- Shared order store (localStorage, shared by app + admin on the same device) ----
   const KEY = 'qasr_orders_v1';
@@ -225,7 +225,9 @@ window.QASR = (function () {
   Object.assign(settings, load(CFG_KEYS.settings, {}));
   const menuOverrides = () => ov('menu');
   const setMenuOverride = (id, patch) => setOverride('menu', id, patch);
-  const liveItems = () => { const m = ov('menu'); return items.map(it => ({ ...it, ...(m[it.id] || {}) })); };
+  const liveItems = () => { const m = ov('menu'); const base = items.map(it => ({ ...it, ...(m[it.id] || {}) }));
+    const extra = Object.entries(m).filter(([k, v]) => v && v.name && v.cat && !items.some(it => String(it.id) === String(k))).map(([k, v]) => ({ id: +k, img: null, available: true, popular: false, desc: { en: '', ar: '' }, weightKg: 0.5, price: 0, ...v }));
+    return base.concat(extra).filter(it => !it.deleted); };
   const branchOverrides = () => ov('branch');
   const setBranchOverride = (id, patch) => setOverride('branch', id, patch);
   const liveBranches = () => { const m = ov('branch'); return branches.map(b => ({ ...b, ...(m[b.id] || {}) })); };
