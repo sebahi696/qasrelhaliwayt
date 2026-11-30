@@ -430,8 +430,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="data.js"></script>
+<script src="config.js?v=__BUILD__"></script>
+<script src="data.js?v=__BUILD__"></script>
 <script>
 (function(){
 const D = window.QASR;
@@ -678,7 +678,7 @@ const savedLang=D.load('qasr_lang',null); if(savedLang) S.lang=savedLang; applyL
 function fitViewport(){ const h=(window.visualViewport?window.visualViewport.height:window.innerHeight); if(h) document.documentElement.style.setProperty('--vh',Math.round(h)+'px'); const nav=document.querySelector('.screen.on .nav')||document.querySelector('.nav'); if(nav&&nav.offsetHeight) document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px'); }
 fitViewport(); window.addEventListener('resize',fitViewport); if(window.visualViewport){ window.visualViewport.addEventListener('resize',fitViewport); window.visualViewport.addEventListener('scroll',fitViewport); } setTimeout(fitViewport,300); setTimeout(fitViewport,1500);
 // PWA: service worker, install banner, offline bar
-if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); }).catch(()=>{}); let reloaded=false; const hadSW=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded||!hadSW) return; reloaded=true; location.reload(); }); }
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); setInterval(()=>r.update().catch(()=>{}),10*60*1000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') r.update().catch(()=>{}); }); }).catch(()=>{}); let reloaded=false; const hadSW=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded||!hadSW) return; reloaded=true; location.reload(); }); }
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let deferredPrompt=null; const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function showInstall(){ if(standalone||D.load('qasr_install_dismissed',false)) return; $('#install').classList.add('show'); }
