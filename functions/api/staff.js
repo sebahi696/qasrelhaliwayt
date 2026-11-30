@@ -43,3 +43,11 @@ export async function onRequestDelete({ request, env }) {
   try { await rpcSafe(c, 'delete_staff_login', { p_email: email }); return J({ ok: true, email }); } catch (e) { return J({ error: e.message }, 500); }
 }
 async function rpcSafe(c, fn, body) { return c.rpc(fn, body); }
+// GET /api/staff → diagnostics (no secrets): does the configured service key actually have service_role?
+export async function onRequestGet({ env }) {
+  const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = env.SUPABASE_SERVICE_KEY || '';
+  const H = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+  const r = await fetch(`${url}/rest/v1/staff?select=email`, { headers: H }); const t = await r.text();
+  let n = null; try { n = JSON.parse(t).length; } catch (e) {}
+  return J({ keyPresent: !!key, keyKind: key.startsWith('sb_secret_') ? 'secret' : key.startsWith('sb_publishable_') ? 'PUBLISHABLE (wrong key)' : key.startsWith('eyJ') ? 'legacy jwt' : 'unknown', keyLen: key.length, status: r.status, staffRowsVisible: n, detail: n === null ? t.slice(0, 120) : undefined });
+}
