@@ -1,3 +1,4 @@
+export const svcHeaders = env => env.SUPABASE_SERVICE_KEY && env.SUPABASE_SERVICE_KEY.startsWith('sb_') ? { apikey: env.SUPABASE_SERVICE_KEY } : { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}` };
 // Cybersource Secure Acceptance (Hosted Checkout) helpers — HMAC-SHA256 signing, per Cybersource SA spec.
 export const endpoint = env => env.CYBS_ENV === 'prod' ? 'https://secureacceptance.cybersource.com/pay' : 'https://testsecureacceptance.cybersource.com/pay';
 export const configured = env => !!(env.CYBS_ACCESS_KEY && env.CYBS_PROFILE_ID && env.CYBS_SECRET_KEY);
@@ -22,11 +23,11 @@ export const utcNow = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'); 
 
 // Supabase admin helpers (service key, server-side only)
 export async function sbGetOrder(env, id) {
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=*`, { headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}` } });
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=*`, { headers: { ...svcHeaders(env) } });
   const rows = r.ok ? await r.json() : []; return rows[0] || null;
 }
 export async function sbPatchOrder(env, id, patch) {
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { ...svcHeaders(env), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
   return r.ok;
 }
 export async function parseForm(request) {

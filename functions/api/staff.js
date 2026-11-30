@@ -14,7 +14,7 @@ async function ctx(request, env) {
   if (!r.ok) return { err: J({ error: 'session check failed: ' + txt.slice(0, 120) }, 401) };
   if (!['owner', 'manager'].includes(role)) return { err: J({ error: `only an owner or manager can manage staff (you: ${role || 'not staff'})` }, 403) };
   const me = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } }).then(x => x.ok ? x.json() : null);
-  const H = { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  const H = key.startsWith('sb_') ? { apikey: key, 'content-type': 'application/json' } : { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' };
   const rpc = async (fn, body) => { const x = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(body) }); const t = await x.text(); if (!x.ok) throw new Error((JSON.parse(t).message || t).slice(0, 160)); try { return JSON.parse(t); } catch (e) { return t; } };
   return { url, H, rpc, role, myEmail: (me && me.email || '').toLowerCase() };
 }

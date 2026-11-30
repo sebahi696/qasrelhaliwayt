@@ -4,7 +4,7 @@ export async function pushStaff(env, msg) {
   const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const key = env.SUPABASE_SERVICE_KEY;
   const pub = env.VAPID_PUBLIC_KEY || 'BNsPgttPqxIt1PbT7f9qB_7w7CSKEINYUcn_3xtBJpcVBFS1QhSNptiFare4AkokEAPPFXAeWBhnR_Mn6AEVu-Q';
   if (!key || !env.VAPID_PRIVATE_KEY) return { skipped: 'push not configured' };
-  const h = { apikey: key, Authorization: `Bearer ${key}` };
+  const h = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
   const r = await fetch(`${url}/rest/v1/push_subs?select=endpoint,sub`, { headers: h }); if (!r.ok) return { error: await r.text() };
   const subs = await r.json(); const vapid = { subject: env.VAPID_SUBJECT || 'mailto:qasralhalaweyat@gmail.com', publicKey: pub, privateKey: env.VAPID_PRIVATE_KEY };
   let sent = 0, gone = 0;
