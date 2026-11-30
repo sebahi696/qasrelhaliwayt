@@ -109,7 +109,7 @@ td .img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:va
     <div class="brand"><img src="img/mark_white.webp" alt=""><div><b>Qasr Al Halaweyat</b><small data-t="staffPanel"></small></div></div>
     <nav id="nav"></nav>
     <div class="who"><div class="av" id="whoAv">·</div><div style="min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis" id="whoName">—</div><div style="font-size:11px"><span id="whoRole">staff</span> · <a href="#" id="signOut" style="color:#D9D4E6">sign out</a></div></div></div>
-    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#D9D4E6;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.5.3 (24)</span></div>
+    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#D9D4E6;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.5.4 (25)</span></div>
   </aside>
   <div class="main">
     <div class="head"><div><h1 class="disp" id="title"></h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><span class="live" id="liveTag"><i></i><span data-t="live"></span></span><div id="headActions"></div></div>
@@ -230,7 +230,8 @@ let signupMode=false; $('#lMode').onclick=e=>{ e.preventDefault(); signupMode=!s
 $('#loginForm').onsubmit=async e=>{ e.preventDefault(); $('#lGo').disabled=true; $('#lErr').textContent=''; const email=$('#lEmail').value.trim().toLowerCase(), pass=$('#lPass').value;
   if(signupMode){ if(pass.length<8){ $('#lErr').textContent='Password: at least 8 characters.'; $('#lGo').disabled=false; return; } const {data,error}=await D.sb.auth.signUp({email,password:pass}); $('#lGo').disabled=false; $('#lErr').style.color=error?'var(--danger)':'var(--ok)'; if(!error&&data&&data.session){ $('#lErr').textContent=''; boot(); return; } $('#lErr').textContent=error?error.message:'Account created. Check your e-mail for a confirmation link, then sign in. If the owner has not added '+email+' under Settings → Staff yet, ask them to.'; return; }
   const {error}=await D.auth.signIn(email,pass); $('#lGo').disabled=false; if(error){ $('#lErr').textContent=error.message; return; } boot(); };
-$('#signOut').onclick=async e=>{ e.preventDefault(); await D.auth.signOut(); location.reload(); };
+async function doSignOut(){ try{ await D.auth.signOut(); }catch(e){} try{ Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} S.user=null; S.role=null; $('.rail').classList.remove('open'); $('#login').hidden=false; $('#lErr').textContent=''; $('#lPass').value=''; location.replace(location.pathname); }
+$('#signOut').onclick=e=>{ e.preventDefault(); doSignOut(); };
 
 // ---------- Menu ----------
 function menu(){
@@ -348,6 +349,6 @@ function driverPage(){ const m=location.hash.match(/^#d-(q\d+)$/i); if(!m) retur
   <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700">${o.paid?'✓ '+L({en:'Already paid',ar:'مدفوع مسبقاً'}):'💵 '+L({en:'Collect',ar:'حصّل'})+' · '+t(o.pay)}</span><span style="font-size:28px;font-weight:800" class="money">${o.paid?'':fmt(o.total)}</span></div>
   <div style="display:grid;gap:10px;margin-top:18px">${o.status==='delivered'?`<span class="chip ok" style="justify-content:center;padding:12px">✓ ${L({en:'Delivered · link expired',ar:'تم التسليم · انتهى الرابط'})}</span>`:o.status==='cancelled'?`<span class="chip bad" style="justify-content:center;padding:12px">✕ ${L({en:'Cancelled',ar:'ملغى'})}</span>`:o.status==='onTheWay'?`<button class="btn ok" style="height:56px;font-size:16px" id="dDel">✓ ${L({en:'Delivered',ar:'تم التسليم'})}</button>`:`<button class="btn p" style="height:56px;font-size:16px" id="dGot">🛵 ${L({en:'Got the order — on my way',ar:'استلمت الطلب — في الطريق'})}</button>`}</div>`:`<h2>Link expired</h2>`}</div></div>`;
   const g=$('#dGot'),d=$('#dDel'); if(g) g.onclick=()=>{D.driverUpdate(o.id,'onTheWay');driverPage();}; if(d) d.onclick=()=>{D.driverUpdate(o.id,'delivered');driverPage();}; return true; }
-if(!driverPage()){ applyLang(); render(); boot(); } if('serviceWorker' in navigator&&location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); } window.addEventListener('hashchange',()=>{ if(location.hash.startsWith('#d-')) location.reload(); });
+if(!driverPage()){ applyLang(); render(); boot(); } if('serviceWorker' in navigator&&location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); }).catch(()=>{}); let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded) return; reloaded=true; if(!driverPage()) location.reload(); }); } window.addEventListener('hashchange',()=>{ if(location.hash.startsWith('#d-')) location.reload(); });
 })();
 </script>

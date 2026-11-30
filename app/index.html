@@ -481,7 +481,7 @@ $('#auGoogle').onclick=async()=>{ if(!D.sb){ toast(L({en:'Google sign-in needs i
 async function adoptSession(sess){ if(!sess||!sess.user) return; const u=sess.user, m=u.user_metadata||{}; if(S.user.authId===u.id) return; S.afterAuth=D.load('qasr_after_auth','')||S.afterAuth; D.save('qasr_after_auth','');
   signIn({name:m.full_name||m.name||(u.email||'').split('@')[0],email:u.email||'',phone:S.user.phone||m.phone||'',avatar:m.avatar_url||m.picture||'',source:'google',verified:true,authId:u.id}); D.syncOrders(S.myOrders); }
 if(D.sb){ D.sb.auth.onAuthStateChange((ev,sess)=>{ if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION') adoptSession(sess); }); }
-$('#signOut').onclick=async()=>{ try{ if(D.sb) await D.sb.auth.signOut(); }catch(e){} S.user={name:'',phone:'',points:0,verified:false}; D.save('qasr_user',S.user); S.myOrders=[]; D.save('qasr_my_orders',[]); S.cart=[]; D.save('qasr_branch',null); D.save('qasr_mode',null); toast(L({en:'Signed out',ar:'تم تسجيل الخروج'})); show('splash'); };
+$('#signOut').onclick=async()=>{ try{ if(D.sb) await D.sb.auth.signOut({scope:'local'}); }catch(e){} S.user={name:'',phone:'',points:0,verified:false}; D.save('qasr_user',S.user); S.myOrders=[]; D.save('qasr_my_orders',[]); S.cart=[]; D.save('qasr_branch',null); D.save('qasr_mode',null); toast(L({en:'Signed out',ar:'تم تسجيل الخروج'})); show('splash'); };
 
 // ---------- Mode / branch ----------
 const branches = () => D.liveBranches();

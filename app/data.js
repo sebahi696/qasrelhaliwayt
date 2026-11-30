@@ -251,7 +251,7 @@ window.QASR = (function () {
     async isStaff() { if (!sb) return true; const { data, error } = await sb.rpc('is_staff'); return !error && data === true; },
     async user() { if (!sb) return { email: 'local@device' }; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
     async signIn(email, password) { if (!sb) return { error: null }; return sb.auth.signInWithPassword({ email, password }); },
-    async signOut() { if (sb) await sb.auth.signOut(); },
+    async signOut() { if (!sb) return; try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { await sb.auth.signOut({ scope: 'global' }); } catch (e) {} },
   };
 
   const STATUS = {
