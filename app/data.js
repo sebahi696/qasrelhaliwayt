@@ -211,13 +211,13 @@ window.QASR = (function () {
     if (sb) sb.rpc('driver_update', { oid: id, new_status: status }).then(({ error }) => { if (error) console.warn('driver update', error); }); }
 
   // ---- Config overrides: menu / branch / intl / settings (admin-editable) ----
-  const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov' };
+  const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov', category: 'qasr_cat_ov' };
   const ov = kind => load(CFG_KEYS[kind], {});
   function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); emit();
     if (sb) sb.from('config').upsert({ kind, key: String(key), data: m[key] }).then(({ error }) => { if (error) console.warn('config upsert', error); }); }
   async function syncConfig() {
     if (!sb) return; const { data, error } = await sb.from('config').select('*'); if (error) return;
-    const maps = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, banner: {}, reward: {} };
+    const maps = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, banner: {}, reward: {}, category: {} };
     data.forEach(r => { if (maps[r.kind]) maps[r.kind][r.key] = r.data; });
     Object.keys(maps).forEach(k => { if (k === 'settings') { save(CFG_KEYS.settings, maps.settings.global || {}); Object.assign(settings, maps.settings.global || {}); } else save(CFG_KEYS[k], maps[k]); });
     emit();
@@ -227,7 +227,12 @@ window.QASR = (function () {
   const setMenuOverride = (id, patch) => setOverride('menu', id, patch);
   const liveItems = () => { const m = ov('menu'); const base = items.map(it => ({ ...it, ...(m[it.id] || {}) }));
     const extra = Object.entries(m).filter(([k, v]) => v && v.name && v.cat && !items.some(it => String(it.id) === String(k))).map(([k, v]) => ({ id: +k, img: null, available: true, popular: false, desc: { en: '', ar: '' }, weightKg: 0.5, price: 0, ...v }));
-    return base.concat(extra).filter(it => !it.deleted); };
+    const order = {}; liveCategories().forEach((c, i) => order[c.id] = i);
+    return base.concat(extra).filter(it => !it.deleted).map((it, i) => ({ ...it, _i: i })).sort((a, b) => ((order[a.cat] ?? 99) - (order[b.cat] ?? 99)) || ((a.sort ?? a._i) - (b.sort ?? b._i))); };
+  const liveCategories = () => { const m = ov('category'); const base = categories.map((c, i) => ({ ...c, order: i, ...(m[c.id] || {}) }));
+    const extra = Object.entries(m).filter(([k, v]) => v && v.name && !categories.some(c => c.id === k)).map(([k, v]) => ({ id: k, intl: false, emoji: '🍯', order: 99, ...v }));
+    return base.concat(extra).filter(c => !c.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)); };
+  const setCategoryOverride = (id, patch) => setOverride('category', id, patch);
   const branchOverrides = () => ov('branch');
   const setBranchOverride = (id, patch) => setOverride('branch', id, patch);
   const liveBranches = () => { const m = ov('branch'); return branches.map(b => ({ ...b, ...(m[b.id] || {}) })); };
@@ -266,5 +271,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, setOrders, addOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride };
+    cloud, sb, driverUpdate, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride };
 })();

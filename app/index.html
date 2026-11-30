@@ -422,7 +422,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
         <button class="acc card" id="accBranch"><div class="ic">📍</div><div><div class="t" data-t="branchT"></div><div class="s" id="accBranchS"></div></div><span class="arrow">›</span></button>
         
         <button class="btn ghost" id="signOut" style="margin-top:8px" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.4.0 (21)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.4.1 (22)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -512,8 +512,8 @@ $('#goIntl').onclick=()=>{ S.mode='intl'; S.branch=null; D.save('qasr_mode','int
 
 // ---------- Home ----------
 function enterHome(){ if(S.cart.length){ const bad=S.cart.some(l=>l.mode!==S.mode||(l.branch&&l.branch!==S.branch)); if(bad){S.cart=[];S.promo=null;} } S.cat=null; renderHome(); show('home'); $('#homeScroll').scrollTop=0; }
-function catsFor(){ return D.categories.filter(c=>S.mode==='intl'?c.intl:true); }
-function itemsFor(){ const q=($('#q').value||'').toLowerCase(); return D.liveItems().filter(it=>(S.mode==='intl'?D.categories.find(c=>c.id===it.cat).intl&&!it.noIntl:true)&&(!q||it.name.en.toLowerCase().includes(q)||it.name.ar.includes(q))); }
+function catsFor(){ return D.liveCategories().filter(c=>!c.hidden&&(S.mode==='intl'?c.intl:true)); }
+function itemsFor(){ const q=($('#q').value||'').toLowerCase(); return D.liveItems().filter(it=>(S.mode==='intl'?D.liveCategories().find(c=>c.id===it.cat).intl&&!it.noIntl:true)&&(!q||it.name.en.toLowerCase().includes(q)||it.name.ar.includes(q))); }
 function renderHome(){
   const b=S.branch?branches().find(x=>x.id===S.branch):null;
   $('#whereLbl').textContent=S.mode==='intl'?t('shipTo2'):t('orderAt');
@@ -537,7 +537,7 @@ function renderMenu(){
 }
 function priceLabel(it){ const half=it.addons&&it.addons.some(a=>a.id==='size'); return `${fmt(it.price)}${half?` <small>/ ${t('perHalf')}</small>`:(it.weightKg===1&&it.cat!=='knefeh'?` <small>/ ${t('perKg')}</small>`:'')}`; }
 function inCart(id){ return S.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.qty,0); }
-function itemRow(it){ const n=inCart(it.id); return `<button class="item ${it.available?'':'off'}" data-id="${it.id}"><div class="imgwrap">${it.img?`<img class="img" src="${it.img}" alt="" loading="lazy">`:`<div class="ph">${D.categories.find(c=>c.id===it.cat).emoji}</div>`}${n?`<span class="incart">${n}</span>`:''}</div><div class="grow"><div class="nm">${L(it.name)}${it.popular?`<span class="star">★ ${t('popular')}</span>`:''}</div>${L(it.desc)?`<div class="ds">${L(it.desc)}</div>`:''}<div class="pr money">${it.available?priceLabel(it):`<span class="chip bad">${t('unavailable')}</span>`}</div></div><div class="add">+</div></button>`; }
+function itemRow(it){ const n=inCart(it.id); return `<button class="item ${it.available?'':'off'}" data-id="${it.id}"><div class="imgwrap">${it.img?`<img class="img" src="${it.img}" alt="" loading="lazy">`:`<div class="ph">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}${n?`<span class="incart">${n}</span>`:''}</div><div class="grow"><div class="nm">${L(it.name)}${it.popular?`<span class="star">★ ${t('popular')}</span>`:''}</div>${L(it.desc)?`<div class="ds">${L(it.desc)}</div>`:''}<div class="pr money">${it.available?priceLabel(it):`<span class="chip bad">${t('unavailable')}</span>`}</div></div><div class="add">+</div></button>`; }
 $('#q').oninput=()=>{ $('.search').classList.toggle('has',!!$('#q').value); renderMenu(); }; $('#qClear').onclick=()=>{ $('#q').value=''; $('.search').classList.remove('has'); renderMenu(); };
 $('#changeBranch').onclick=()=>show('mode');
 let spyLock=0; $('#homeScroll').addEventListener('scroll',()=>{ if(Date.now()<spyLock) return; const sc=$('#homeScroll'); const top=sc.scrollTop+120; let cur=null; $$('#menu .sec').forEach(sec=>{ if(sec.offsetTop<=top) cur=sec.id.replace('sec-',''); }); if(sc.scrollTop<200) cur=null; if(cur!==S.cat){ S.cat=cur; $$('#catbar button').forEach(e=>{ const on=(e.dataset.c||null)===cur; e.classList.toggle('on',on); if(on) e.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }); } },{passive:true});
@@ -559,7 +559,7 @@ function linePrice(it,sel){ let p=it.price; let add=0; (it.addons||[]).forEach(g
 function optsLabel(it,sel){ return (it.addons||[]).flatMap(g=>(sel[g.id]||[]).map(cid=>g.choices.find(x=>x.id===cid))).filter(c=>c&&!(c.price===0&&!c.mult&&['sandwich','std'].includes(c.id))).map(c=>L(c.name)).join(' · '); }
 function renderSheet(){
   const {it,qty,sel}=sheetState; const unit=linePrice(it,sel);
-  $('#sheet').innerHTML=`<div class="grab"></div><div class="hero">${it.img?`<img src="${it.img}" alt="">`:`<div class="ph">${D.categories.find(c=>c.id===it.cat).emoji}</div>`}<button class="close" id="shClose">✕</button></div>
+  $('#sheet').innerHTML=`<div class="grab"></div><div class="hero">${it.img?`<img src="${it.img}" alt="">`:`<div class="ph">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}<button class="close" id="shClose">✕</button></div>
   <div class="body"><div class="row"><h2 class="h2 disp grow">${L(it.name)}</h2><div class="money" style="font-weight:800;color:var(--indigo);font-size:18px">${fmt(it.price)}</div></div>
   ${L(it.desc)?`<p class="muted" style="margin:6px 0 0;font-size:14px">${L(it.desc)}</p>`:''}
   ${S.mode==='intl'?`<div class="intl-note" style="margin-top:10px">⚖️ ${it.weightKg} kg · ${L({en:'ships in a sealed tin',ar:'يُشحن بعلبة محكمة'})}</div>`:''}
@@ -588,7 +588,7 @@ function buzz(ms=12){ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){}
 $('#cartbar').onclick=()=>{renderCart();show('cart');};
 function renderCart(){
   const lines=$('#cartLines'); const empty=!S.cart.length; $('#cartEmpty').hidden=!empty; $('#cartSummary').hidden=empty; $('#cartFoot').hidden=empty;
-  lines.innerHTML=S.cart.map(l=>{ const it=D.liveItems().find(x=>x.id===l.id); return `<div class="line">${it.img?`<img class="img" src="${it.img}" alt="">`:`<div class="img" style="display:grid;place-items:center">${D.categories.find(c=>c.id===it.cat).emoji}</div>`}<div class="grow"><div class="nm">${L(it.name)}</div>${l.opts?`<div class="op">${l.opts}</div>`:''}${l.note?`<div class="op">“${l.note}”</div>`:''}<div class="money" style="font-weight:800;color:var(--indigo);margin-top:4px">${fmt(l.unit*l.qty)}${S.mode==='intl'?` <span class="muted" style="font-weight:600;font-size:12px">· ${(((l.sel.size||[])[0]==='kg'?2:1)*it.weightKg*l.qty).toFixed(1)} kg</span>`:''}</div></div><div class="qty"><button data-k="${l.key}" data-d="-1">−</button><span>${l.qty}</span><button data-k="${l.key}" data-d="1">+</button></div></div>`; }).join('');
+  lines.innerHTML=S.cart.map(l=>{ const it=D.liveItems().find(x=>x.id===l.id); return `<div class="line">${it.img?`<img class="img" src="${it.img}" alt="">`:`<div class="img" style="display:grid;place-items:center">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}<div class="grow"><div class="nm">${L(it.name)}</div>${l.opts?`<div class="op">${l.opts}</div>`:''}${l.note?`<div class="op">“${l.note}”</div>`:''}<div class="money" style="font-weight:800;color:var(--indigo);margin-top:4px">${fmt(l.unit*l.qty)}${S.mode==='intl'?` <span class="muted" style="font-weight:600;font-size:12px">· ${(((l.sel.size||[])[0]==='kg'?2:1)*it.weightKg*l.qty).toFixed(1)} kg</span>`:''}</div></div><div class="qty"><button data-k="${l.key}" data-d="-1">−</button><span>${l.qty}</span><button data-k="${l.key}" data-d="1">+</button></div></div>`; }).join('');
   $$('#cartLines .qty button').forEach(b=>b.onclick=()=>{ const l=S.cart.find(x=>x.key==b.dataset.k); l.qty+=+b.dataset.d; if(l.qty<=0) S.cart=S.cart.filter(x=>x!==l); renderCart(); renderCartbar(); renderNav(); });
   renderTotals('#totals'); const pr=document.querySelector('.promo'); if(pr) pr.hidden=!D.settings.dealsOn; $('#promoIn').value=S.promo?S.promo.code:''; $('#promoMsg').textContent=S.promo?`✓ ${S.promo.code} ${t('promoOk')}`:''; $('#promoMsg').style.color='var(--ok)';
 }
