@@ -6,11 +6,14 @@ export async function onRequestPost({ request, env }) {
   if (!key) return J({ error: 'not configured: SUPABASE_SERVICE_KEY' }, 503);
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return J({ error: 'sign in first' }, 401);
-  const me = await fetch(`${url}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : null);
-  if (!me || !me.email) return J({ error: 'invalid session' }, 401);
+  const anon = env.SUPABASE_ANON_KEY || 'sb_publishable_dfgRQB2SRW-3JNyAYRF9CA_T1bvn4Gi';
+  // who is calling? ask the DB with the caller's own token (security-definer RPC), not with the service key
+  const roleRes = await fetch(`${url}/rest/v1/rpc/staff_role`, { method: 'POST', headers: { apikey: anon, Authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: '{}' });
+  const roleTxt = await roleRes.text(); let myRole = null; try { myRole = JSON.parse(roleTxt); } catch (e) {}
+  if (!roleRes.ok) return J({ error: 'session check failed: ' + roleTxt.slice(0, 120) }, 401);
+  if (!['owner', 'manager'].includes(myRole)) return J({ error: `only an owner or manager can add staff (you: ${myRole || 'not staff'})` }, 403);
+  const caller = [{ role: myRole }];
   const H = { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' };
-  const caller = await fetch(`${url}/rest/v1/staff?email=eq.${encodeURIComponent(me.email.toLowerCase())}&select=role`, { headers: H }).then(r => r.json());
-  if (!caller[0] || !['owner', 'manager'].includes(caller[0].role)) return J({ error: 'only an owner or manager can add staff' }, 403);
   let b; try { b = await request.json(); } catch (e) { return J({ error: 'bad json' }, 400); }
   const email = String(b.email || '').trim().toLowerCase(), password = String(b.password || ''), name = String(b.name || '').trim(), role = ['owner', 'manager', 'staff'].includes(b.role) ? b.role : 'staff';
   if (!/^\S+@\S+\.\S+$/.test(email)) return J({ error: 'invalid e-mail' }, 400);
@@ -26,8 +29,9 @@ export async function onRequestPost({ request, env }) {
       if (!ex) return J({ error: 'user exists but not found' }, 500);
       r = await fetch(`${url}/auth/v1/admin/users/${ex.id}`, { method: 'PUT', headers: H, body: JSON.stringify({ password, email_confirm: true }) }); u = await r.json();
       if (!r.ok) return J({ error: u.msg || u.message || 'update failed' }, 500);
-    } else return J({ error: u.msg || u.message || 'create failed' }, 500);
+    } else return J({ error: 'auth admin: ' + (u.msg || u.message || u.error_description || JSON.stringify(u).slice(0, 160)) }, 500);
   }
-  await fetch(`${url}/rest/v1/staff`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ email, name: name || null, role }) });
+  const st = await fetch(`${url}/rest/v1/staff`, { method: 'POST', headers: { ...H, Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ email, name: name || null, role }) });
+  if (!st.ok) return J({ error: 'staff table: ' + (await st.text()).slice(0, 160) }, 500);
   return J({ ok: true, email, role });
 }
