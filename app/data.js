@@ -255,7 +255,9 @@ window.QASR = (function () {
 
   // ---- Customers (phone = key) ----
   function upsertCustomer(c) { if (!sb || !c || !c.phone) return;
-    sb.from('customers').upsert({ phone: c.phone, name: c.name || null, email: c.email || null, source: c.source || 'app', points: c.points || 0, data: c }).then(({ error }) => { if (error) console.warn('customer', error); }); }
+    const row = { phone: c.phone, name: c.name || null, email: c.email || null, source: c.source || 'app', points: c.points || 0, data: c };
+    // anon has insert + update policies but no select, so PostgREST upsert (ON CONFLICT) is refused: insert, then update on duplicate
+    sb.from('customers').insert(row).then(({ error }) => { if (!error) return; if (error.code === '23505') return sb.from('customers').update(row).eq('phone', c.phone).then(({ error: e2 }) => { if (e2) console.warn('customer', e2); }); console.warn('customer', error); }); }
   async function syncCustomers() { if (!sb) return []; const { data, error } = await sb.from('customers').select('*').order('updated_at', { ascending: false }).limit(2000); if (error) return []; save('qasr_customers', data.map(r => ({ ...r.data, name: r.name, phone: r.phone, email: r.email, source: r.source, points: r.points, joined: r.data.joined || Date.parse(r.created_at) }))); emit(); return data; }
 
   // ---- Staff auth ----
