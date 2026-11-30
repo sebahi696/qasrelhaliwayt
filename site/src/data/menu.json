@@ -1262,40 +1262,41 @@
    ]
   },
   {
-   "id": "mazraa",
+   "id": "kaskas",
    "name": {
-    "en": "Corniche El Mazraa",
-    "ar": "كورنيش المزرعة"
+    "en": "Kaskas · Beirut",
+    "ar": "قصقص · بيروت"
    },
    "area": {
-    "en": "Corniche El Mazraa, Beirut",
-    "ar": "كورنيش المزرعة، بيروت"
+    "en": "Kaskas, Beirut",
+    "ar": "قصقص، بيروت"
    },
-   "phone": "01 818 161",
+   "phone": "01 745 752",
    "wa": "9613215616",
    "hours": {
-    "en": "Daily 6 AM – 10 PM",
-    "ar": "يومياً ٦ ص – ١٠ م"
+    "en": "Coming soon",
+    "ar": "قريباً"
    },
    "open": false,
    "paused": false,
    "deliveryFee": 2,
    "minOrder": 5,
    "eta": "30–40 min",
-   "lat": 33.8778,
-   "lng": 35.496,
+   "lat": 33.8745,
+   "lng": 35.5035,
    "zones": [
+    "Kaskas",
     "Mazraa",
     "Barbir",
     "Tarik El Jdideh",
-    "Bachoura",
+    "Sabra",
     "Mar Elias",
-    "Dahye (Ghobeiry)",
+    "Bachoura",
     "Chiyah"
    ],
    "note": {
-    "en": "Temporarily closed",
-    "ar": "مغلق مؤقتاً"
+    "en": "Coming soon",
+    "ar": "قريباً"
    }
   },
   {

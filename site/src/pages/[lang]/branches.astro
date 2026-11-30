@@ -4,7 +4,7 @@ import { langs, t, L, money, type Lang } from '../../i18n';
 import menu from '../../data/menu.json';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const desc = lang==='ar' ? 'فروع قصر الحلويات العربية في بيروت وعرمون: الملا، كورنيش المزرعة، عرمون–الشويفات. الدوام والهاتف والتوصيل.' : 'Qasr Al Halaweyat branches in Beirut and Aramoun: Malla, Corniche El Mazraa, Aramoun–Choueifat. Hours, phone, delivery zones.';
+const desc = lang==='ar' ? 'فروع قصر الحلويات العربية في بيروت وعرمون: الملا، قصقص، عرمون–الشويفات. الدوام والهاتف والتوصيل.' : 'Qasr Al Halaweyat branches in Beirut and Aramoun: Malla, Kaskas, Aramoun–Choueifat. Hours, phone, delivery zones.';
 ---
 <Base lang={lang} title={t(lang,'sec_branches')} description={desc} path="branches">
 <div class="wrap" style="padding-top:36px"><div class="eyebrow">Lebanon</div><h1 class="disp" style="font-size:44px;margin:6px 0 18px">{t(lang,'sec_branches')}</h1>

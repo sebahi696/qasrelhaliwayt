@@ -5,10 +5,10 @@ window.QASR = (function () {
       phone: '01 745 752', wa: '9613215616', hours: { en: 'Daily 6 AM – 10 PM', ar: 'يومياً ٦ ص – ١٠ م' },
       open: true, paused: false, deliveryFee: 1.67, minOrder: 5, eta: '25–35 min', lat: 33.8906, lng: 35.4893, main: true,
       zones: ['Hamra', 'Sanayeh', 'Verdun', 'Ras Beirut', 'Ain El Mreisseh', 'Mazraa', 'Tallet El Khayat', 'Koraytem', 'Manara'] },
-    { id: 'mazraa', name: { en: 'Corniche El Mazraa', ar: 'كورنيش المزرعة' }, area: { en: 'Corniche El Mazraa, Beirut', ar: 'كورنيش المزرعة، بيروت' },
-      phone: '01 818 161', wa: '9613215616', hours: { en: 'Daily 6 AM – 10 PM', ar: 'يومياً ٦ ص – ١٠ م' },
-      open: false, paused: false, deliveryFee: 2.0, minOrder: 5, eta: '30–40 min', lat: 33.8778, lng: 35.4960, note: { en: 'Temporarily closed — order from Malla', ar: 'مغلق مؤقتاً — اطلب من فرع الملا' },
-      zones: ['Mazraa', 'Barbir', 'Tarik El Jdideh', 'Bachoura', 'Mar Elias', 'Dahye (Ghobeiry)', 'Chiyah'] },
+    { id: 'kaskas', name: { en: 'Kaskas · Beirut', ar: 'قصقص · بيروت' }, area: { en: 'Kaskas, Beirut', ar: 'قصقص، بيروت' },
+      phone: '01 745 752', wa: '9613215616', hours: { en: 'Coming soon', ar: 'قريباً' },
+      open: false, paused: false, deliveryFee: 2.0, minOrder: 5, eta: '30–40 min', lat: 33.8745, lng: 35.5035, note: { en: 'Coming soon — order from Malla', ar: 'قريباً — اطلب من فرع الملا' },
+      zones: ['Kaskas', 'Mazraa', 'Barbir', 'Tarik El Jdideh', 'Sabra', 'Mar Elias', 'Bachoura', 'Chiyah'] },
     { id: 'aramoun', name: { en: 'Aramoun · Choueifat', ar: 'عرمون · الشويفات' }, area: { en: 'Aramoun main road, Choueifat', ar: 'طريق عرمون العام، الشويفات' },
       phone: '05 810 404', wa: '9613215616', hours: { en: 'Daily 7 AM – 10 PM', ar: 'يومياً ٧ ص – ١٠ م' },
       open: true, paused: false, deliveryFee: 2.5, minOrder: 8, eta: '35–45 min', lat: 33.7885, lng: 35.4826,
@@ -150,8 +150,8 @@ window.QASR = (function () {
   ];
 
   const promos = [
-    { code: 'QASR10', type: 'percent', value: 10, minOrder: 15, uses: 142, max: 500, active: true, note: { en: 'Launch offer', ar: 'عرض الإطلاق' } },
-    { code: 'WELCOME', type: 'fixed', value: 3, minOrder: 10, uses: 61, max: 1000, firstOnly: true, active: true, note: { en: 'First order', ar: 'أول طلب' } },
+    { code: 'QASR10', type: 'percent', value: 10, minOrder: 15, uses: 0, max: 500, active: true, note: { en: 'Launch offer', ar: 'عرض الإطلاق' } },
+    { code: 'WELCOME', type: 'fixed', value: 3, minOrder: 10, uses: 0, max: 1000, firstOnly: true, active: true, note: { en: 'First order', ar: 'أول طلب' } },
     { code: 'EID25', type: 'percent', value: 25, minOrder: 50, uses: 0, max: 200, active: false, note: { en: 'Eid maamoul pre-orders', ar: 'طلبات معمول العيد' } },
   ];
 
@@ -168,26 +168,6 @@ window.QASR = (function () {
   function load(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  const seedOrders = () => {
-    const now = Date.now();
-    const mk = (n, min, status, branch, type, lines, cust, extra = {}) => ({
-      id: 'Q' + (2300 + n), ts: now - min * 60000, status, branch, type, lines, customer: cust, ...extra,
-    });
-    return [
-      mk(41, 4, 'received', 'malla', 'delivery', [{ id: 1327, qty: 3, opts: 'Sandwich · Pistachio', price: 4.43 }, { id: 1337, qty: 1, opts: '', price: 5.5 }], { name: 'Rima Haddad', phone: '03 612 334', verified: true, address: 'Hamra, Makdessi St, Bldg Sabbagh, 3rd fl' }, { subtotal: 18.79, delivery: 1.67, discount: 1.88, total: 18.58, pay: 'cash' }),
-      mk(40, 9, 'received', 'mazraa', 'pickup', [{ id: 1332, qty: 1, opts: '', price: 40 }], { name: 'Ahmad Itani', phone: '70 455 212', verified: false, address: '' }, { subtotal: 40, delivery: 0, discount: 0, total: 40, pay: 'cash' }),
-      mk(39, 14, 'accepted', 'malla', 'delivery', [{ id: 1342, qty: 2, opts: '', price: 5.56 }, { id: 1353, qty: 1, opts: '', price: 8.3 }], { name: 'Nour Khoury', phone: '71 980 115', verified: true, address: 'Verdun, Rashid Karameh St, Dunes bldg' }, { subtotal: 19.42, delivery: 1.67, discount: 1.94, total: 19.15, pay: 'card', prep: 20 }),
-      mk(38, 22, 'preparing', 'aramoun', 'delivery', [{ id: 1380, qty: 1, opts: '1 kg · Gift tin', price: 25.22 }], { name: 'Hassan Fakih', phone: '76 221 908', verified: true, address: 'Bchamoun, near Al Rahma mosque' }, { subtotal: 25.22, delivery: 2.5, discount: 2.52, total: 25.2, pay: 'cash', prep: 25 }),
-      mk(37, 31, 'onTheWay', 'malla', 'delivery', [{ id: 1334, qty: 1, opts: '', price: 20 }, { id: 1330, qty: 4, opts: '', price: 2.22 }], { name: 'Lea Saad', phone: '03 118 762', verified: true, address: 'Koraytem, Bliss St, Ghandour bldg' }, { subtotal: 28.88, delivery: 1.67, discount: 2.89, total: 27.66, pay: 'cash', driver: 'Khaled', prep: 20 }),
-      mk(36, 48, 'onTheWay', 'mazraa', 'delivery', [{ id: 1336, qty: 2, opts: '', price: 4.44 }], { name: 'Omar Sinno', phone: '70 300 544', verified: true, address: 'Barbir, main road, above Byblos Bank' }, { subtotal: 8.88, delivery: 2, discount: 0.89, total: 9.99, pay: 'cash', driver: 'Mahmoud', prep: 15 }),
-      mk(35, 95, 'delivered', 'malla', 'delivery', [{ id: 1327, qty: 2, opts: 'Plate', price: 4.93 }], { name: 'Dana Abou Jaoude', phone: '03 740 221', verified: true, address: 'Sanayeh, Spears St' }, { subtotal: 9.86, delivery: 1.67, discount: 0.99, total: 10.54, pay: 'cash', driver: 'Khaled' }),
-      mk(34, 130, 'delivered', 'aramoun', 'pickup', [{ id: 1406, qty: 1, opts: 'Gift tin', price: 25.22 }], { name: 'Maya Zeid', phone: '71 004 918', verified: true, address: '' }, { subtotal: 25.22, delivery: 0, discount: 0, total: 25.22, pay: 'card' }),
-      mk(33, 210, 'cancelled', 'mazraa', 'delivery', [{ id: 1343, qty: 1, opts: '', price: 4.44 }], { name: 'Unknown caller', phone: '81 555 019', verified: false, address: 'Chiyah' }, { subtotal: 4.44, delivery: 2, discount: 0, total: 6.44, pay: 'cash', cancelReason: 'No answer on confirmation call' }),
-      mk(32, 60 * 26, 'delivered', 'intl', 'intl', [{ id: 1407, qty: 2, opts: 'Gift tin', price: 23 }, { id: 1383, qty: 1, opts: '1 kg · Gift tin', price: 43 }], { name: 'Samir El Masri', phone: '+971 50 221 4432', verified: true, address: 'Dubai Marina, Marina Gate 2, Apt 1804, UAE' }, { subtotal: 89, delivery: 74, discount: 0, total: 163, pay: 'card', country: 'AE', tracking: 'DHL 4471 2290 115', weight: 4 }),
-      mk(31, 60 * 50, 'onTheWay', 'intl', 'intl', [{ id: 1378, qty: 1, opts: 'Gift tin', price: 23 }, { id: 1380, qty: 2, opts: '1 kg', price: 22.22 }], { name: 'Joanna Tannous', phone: '+1 514 882 0190', verified: true, address: '3450 Rue Drummond, Montréal, QC, Canada' }, { subtotal: 67.44, delivery: 104, discount: 0, total: 171.44, pay: 'card', country: 'CA', tracking: 'DHL 4471 2311 870', weight: 3 }),
-    ];
-  };
-
   // ---- Cloud store (Supabase) with local cache. Falls back to device-only mode when app/config.js is absent. ----
   const CFG = window.QASR_CONFIG || {};
   const sb = (CFG.url && CFG.anonKey && window.supabase) ? window.supabase.createClient(CFG.url, CFG.anonKey) : null;
@@ -195,7 +175,7 @@ window.QASR = (function () {
   const emit = () => { try { document.dispatchEvent(new CustomEvent('qasr:sync')); } catch (e) {} };
 
   let ORDERS = load(KEY, null);
-  if (!ORDERS) { ORDERS = cloud ? [] : seedOrders(); save(KEY, ORDERS); }
+  if (!ORDERS) { ORDERS = []; save(KEY, ORDERS); }
   const toRow = o => ({ id: o.id, status: o.status, branch: o.branch, type: o.type, source: o.source || 'app',
     customer_phone: (o.customer && o.customer.phone) || null, customer_name: (o.customer && o.customer.name) || null,
     total: +o.total || 0, ts: o.ts, data: o });
@@ -231,13 +211,13 @@ window.QASR = (function () {
     if (sb) sb.rpc('driver_update', { oid: id, new_status: status }).then(({ error }) => { if (error) console.warn('driver update', error); }); }
 
   // ---- Config overrides: menu / branch / intl / settings (admin-editable) ----
-  const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings' };
+  const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov' };
   const ov = kind => load(CFG_KEYS[kind], {});
   function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); emit();
     if (sb) sb.from('config').upsert({ kind, key: String(key), data: m[key] }).then(({ error }) => { if (error) console.warn('config upsert', error); }); }
   async function syncConfig() {
     if (!sb) return; const { data, error } = await sb.from('config').select('*'); if (error) return;
-    const maps = { menu: {}, branch: {}, intl: {}, settings: {} };
+    const maps = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, banner: {}, reward: {} };
     data.forEach(r => { if (maps[r.kind]) maps[r.kind][r.key] = r.data; });
     Object.keys(maps).forEach(k => { if (k === 'settings') { save(CFG_KEYS.settings, maps.settings.global || {}); Object.assign(settings, maps.settings.global || {}); } else save(CFG_KEYS[k], maps[k]); });
     emit();
@@ -250,6 +230,12 @@ window.QASR = (function () {
   const setBranchOverride = (id, patch) => setOverride('branch', id, patch);
   const liveBranches = () => { const m = ov('branch'); return branches.map(b => ({ ...b, ...(m[b.id] || {}) })); };
   const setIntlOverride = (code, patch) => setOverride('intl', code, patch);
+  const livePromos = () => { const m = ov('promo'); return promos.map(p => ({ ...p, ...(m[p.code] || {}) })); };
+  const liveBanners = () => { const m = ov('banner'); return banners.map(b => ({ ...b, ...(m[b.id] || {}) })); };
+  const liveRewards = () => { const m = ov('reward'); return rewards.map(r => ({ ...r, ...(m[r.id] || {}) })); };
+  const setPromoOverride = (code, patch) => setOverride('promo', code, patch);
+  const setBannerOverride = (id, patch) => setOverride('banner', id, patch);
+  const setRewardOverride = (id, patch) => setOverride('reward', id, patch);
   const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => ({ ...c, ...(m[c.code] || {}) })); };
   const setSettings = patch => { Object.assign(settings, patch); setOverride('settings', 'global', patch); };
 
@@ -278,5 +264,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, setOrders, addOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth };
+    cloud, sb, driverUpdate, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride };
 })();
