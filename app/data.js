@@ -200,11 +200,12 @@ window.QASR = (function () {
     if (!error) { ORDERS = data.map(fromRow); save(KEY, ORDERS); emit(); }
   }
   let liveCh = null;
+  let cfgT = null;
   function subscribeOrders(ids) {
     if (!sb || liveCh) return;
     liveCh = sb.channel('orders-live').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
       if (!p.new || !p.new.id) return; if (ids && !ids().includes(p.new.id)) return; mergeRows([p.new]);
-    }).subscribe();
+    }).on('postgres_changes', { event: '*', schema: 'public', table: 'config' }, () => { clearTimeout(cfgT); cfgT = setTimeout(syncConfig, 400); }).subscribe();
   }
 
   function driverUpdate(id, status) { ORDERS = ORDERS.map(x => x.id === id ? { ...x, status } : x); save(KEY, ORDERS); emit();
@@ -212,15 +213,15 @@ window.QASR = (function () {
 
   // ---- Config overrides: menu / branch / intl / settings (admin-editable) ----
   const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov', category: 'qasr_cat_ov' };
-  const ov = kind => load(CFG_KEYS[kind], {});
-  function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); emit();
+  let ovCache = {}; const ov = kind => (ovCache[kind] ||= load(CFG_KEYS[kind], {}));
+  function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); ovCache = {}; emit();
     if (sb) sb.from('config').upsert({ kind, key: String(key), data: m[key] }).then(({ error }) => { if (error) console.warn('config upsert', error); }); }
   async function syncConfig() {
     if (!sb) return; const { data, error } = await sb.from('config').select('*'); if (error) return;
     const maps = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, banner: {}, reward: {}, category: {} };
     data.forEach(r => { if (maps[r.kind]) maps[r.kind][r.key] = r.data; });
     Object.keys(maps).forEach(k => { if (k === 'settings') { save(CFG_KEYS.settings, maps.settings.global || {}); Object.assign(settings, maps.settings.global || {}); } else save(CFG_KEYS[k], maps[k]); });
-    emit();
+    ovCache = {}; emit();
   }
   Object.assign(settings, load(CFG_KEYS.settings, {}));
   const menuOverrides = () => ov('menu');

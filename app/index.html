@@ -45,9 +45,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .aside a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .phone{position:relative;width:100%;max-width:430px;height:100%;background:var(--ivory);overflow:hidden;display:flex;flex-direction:column}
 @media (min-width:860px){
-  .aside{display:block}
-  .phone{height:min(900px,calc(100vh - 48px));border-radius:48px;border:10px solid #0B0D1F;box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 0 2px #2a2d4a inset}
-  .phone::after{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#0B0D1F;border-radius:20px;z-index:50}
+  html,body{height:100%}
+  .stage{padding:0;gap:0;height:100vh;height:100dvh;background:var(--ivory)}
+  .aside{display:none}
+  .phone{height:100%;max-width:560px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
 @media (max-width:859px){ :root{padding:0} html,body{height:100%;height:100dvh;overflow:hidden} .stage{padding:0;display:block;height:100%;min-height:0;overflow:hidden} .phone{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;height:var(--vh,100dvh);max-width:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} .screen{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px)} body{position:fixed;inset:0} }
 
@@ -58,7 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none} .scroll::-webkit-scrollbar{display:none}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .topbar{display:flex;align-items:center;gap:10px;padding-block:14px 10px;padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 6px))}
-@media (min-width:860px){.topbar{padding-top:46px}}
+
 .iconbtn{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);flex:none;transition:transform .15s}
 .iconbtn:active{transform:scale(.92)} .iconbtn svg{width:20px;height:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:16px;font-weight:700;font-size:15px;transition:transform .15s,filter .15s;width:100%}
@@ -211,7 +212,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .install{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:30;display:flex;gap:12px;align-items:center;background:var(--indigo);color:#fff;padding:12px 14px;border-radius:18px;box-shadow:0 14px 30px rgba(20,27,73,.3);transform:translateY(-140%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .install.show{transform:none} .install img{width:36px;height:36px;border-radius:10px;background:var(--ivory)} .install .t{font-weight:800;font-size:14px} .install .s{font-size:12px;opacity:.85} .install .x{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
 .install .go{background:var(--gold);color:#fff;font-weight:800;padding:8px 12px;border-radius:12px;font-size:13px;white-space:nowrap}
-@media (min-width:860px){.install{top:48px}}
+
 .sparkle{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold);opacity:0;animation:spark 1.2s ease-out forwards;pointer-events:none} @keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
 .status-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ok);margin-inline-start:6px} .status-chip i{width:6px;height:6px;border-radius:3px;background:var(--ok)} .status-chip.off{color:var(--danger)} .status-chip.off i{background:var(--danger)}
 .skel{background:linear-gradient(90deg,var(--sand) 25%,var(--paper) 50%,var(--sand) 75%);background-size:200% 100%;animation:sk 1.2s infinite} @keyframes sk{to{background-position:-200% 0}}
@@ -220,14 +221,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 </style>
 
 <div class="stage">
-  <div class="aside">
-    <div class="tag">Qasr Al Halaweyat · App</div>
-    <h1>Order sweets the way you call us</h1>
-    <p>Delivery and pickup from our three branches in Lebanon, and DHL shipping of maamoul, baklawa and gift boxes worldwide.</p>
-    <p>Open this page on your phone and tap <b style="color:#fff">Install</b> to add it to your home screen.</p>
-    <p style="font-size:12px"><a href="admin.html">Staff sign-in</a></p>
-  </div>
-
   <div class="phone" id="phone">
     <!-- SPLASH -->
     <section class="screen on" id="splash">
@@ -422,7 +415,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
         <button class="acc card" id="accBranch"><div class="ic">📍</div><div><div class="t" data-t="branchT"></div><div class="s" id="accBranchS"></div></div><span class="arrow">›</span></button>
         
         <button class="btn ghost" id="signOut" style="margin-top:8px" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.4.1 (22)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.5.0 (23)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -674,14 +667,14 @@ window.QASR_PAY=false; fetch(CFGSITE+'/api/pay/status').then(r=>r.json()).then(j
 // cloud sync: config (menu/branches/countries), my orders, live status updates
 D.syncConfig().then(()=>{ if($('#home').classList.contains('on')) renderHome(); });
 D.syncOrders(S.myOrders); D.subscribeOrders(()=>S.myOrders); setInterval(()=>D.syncOrders(S.myOrders),20000);
-document.addEventListener('qasr:sync',()=>{ if($('#orders').classList.contains('on')) renderOrders(); if($('#track').classList.contains('on')) renderTrack(); });
+document.addEventListener('qasr:sync',()=>{ if($('#orders').classList.contains('on')) renderOrders(); if($('#track').classList.contains('on')) renderTrack(); if($('#home').classList.contains('on')&&!$('#sheet').classList.contains('on')) renderHome(); if($('#cart').classList.contains('on')) renderCart(); });
 // boot
 const savedLang=D.load('qasr_lang',null); if(savedLang) S.lang=savedLang; applyLang();
 // Viewport: measure the real visible height (Android URL bar, in-app browsers, PWA) instead of trusting 100vh
 function fitViewport(){ const h=(window.visualViewport?window.visualViewport.height:window.innerHeight); if(h) document.documentElement.style.setProperty('--vh',Math.round(h)+'px'); const nav=document.querySelector('.screen.on .nav')||document.querySelector('.nav'); if(nav&&nav.offsetHeight) document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px'); }
 fitViewport(); window.addEventListener('resize',fitViewport); if(window.visualViewport){ window.visualViewport.addEventListener('resize',fitViewport); window.visualViewport.addEventListener('scroll',fitViewport); } setTimeout(fitViewport,300); setTimeout(fitViewport,1500);
 // PWA: service worker, install banner, offline bar
-if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); }).catch(()=>{}); let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded) return; reloaded=true; location.reload(); }); }
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); }).catch(()=>{}); let reloaded=false; const hadSW=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloaded||!hadSW) return; reloaded=true; location.reload(); }); }
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let deferredPrompt=null; const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function showInstall(){ if(standalone||D.load('qasr_install_dismissed',false)) return; $('#install').classList.add('show'); }
