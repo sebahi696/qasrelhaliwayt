@@ -1,10 +1,9 @@
-// GET|POST /api/remind?k=<key> — re-pushes every staff device for orders still "received" (unaccepted) so phones keep alerting.
-// Called every 30 s by a pg_cron job in Supabase. Key = first 16 chars of VAPID_PRIVATE_KEY.
+// GET|POST /api/remind — re-pushes every staff device for orders still "received" (unaccepted) so phones keep alerting.
+// Called every 30 s by a pg_cron job in Supabase.
 import { pushStaff } from '../_lib/push.js';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
 async function run({ request, env }) {
-  const u = new URL(request.url); const key = String(env.VAPID_PRIVATE_KEY || '').replace(/[^\x21-\x7e]/g, '').slice(0, 16);
-  if (!key || u.searchParams.get('k') !== key) return J({ error: 'forbidden' }, 403);
+  // No secret: the worst an outsider can do is trigger the same reminder staff already get every 30 s while an order is unaccepted.
   const url = env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'; const svc = String(env.SUPABASE_SERVICE_KEY || '').replace(/[^\x21-\x7e]/g, '');
   if (!svc) return J({ error: 'no service key' }, 503);
   const now = Date.now(); const minAge = 45 * 1000, maxAge = 3 * 3600 * 1000;
