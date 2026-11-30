@@ -19,6 +19,10 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Qasr Al Halaweyat', { body: d.body || '', icon: './img/admin-icon-192.png', badge: './img/admin-icon-192.png', tag: d.tag || 'order', renotify: true, requireInteraction: true, silent: false, vibrate: [300, 120, 300, 120, 300, 120, 600], data: { url: d.url || './admin.html' } }));
 });
+// Browser rotated/expired the push token: ask the open panel (if any) to re-register; the panel also re-syncs on every open.
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => list.forEach(c => c.postMessage({ type: 'push-resync' }))));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = new URL((e.notification.data && e.notification.data.url) || './admin.html', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => { const w = list.find(c => /\/admin(\.html)?(\?|#|$)/.test(c.url)); if (w) { w.focus(); return; } return clients.openWindow(url); }));
