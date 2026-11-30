@@ -310,10 +310,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
         <div id="cartEmpty" hidden style="text-align:center;padding:40px 0;color:var(--muted)"><div style="font-size:48px">🍯</div><p data-t="emptyCart"></p><button class="btn primary" style="width:auto;margin:auto" data-go="home" data-t="browseMenu"></button></div>
         <div id="cartSummary">
           <div class="hr"></div>
-          <div class="eyebrow" style="margin-bottom:8px" data-t="promoCode"></div>
+          <div id="promoBlock"><div class="eyebrow" style="margin-bottom:8px" data-t="promoCode"></div>
           <div class="promo"><input id="promoIn" placeholder="QASR10"><button class="btn sm primary" id="applyPromo" data-t="apply"></button></div>
           <div id="promoMsg" style="font-size:13px;font-weight:700;margin-top:8px"></div>
-          <div class="hr"></div>
+          <div class="hr"></div></div>
           <div id="totals"></div>
           <div style="height:100px"></div>
         </div>
@@ -407,7 +407,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
       <div class="scroll pad">
         <div class="topbar" style="padding-left:0;padding-right:0"><h1 class="h1 disp grow" data-t="accountT"></h1></div>
         <div class="card" style="padding:16px;display:flex;gap:14px;align-items:center;margin-top:6px"><div class="avatar" id="avatar">Q</div><div class="grow"><div style="font-weight:800;font-size:17px" id="accName"></div><div class="muted" style="font-size:13px" id="accPhone"></div><div class="muted" style="font-size:12px" id="accEmail"></div></div><span class="chip" id="accVer"></span></div>
-        <div class="points" style="margin-top:12px"><div><div class="n money" id="ptsN2">0</div><div class="l" data-t="qasrPoints"></div></div><div class="cta" id="ptsVal"></div></div>
+        <div class="points" style="margin-top:12px" id="pointsCard2"><div><div class="n money" id="ptsN2">0</div><div class="l" data-t="qasrPoints"></div></div><div class="cta" id="ptsVal"></div></div>
         <div class="eyebrow" style="margin:18px 0 8px" data-t="details"></div>
         <div style="display:grid;gap:10px"><div class="field"><label data-t="name"></label><input id="aName"></div><div class="field"><label data-t="phone"></label><input id="aPhone" inputmode="tel"></div><button class="btn primary" id="saveAcc" data-t="save"></button></div>
         <div class="eyebrow" style="margin:18px 0 8px" data-t="prefs"></div>
@@ -415,7 +415,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
         <button class="acc card" id="accBranch"><div class="ic">📍</div><div><div class="t" data-t="branchT"></div><div class="s" id="accBranchS"></div></div><span class="arrow">›</span></button>
         
         <button class="btn ghost" id="signOut" style="margin-top:8px" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.5.0 (23)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v1.5.1 (24)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -487,7 +487,7 @@ function renderBranches(){
     <div class="name disp">${L(b.name)}</div><div class="area">${L(b.area)}</div>
     <div class="meta"><span class="chip ${b.open&&!b.paused?'ok':'bad'}">${b.open?(b.paused?'⏸ '+t('paused').split('.')[0]:'● '+L({en:'Open now',ar:'مفتوح الآن'})):'● '+L({en:'Closed',ar:'مغلق'})}</span><span class="chip ind">🛵 ${b.deliveryFee===0?t('free'):fmt(b.deliveryFee)}</span><span class="chip">⏱ ${b.eta}</span></div>
     <div class="muted" style="font-size:12px;margin-top:8px">${b.open?L(b.hours):(b.note?L(b.note):L(b.hours))}</div></button>`).join('');
-  $$('#branches .bcard').forEach(el=>el.onclick=()=>{ S.branch=el.dataset.b; S.mode='lb'; D.save('qasr_branch',S.branch); D.save('qasr_mode','lb'); enterHome(); });
+  $$('#branches .bcard').forEach(el=>el.onclick=()=>{ const br=branches().find(x=>x.id===el.dataset.b); if(br&&!br.open){ toast(br.note?L(br.note):L({en:'This branch is closed right now.',ar:'هذا الفرع مغلق حالياً.'})); return; } S.branch=el.dataset.b; S.mode='lb'; D.save('qasr_branch',S.branch); D.save('qasr_mode','lb'); enterHome(); });
 }
 $('#modeLb').onclick=()=>{ $('#modeLb').classList.add('sel');$('#modeIntl').classList.remove('sel'); $('#intlPick').hidden=true; $('#branchList').hidden=false; renderBranches(); $('#branchList').scrollIntoView({behavior:'smooth',block:'start'}); };
 $('#modeIntl').onclick=()=>{ $('#modeIntl').classList.add('sel');$('#modeLb').classList.remove('sel'); $('#branchList').hidden=true; $('#intlPick').hidden=false; renderCountry(); $('#intlPick').scrollIntoView({behavior:'smooth',block:'start'}); };
@@ -504,9 +504,13 @@ function renderShipEst(){ const c=country(); $('#shipEst').innerHTML=`<div class
 $('#goIntl').onclick=()=>{ S.mode='intl'; S.branch=null; D.save('qasr_mode','intl'); D.save('qasr_country',S.country); enterHome(); };
 
 // ---------- Home ----------
-function enterHome(){ if(S.cart.length){ const bad=S.cart.some(l=>l.mode!==S.mode||(l.branch&&l.branch!==S.branch)); if(bad){S.cart=[];S.promo=null;} } S.cat=null; renderHome(); show('home'); $('#homeScroll').scrollTop=0; }
+const FALLBACK_CAT={id:'other',name:{en:'Other',ar:'أخرى'},emoji:'🍯',intl:false};
+function catOf(it){ return D.liveCategories().find(c=>c.id===it.cat)||FALLBACK_CAT; }
+function pruneCart(){ const before=S.cart.length; S.cart=S.cart.filter(l=>D.liveItems().some(x=>x.id===l.id)); if(S.cart.length!==before){ renderCartbar(); } }
+window.addEventListener('error',e=>{ console.error('app error',e.error||e.message); try{ toast(L({en:'Something went wrong — pull to refresh',ar:'حدث خطأ — حدّث الصفحة'})); }catch(x){} });
+function enterHome(){ pruneCart(); if(S.cart.length){ const bad=S.cart.some(l=>l.mode!==S.mode||(l.branch&&l.branch!==S.branch)); if(bad){S.cart=[];S.promo=null;} } S.cat=null; try{ renderHome(); }catch(e){ console.error(e); } show('home'); $('#homeScroll').scrollTop=0; }
 function catsFor(){ return D.liveCategories().filter(c=>!c.hidden&&(S.mode==='intl'?c.intl:true)); }
-function itemsFor(){ const q=($('#q').value||'').toLowerCase(); return D.liveItems().filter(it=>(S.mode==='intl'?D.liveCategories().find(c=>c.id===it.cat).intl&&!it.noIntl:true)&&(!q||it.name.en.toLowerCase().includes(q)||it.name.ar.includes(q))); }
+function itemsFor(){ const q=($('#q').value||'').toLowerCase(); return D.liveItems().filter(it=>(S.mode==='intl'?catOf(it).intl&&!it.noIntl:true)&&(!q||it.name.en.toLowerCase().includes(q)||it.name.ar.includes(q))); }
 function renderHome(){
   const b=S.branch?branches().find(x=>x.id===S.branch):null;
   $('#whereLbl').textContent=S.mode==='intl'?t('shipTo2'):t('orderAt');
@@ -530,7 +534,7 @@ function renderMenu(){
 }
 function priceLabel(it){ const half=it.addons&&it.addons.some(a=>a.id==='size'); return `${fmt(it.price)}${half?` <small>/ ${t('perHalf')}</small>`:(it.weightKg===1&&it.cat!=='knefeh'?` <small>/ ${t('perKg')}</small>`:'')}`; }
 function inCart(id){ return S.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.qty,0); }
-function itemRow(it){ const n=inCart(it.id); return `<button class="item ${it.available?'':'off'}" data-id="${it.id}"><div class="imgwrap">${it.img?`<img class="img" src="${it.img}" alt="" loading="lazy">`:`<div class="ph">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}${n?`<span class="incart">${n}</span>`:''}</div><div class="grow"><div class="nm">${L(it.name)}${it.popular?`<span class="star">★ ${t('popular')}</span>`:''}</div>${L(it.desc)?`<div class="ds">${L(it.desc)}</div>`:''}<div class="pr money">${it.available?priceLabel(it):`<span class="chip bad">${t('unavailable')}</span>`}</div></div><div class="add">+</div></button>`; }
+function itemRow(it){ const n=inCart(it.id); return `<button class="item ${it.available?'':'off'}" data-id="${it.id}"><div class="imgwrap">${it.img?`<img class="img" src="${it.img}" alt="" loading="lazy">`:`<div class="ph">${catOf(it).emoji}</div>`}${n?`<span class="incart">${n}</span>`:''}</div><div class="grow"><div class="nm">${L(it.name)}${it.popular?`<span class="star">★ ${t('popular')}</span>`:''}</div>${L(it.desc)?`<div class="ds">${L(it.desc)}</div>`:''}<div class="pr money">${it.available?priceLabel(it):`<span class="chip bad">${t('unavailable')}</span>`}</div></div><div class="add">+</div></button>`; }
 $('#q').oninput=()=>{ $('.search').classList.toggle('has',!!$('#q').value); renderMenu(); }; $('#qClear').onclick=()=>{ $('#q').value=''; $('.search').classList.remove('has'); renderMenu(); };
 $('#changeBranch').onclick=()=>show('mode');
 let spyLock=0; $('#homeScroll').addEventListener('scroll',()=>{ if(Date.now()<spyLock) return; const sc=$('#homeScroll'); const top=sc.scrollTop+120; let cur=null; $$('#menu .sec').forEach(sec=>{ if(sec.offsetTop<=top) cur=sec.id.replace('sec-',''); }); if(sc.scrollTop<200) cur=null; if(cur!==S.cat){ S.cat=cur; $$('#catbar button').forEach(e=>{ const on=(e.dataset.c||null)===cur; e.classList.toggle('on',on); if(on) e.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }); } },{passive:true});
@@ -552,7 +556,7 @@ function linePrice(it,sel){ let p=it.price; let add=0; (it.addons||[]).forEach(g
 function optsLabel(it,sel){ return (it.addons||[]).flatMap(g=>(sel[g.id]||[]).map(cid=>g.choices.find(x=>x.id===cid))).filter(c=>c&&!(c.price===0&&!c.mult&&['sandwich','std'].includes(c.id))).map(c=>L(c.name)).join(' · '); }
 function renderSheet(){
   const {it,qty,sel}=sheetState; const unit=linePrice(it,sel);
-  $('#sheet').innerHTML=`<div class="grab"></div><div class="hero">${it.img?`<img src="${it.img}" alt="">`:`<div class="ph">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}<button class="close" id="shClose">✕</button></div>
+  $('#sheet').innerHTML=`<div class="grab"></div><div class="hero">${it.img?`<img src="${it.img}" alt="">`:`<div class="ph">${catOf(it).emoji}</div>`}<button class="close" id="shClose">✕</button></div>
   <div class="body"><div class="row"><h2 class="h2 disp grow">${L(it.name)}</h2><div class="money" style="font-weight:800;color:var(--indigo);font-size:18px">${fmt(it.price)}</div></div>
   ${L(it.desc)?`<p class="muted" style="margin:6px 0 0;font-size:14px">${L(it.desc)}</p>`:''}
   ${S.mode==='intl'?`<div class="intl-note" style="margin-top:10px">⚖️ ${it.weightKg} kg · ${L({en:'ships in a sealed tin',ar:'يُشحن بعلبة محكمة'})}</div>`:''}
@@ -567,7 +571,7 @@ function renderSheet(){
 // ---------- Cart ----------
 const cartCount=()=>S.cart.reduce((a,l)=>a+l.qty,0), subtotal=()=>S.cart.reduce((a,l)=>a+l.unit*l.qty,0);
 function etaRange(days){ const [a,b]=days.split('–').map(Number); const d=n=>{ const x=new Date(Date.now()+(n+1)*864e5); return x.toLocaleDateString(S.lang==='ar'?'ar-LB':'en-GB',{day:'numeric',month:'short'}); }; return `${d(a)} – ${d(b)}`; }
-function cartWeight(){ return S.cart.reduce((a,l)=>{ const it=D.liveItems().find(x=>x.id===l.id); let w=it.weightKg; if((l.sel.size||[])[0]==='kg') w*=2; return a+w*l.qty; },0); }
+function cartWeight(){ return S.cart.reduce((a,l)=>{ const it=D.liveItems().find(x=>x.id===l.id); if(!it) return a; let w=it.weightKg||0.5; if((l.sel.size||[])[0]==='kg') w*=2; return a+w*l.qty; },0); }
 function fees(){
   const sub=subtotal(); let del=0, disc=0, ship=0;
   if(S.mode==='intl'){ const c=country(); const w=Math.max(1,Math.ceil(cartWeight())); ship=sub>=D.intl.freeOver?0:c.base+(w-1)*c.ratePerKg; }
@@ -581,9 +585,9 @@ function buzz(ms=12){ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){}
 $('#cartbar').onclick=()=>{renderCart();show('cart');};
 function renderCart(){
   const lines=$('#cartLines'); const empty=!S.cart.length; $('#cartEmpty').hidden=!empty; $('#cartSummary').hidden=empty; $('#cartFoot').hidden=empty;
-  lines.innerHTML=S.cart.map(l=>{ const it=D.liveItems().find(x=>x.id===l.id); return `<div class="line">${it.img?`<img class="img" src="${it.img}" alt="">`:`<div class="img" style="display:grid;place-items:center">${D.liveCategories().find(c=>c.id===it.cat).emoji}</div>`}<div class="grow"><div class="nm">${L(it.name)}</div>${l.opts?`<div class="op">${l.opts}</div>`:''}${l.note?`<div class="op">“${l.note}”</div>`:''}<div class="money" style="font-weight:800;color:var(--indigo);margin-top:4px">${fmt(l.unit*l.qty)}${S.mode==='intl'?` <span class="muted" style="font-weight:600;font-size:12px">· ${(((l.sel.size||[])[0]==='kg'?2:1)*it.weightKg*l.qty).toFixed(1)} kg</span>`:''}</div></div><div class="qty"><button data-k="${l.key}" data-d="-1">−</button><span>${l.qty}</span><button data-k="${l.key}" data-d="1">+</button></div></div>`; }).join('');
+  pruneCart(); lines.innerHTML=S.cart.map(l=>{ const it=D.liveItems().find(x=>x.id===l.id); return `<div class="line">${it.img?`<img class="img" src="${it.img}" alt="">`:`<div class="img" style="display:grid;place-items:center">${catOf(it).emoji}</div>`}<div class="grow"><div class="nm">${L(it.name)}</div>${l.opts?`<div class="op">${l.opts}</div>`:''}${l.note?`<div class="op">“${l.note}”</div>`:''}<div class="money" style="font-weight:800;color:var(--indigo);margin-top:4px">${fmt(l.unit*l.qty)}${S.mode==='intl'?` <span class="muted" style="font-weight:600;font-size:12px">· ${(((l.sel.size||[])[0]==='kg'?2:1)*it.weightKg*l.qty).toFixed(1)} kg</span>`:''}</div></div><div class="qty"><button data-k="${l.key}" data-d="-1">−</button><span>${l.qty}</span><button data-k="${l.key}" data-d="1">+</button></div></div>`; }).join('');
   $$('#cartLines .qty button').forEach(b=>b.onclick=()=>{ const l=S.cart.find(x=>x.key==b.dataset.k); l.qty+=+b.dataset.d; if(l.qty<=0) S.cart=S.cart.filter(x=>x!==l); renderCart(); renderCartbar(); renderNav(); });
-  renderTotals('#totals'); const pr=document.querySelector('.promo'); if(pr) pr.hidden=!D.settings.dealsOn; $('#promoIn').value=S.promo?S.promo.code:''; $('#promoMsg').textContent=S.promo?`✓ ${S.promo.code} ${t('promoOk')}`:''; $('#promoMsg').style.color='var(--ok)';
+  renderTotals('#totals'); $('#promoBlock').hidden=!D.settings.dealsOn; $('#promoIn').value=S.promo?S.promo.code:''; $('#promoMsg').textContent=S.promo?`✓ ${S.promo.code} ${t('promoOk')}`:''; $('#promoMsg').style.color='var(--ok)';
 }
 function minRule(){ const f=fees(); if(S.mode==='intl'){ const min=D.intl.minOrderUsd; return {ok:f.sub>=min,min,short:min-f.sub,free:D.intl.freeOver,toFree:D.intl.freeOver-f.sub}; } const b=branches().find(x=>x.id===S.branch); const min=S.type==='delivery'?b.minOrder:0; return {ok:f.sub>=min,min,short:min-f.sub}; }
 function minBar(){ const r=minRule(); if(S.mode==='intl'){ const pct=Math.min(100,fees().sub/r.free*100); return `<div class="minbar ${r.ok?'':'warn'}"><div class="tx">${r.ok?(r.toFree>0?`🚚 ${t('addMore')} <b class="money">${fmt(r.toFree)}</b> ${t('forFree')}`:`✓ ${t('freeShipOn')}`):`⚖️ ${t('intlMin')} <b class="money">${fmt(r.min)}</b> · ${t('addMore')} <b class="money">${fmt(r.short)}</b>`}</div><div class="tr"><i style="width:${pct}%"></i></div></div>`; } return r.ok?'':`<div class="minbar warn"><div class="tx">🛵 ${t('minOrder')} <b class="money">${fmt(r.min)}</b> · ${t('addMore')} <b class="money">${fmt(r.short)}</b></div></div>`; }
@@ -627,7 +631,7 @@ $('#trackNow').onclick=()=>openTrack(S.lastOrder);
 
 // ---------- Orders & tracking ----------
 function renderOrders(){ const all=D.getOrders(); const mine=S.myOrders.map(id=>all.find(o=>o.id===id)).filter(Boolean); const mine2=mine;
-  $('#orderList').innerHTML=(mine2.length?'':`<div style="text-align:center;padding:50px 0;color:var(--muted)"><div style="font-size:46px">🧾</div><p>${t('noOrders')}</p></div>`)+mine2.map(o=>`<button class="card ocard" data-id="${o.id}"><div class="top"><span class="id">#${o.id} · ${o.type==='intl'?t('international'):L(branches().find(b=>b.id===o.branch).name)}</span><span class="pill ${o.status}">${L(D.STATUS[o.status])}</span></div><div class="ds">${o.lines.map(l=>`${l.qty}× ${L(D.liveItems().find(i=>i.id===l.id).name)}`).join(', ')}</div><div class="row" style="margin-top:8px;font-size:13px"><span class="muted grow">${new Date(o.ts).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</span><b class="money">${fmt(o.total)}</b></div></button>`).join('');
+  $('#orderList').innerHTML=(mine2.length?'':`<div style="text-align:center;padding:50px 0;color:var(--muted)"><div style="font-size:46px">🧾</div><p>${D.settings.loyaltyOn?t('noOrders'):L({en:'No orders yet.',ar:'لا طلبات بعد.'})}</p></div>`)+mine2.map(o=>`<button class="card ocard" data-id="${o.id}"><div class="top"><span class="id">#${o.id} · ${o.type==='intl'?t('international'):L(branches().find(b=>b.id===o.branch).name)}</span><span class="pill ${o.status}">${L(D.STATUS[o.status])}</span></div><div class="ds">${o.lines.map(l=>`${l.qty}× ${L(D.liveItems().find(i=>i.id===l.id).name)}`).join(', ')}</div><div class="row" style="margin-top:8px;font-size:13px"><span class="muted grow">${new Date(o.ts).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</span><b class="money">${fmt(o.total)}</b></div></button>`).join('');
   $$('#orderList .ocard').forEach(e=>e.onclick=()=>openTrack(e.dataset.id)); }
 let trackTimer;
 function openTrack(id){ S.trackId=id; renderTrack(); show('track'); clearInterval(trackTimer); trackTimer=setInterval(()=>{ if($('#track').classList.contains('on')) renderTrack(); },2000); }
@@ -648,7 +652,7 @@ function renderDeals(){ $('#codeList').innerHTML=(D.settings.dealsOn?D.livePromo
   $$('#rewardList button').forEach(b=>b.onclick=()=>{ const r=D.liveRewards().find(x=>x.id===b.dataset.r); if(S.user.points<r.points){toast(t('notEnough'));return;} S.user.points-=r.points; D.save('qasr_user',S.user); if(r.type==='delivery') S.reward='delivery'; else { const it=D.liveItems().find(i=>i.id===r.itemId); S.cart.push({key:Date.now(),id:it.id,qty:1,sel:{},opts:L({en:'Reward',ar:'مكافأة'}),unit:0,mode:S.mode,branch:S.branch}); } toast(L({en:'Reward added to your cart',ar:'أُضيفت المكافأة إلى سلتك'})); renderDeals(); renderCartbar(); renderNav(); }); }
 
 // ---------- Account ----------
-function renderAccount(){ const u=S.user; $('#signOut').hidden=!signedIn(); $('#avatar').innerHTML=u.avatar?`<img src="${u.avatar}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:(u.name||'Q')[0].toUpperCase(); $('#accEmail').textContent=u.email||''; $('#accName').textContent=u.name||t('guest'); $('#accPhone').textContent=u.phone||L({en:'Add your phone to earn points',ar:'أضف رقمك لتجمع النقاط'}); $('#avatar').textContent=(u.name||'Q')[0].toUpperCase(); $('#accVer').className='chip '+(u.verified?'ok':''); $('#accVer').textContent=u.verified?'✓ '+t('verified'):t('unverified'); $('#ptsN2').textContent=u.points; $('#ptsVal').textContent=`${t('pointsWorth')} ${fmt(u.points/D.settings.pointsPerUsd)}`; $('#aName').value=u.name; $('#aPhone').value=u.phone; $('#accLangS').textContent=S.lang==='ar'?'العربية':'English'; $('#accBranchS').textContent=S.mode==='intl'?`${t('international')} · ${L(country().name)}`:L(branches().find(b=>b.id===S.branch).name); }
+function renderAccount(){ const u=S.user; const pc2=$('#pointsCard2'); if(pc2) pc2.hidden=!D.settings.loyaltyOn; $('#signOut').hidden=!signedIn(); $('#avatar').innerHTML=u.avatar?`<img src="${u.avatar}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:(u.name||'Q')[0].toUpperCase(); $('#accEmail').textContent=u.email||''; $('#accName').textContent=u.name||t('guest'); $('#accPhone').textContent=u.phone||L({en:'Add your phone to earn points',ar:'أضف رقمك لتجمع النقاط'}); $('#avatar').textContent=(u.name||'Q')[0].toUpperCase(); $('#accVer').className='chip '+(u.verified?'ok':''); $('#accVer').textContent=u.verified?'✓ '+t('verified'):t('unverified'); $('#ptsN2').textContent=u.points; $('#ptsVal').textContent=`${t('pointsWorth')} ${fmt(u.points/D.settings.pointsPerUsd)}`; $('#aName').value=u.name; $('#aPhone').value=u.phone; $('#accLangS').textContent=S.lang==='ar'?'العربية':'English'; $('#accBranchS').textContent=S.mode==='intl'?`${t('international')} · ${L(country().name)}`:L(branches().find(b=>b.id===S.branch).name); }
 $('#saveAcc').onclick=()=>{S.user.name=$('#aName').value.trim();S.user.phone=$('#aPhone').value.trim();D.save('qasr_user',S.user);toast(L({en:'Saved',ar:'تم الحفظ'}));renderAccount();};
 $('#accLang').onclick=()=>{S.lang=S.lang==='en'?'ar':'en';applyLang();renderAccount();};
 $('#accBranch').onclick=()=>show('mode');
