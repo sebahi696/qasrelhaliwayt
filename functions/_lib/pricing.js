@@ -1,0 +1,76 @@
+// Server-side price check for orders. The customer's phone calculates the total; before charging a card we
+// recalculate the LOWEST total this order could legitimately have, from the real menu (app/data.js → catalog.js)
+// plus the panel's live edits (config table). If the stored total is below that, the card is not charged.
+import CAT from './catalog.js';
+import { svcHeaders } from './cybs.js';
+
+const sbUrl = env => env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co';
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+const kmBetween = (a, b) => { const R = 6371, rad = x => x * Math.PI / 180; const dLa = rad(b.lat - a.lat), dLo = rad(b.lng - a.lng);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+async function liveCatalog(env) {
+  const r = await fetch(`${sbUrl(env)}/rest/v1/config?select=kind,key,data`, { headers: svcHeaders(env) });
+  if (!r.ok) throw new Error('config ' + r.status);
+  const m = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, reward: {} };
+  (await r.json()).forEach(x => { if (m[x.kind]) m[x.kind][x.key] = x.data; });
+  const items = new Map();
+  CAT.items.forEach(it => items.set(String(it.id), { ...it, ...(m.menu[it.id] || {}) }));
+  Object.entries(m.menu).forEach(([k, v]) => { if (v && v.name && v.cat && !items.has(String(k))) items.set(String(k), { id: +k, price: 0, weightKg: 0.5, available: true, addons: [], ...v }); });
+  return {
+    items,
+    branches: CAT.branches.map(b => ({ ...b, ...(m.branch[b.id] || {}) })),
+    intl: { ...CAT.intl, countries: CAT.intl.countries.map(c => ({ ...c, ...(m.intl[c.code] || {}) })) },
+    promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })),
+    rewards: CAT.rewards.map(x => ({ ...x, ...(m.reward[x.id] || {}) })),
+    settings: { ...CAT.settings, ...(m.settings.global || {}) },
+  };
+}
+
+// Same rule as linePrice() in the app. Unknown choices are reported; without a selection we use the base price.
+function unitPrice(it, sel, issues) {
+  let p = +it.price || 0, add = 0;
+  (it.addons || []).forEach(g => { if (+g.min >= 1 && !(sel && (sel[g.id] || []).length)) issues.push(`missing required option ${g.id} on item ${it.id}`); (sel && sel[g.id] || []).forEach(cid => { const c = (g.choices || []).find(x => x.id === cid);
+    if (!c) { issues.push(`unknown option ${g.id}:${cid} on item ${it.id}`); return; } if (c.mult) p *= c.mult; else add += +c.price || 0; }); });
+  return p + add;
+}
+function lineWeight(it, sel) { let w = it.weightKg || 0.5; if (((sel && sel.size) || [])[0] === 'kg') w *= 2; return w; }
+
+export async function priceCheck(env, row) {
+  const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
+  let sub = 0, weight = 0;
+  for (const l of o.lines || []) {
+    const it = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
+    if (!it || it.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
+    if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
+    weight += lineWeight(it, l.sel) * qty;
+    const isReward = +l.price === 0 && S.loyaltyOn && C.rewards.some(r => String(r.itemId) === String(l.id));
+    if (isReward) continue;                              // loyalty reward line (free) — allowed when loyalty is on
+    sub += unitPrice(it, l.sel, issues) * qty;
+  }
+  let del = 0, ship = 0, maxDisc = 0;
+  if (o.type === 'intl') {
+    const c = C.intl.countries.find(x => x.code === o.country);
+    if (!c) issues.push('unknown country'); else { const w = Math.max(1, Math.ceil(weight)); ship = sub >= C.intl.freeOver ? 0 : c.base + (w - 1) * c.ratePerKg; }
+  } else if (o.type === 'delivery') {
+    const b = C.branches.find(x => x.id === row.branch || x.id === o.branch); const g = o.customer && o.customer.geo;
+    const freeDel = S.loyaltyOn && +o.delivery === 0 && C.rewards.some(r => r.type === 'delivery');
+    if (!b) issues.push('unknown branch');
+    else if (!freeDel) {
+      const tiers = (b.feeTiers || []).filter(x => x && +x.upTo > 0).sort((x, y) => x.upTo - y.upTo);
+      if (tiers.length) {
+        if (!g || !isFinite(+g.lat)) issues.push('delivery address has no map location');
+        else { const km = kmBetween({ lat: +b.lat, lng: +b.lng }, { lat: +g.lat, lng: +g.lng }); const t = tiers.find(x => km <= +x.upTo);
+          if (!t) issues.push(`address is ${km.toFixed(1)} km away — outside the delivery area`); else del = +t.fee; }
+      } else {                                           // zone pricing: the cheapest fee this branch charges anywhere
+        const fees = [b.deliveryFee, b.outerFee, ...Object.values(b.zoneFees || {})].map(Number).filter(x => isFinite(x) && x >= 0);
+        del = fees.length ? Math.min(...fees) : 0;
+      }
+    }
+    if (S.dealsOn) maxDisc += sub * 0.10;
+  }
+  if (o.promo && S.dealsOn) { const p = C.promos.find(x => x.code === o.promo && x.active);
+    if (p && sub >= (+p.minOrder || 0)) maxDisc += p.type === 'percent' ? sub * p.value / 100 : +p.value; }
+  const minTotal = r2(Math.max(0, sub + del + ship - maxDisc));
+  return { minTotal, sub: r2(sub), delivery: r2(del + ship), maxDiscount: r2(maxDisc), issues, ok: !issues.length && +row.total >= minTotal - 0.05 };
+}
