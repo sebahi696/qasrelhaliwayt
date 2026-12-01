@@ -537,7 +537,7 @@ body.ar .sheet .ttl .n{font-family:var(--ar);font-weight:700;font-size:23px} bod
         <div class="sect" data-t="details"></div>
         <div style="display:grid;gap:10px"><div class="field"><label data-t="name"></label><input id="aName"></div><div class="field"><label data-t="phone"></label><input id="aPhone" inputmode="tel"></div><button class="btn ghost" id="saveAcc" data-t="save"></button></div>
         <button class="btn ghost" id="signOut" style="margin-top:10px;color:var(--rose)" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.3.0 (32)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.3.1 (33)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -659,7 +659,7 @@ const addrLine=a=>[a.place,a.bldg&&(L({en:'Bldg ',ar:'بناية '})+a.bldg),a.f
 function saveAddrs(){ D.save('qasr_addrs',S.addrs); D.save('qasr_addr_sel',S.addrSel); S.user.addresses=S.addrs; D.save('qasr_user',S.user); if(S.user.phone) D.upsertCustomer({...S.user,source:S.user.source||'app'}); }
 function kmBetween(a,b){ const R=6371,r=x=>x*Math.PI/180; const dLat=r(b.lat-a.lat),dLng=r(b.lng-a.lng); const h=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 function renderAdCard(){ const c=$('#adCard'); if(!c) return; const a=selAddr(); c.classList.toggle('empty',!a);
-  const q=a&&zoneQuote(a,branches().find(x=>x.id===S.branch)); c.innerHTML=a?`<div class="ic">${lblIcon(a.label)}</div><div class="grow"><b>${lblName(a)} · ${a.area||''}</b><div class="s">${addrLine(a)}</div><div class="s" style="font-weight:800;color:${q&&q.ok?'#1E6B3D':'var(--danger)'}">${q&&q.ok?`🛵 ${q.zone||L({en:'Other area',ar:'منطقة أخرى'})} · ${fmt(q.fee)}`:t('outsideZone')}</div></div><span class="ch">${t('change')}</span>`:`<div class="ic">🗺️</div><div class="grow"><b>${t('setLocation')}</b><div class="s">${t('setLocationS')}</div></div><span class="ch">›</span>`;
+  const q=a&&zoneQuote(a,branches().find(x=>x.id===S.branch)); c.innerHTML=a?`<div class="ic">${lblIcon(a.label)}</div><div class="grow"><b>${lblName(a)} · ${a.area||''}</b><div class="s">${addrLine(a)}</div><div class="s" style="font-weight:800;color:${q&&q.ok?'#1E6B3D':'var(--danger)'}">${q&&q.ok?`🛵 ${q.tier?q.km.toFixed(1)+' km':(q.zone||L({en:'Other area',ar:'منطقة أخرى'}))} · ${fmt(q.fee)}`:t('outsideZone')}</div></div><span class="ch">${t('change')}</span>`:`<div class="ic">🗺️</div><div class="grow"><b>${t('setLocation')}</b><div class="s">${t('setLocationS')}</div></div><span class="ch">›</span>`;
   if(a) $('#lbAddr').classList.remove('err'); }
 $('#adCard').onclick=()=>{ S.addrReturn='checkout'; if(S.addrs.length) openAddrList(); else openAddrMap(null); };
 function openAddrList(){ renderAddrList(); show('addrList'); }
@@ -676,7 +676,8 @@ const normZ=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const adrNames=adr=>[adr.neighbourhood,adr.quarter,adr.suburb,adr.city_district,adr.hamlet,adr.village,adr.town,adr.city,adr.municipality,adr.road].filter(Boolean);
 function matchZone(names,zones){ const cands=(names||[]).map(normZ).filter(c=>c.length>2); for(const z of zones){ const alts=String(z).split('/').map(normZ).filter(Boolean); if(alts.some(zl=>cands.some(c=>c===zl||c.includes(zl)||zl.includes(c)))) return z; } return null; }
 // delivery quote for an address at a branch: matched zone fee, else "other areas" fee inside the radius, else not deliverable
-function zoneQuote(a,b){ if(!a||!b) return null; const km=(b.lat&&a.lat)?kmBetween({lat:b.lat,lng:b.lng},{lat:a.lat,lng:a.lng}):0; const max=b.radiusKm||8; const zone=matchZone(a.names||[a.area],b.zones||[]);
+function zoneQuote(a,b){ if(!a||!b) return null; const km=(b.lat&&a.lat)?kmBetween({lat:b.lat,lng:b.lng},{lat:a.lat,lng:a.lng}):0;
+  const tiers=(b.feeTiers||[]).filter(x=>x&&+x.upTo>0).sort((x,y)=>x.upTo-y.upTo); if(tiers.length){ const tr=tiers.find(x=>km<=+x.upTo); return {zone:tr?`${km.toFixed(1)} km`:null,km,ok:!!tr,fee:tr?+tr.fee:0,tier:true}; } const max=b.radiusKm||8; const zone=matchZone(a.names||[a.area],b.zones||[]);
   const ok=zone?km<=max+3:km<=max; const fee=zone?((b.zoneFees&&b.zoneFees[zone]!=null)?+b.zoneFees[zone]:+b.deliveryFee):(b.outerFee!=null?+b.outerFee:+(+b.deliveryFee+1).toFixed(2)); return {zone,km,ok,fee}; }
 async function geoNames(lat,lng){
   // 1) Nominatim (OSM) — 2) Photon (komoot) fallback. Always English names so they match the panel's zone names.
@@ -689,8 +690,8 @@ async function reverseGeo(lat,lng){ const q=++MAP.rq; MAP.names=null; $('#amPlac
   else { MAP.place=''; MAP.area=''; $('#amPlace').textContent=L({en:'Pinned location',ar:'موقع محدد'}); $('#amSub').textContent=`${lat.toFixed(5)}, ${lng.toFixed(5)}`; $('#amRetry').hidden=false; showZone(); } }
 function zoneCheck(c){ MAP.c=c; showZone(); }
 function showZone(){ const b=branches().find(x=>x.id===S.branch); if(!b||!MAP.c) return; const q=zoneQuote({lat:MAP.c.lat,lng:MAP.c.lng,names:MAP.names||[],area:MAP.area},b); MAP.q=MAP.names?q:{...q,pending:true}; const w=$('#amZone'), ok=$('#amZoneOk');
-  w.hidden=q.ok; w.textContent=`${t('outsideZone')} (${q.km.toFixed(1)} km)`; ok.hidden=!q.ok||MAP.names==null; ok.classList.toggle('other',!q.zone);
-  ok.textContent=q.zone?`✓ ${q.zone} · ${t('deliveryFeeL')} ${fmt(q.fee)}`:`${L({en:'Other area',ar:'منطقة أخرى'})}${MAP.area?' ('+MAP.area+')':''} · ${t('deliveryFeeL')} ${fmt(q.fee)}`; }
+  w.hidden=q.ok; w.textContent=`${t('outsideZone')} (${q.km.toFixed(1)} km)`; ok.hidden=!q.ok||(MAP.names==null&&!q.tier); ok.classList.toggle('other',!q.zone);
+  ok.classList.toggle('other',false); ok.textContent=q.tier?`✓ ${MAP.area?MAP.area+' · ':''}${q.km.toFixed(1)} km · ${t('deliveryFeeL')} ${fmt(q.fee)}`:q.zone?`✓ ${q.zone} · ${t('deliveryFeeL')} ${fmt(q.fee)}`:`${L({en:'Other area',ar:'منطقة أخرى'})}${MAP.area?' ('+MAP.area+')':''} · ${t('deliveryFeeL')} ${fmt(q.fee)}`; }
 function locateMe(){ if(!navigator.geolocation){ toast(t('locUnavailable')); return; } const btn=$('#amLocate'); btn.classList.add('busy'); $('#pinTip').textContent=t('locating'); navigator.geolocation.getCurrentPosition(pos=>{ btn.classList.remove('busy'); $('#pinTip').textContent=t('moveMap'); MAP.map.setView([pos.coords.latitude,pos.coords.longitude],18); },()=>{ btn.classList.remove('busy'); $('#pinTip').textContent=t('moveMap'); toast(t('locUnavailable')); },{enableHighAccuracy:true,timeout:10000,maximumAge:30000}); }
 async function openAddrMap(edit){ MAP.edit=edit||null; MAP.names=null; MAP.area=''; $('#amZoneOk').hidden=true; MAP.label=edit?edit.label:(S.addrs.some(a=>a.label==='home')?'other':'home');
   const b=branches().find(x=>x.id===S.branch)||branches()[0];
@@ -711,7 +712,7 @@ $('#amSearchF').onsubmit=async e=>{ e.preventDefault(); const q=$('#amSearch').v
     $$('#amResults button').forEach(bn=>bn.onclick=()=>{ const x=j[+bn.dataset.i]; box.hidden=true; MAP.map.setView([+x.lat,+x.lon],18); }); }catch(err){ box.innerHTML=`<div style="padding:12px 14px" class="muted">${t('noResults')}</div>`; } };
 $('#map').addEventListener('pointerdown',()=>{ $('#amResults').hidden=true; });
 $('#amSave').onclick=()=>{ if(!MAP.map){ toast(L({en:'Map needs internet',ar:'الخريطة تحتاج اتصالاً'})); return; } const c=MAP.map.getCenter(); const bldg=$('#amBldg').value.trim(); if(!bldg){ $('#amBldg').focus(); toast(L({en:'Add the building name or number',ar:'أضف اسم أو رقم البناية'})); return; }
-  if(MAP.q&&!MAP.q.ok){ toast(t('outsideZone')); return; } if(!MAP.names){ toast(t('areaRetry')); $('#amRetry').hidden=false; return; }
+  if(MAP.q&&!MAP.q.ok){ toast(t('outsideZone')); return; } if(!MAP.names&&!(MAP.q&&MAP.q.tier)){ toast(t('areaRetry')); $('#amRetry').hidden=false; return; }
   const a={id:MAP.edit?MAP.edit.id:'a'+Date.now().toString(36),label:MAP.label,lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),area:(MAP.q&&MAP.q.zone)||MAP.area||'',names:MAP.names||[],place:MAP.place||'',bldg,floor:$('#amFloor').value.trim(),note:$('#amNote').value.trim(),branch:S.branch,ts:Date.now()};
   S.addrs=MAP.edit?S.addrs.map(x=>x.id===a.id?a:x):[a,...S.addrs]; S.addrSel=a.id; S.geo={lat:a.lat,lng:a.lng}; saveAddrs(); toast(L({en:'Address saved',ar:'تم حفظ العنوان'})); addrBack(); };
 $('#locate').onclick=()=>{ const btn=$('#locate'); btn.disabled=true; btn.innerHTML='📍 '+t('findingYou'); const done=(lat,lng,msg)=>{ S.me={lat,lng}; btn.disabled=false; btn.innerHTML='📍 <span>'+t('useLoc')+'</span>'; toast(msg); renderBranches(); }; if(!navigator.geolocation){ done(33.8938,35.5018,t('locUnavailable')); return; } navigator.geolocation.getCurrentPosition(pos=>done(pos.coords.latitude,pos.coords.longitude,t('locFound')),()=>done(33.8938,35.5018,t('locUnavailable')),{timeout:6000,maximumAge:60000}); };
@@ -869,7 +870,7 @@ $('#placeOrder').onclick=()=>{
   S.user.name=name; S.user.phone=phone; if(intl) S.user.email=$('#cEmail').value.trim(); D.save('qasr_user',S.user); if(intl) D.save('qasr_addr',{street:$('#cStreet').value,bldg:$('#cBldg').value,floor:$('#cFloor').value});
   const f=fees(); const id='Q'+String(Date.now()).slice(-7)+String(Math.floor(Math.random()*10));
   const order={id,ts:Date.now(),status:'received',branch:intl?'intl':S.branch,type:intl?'intl':S.type,country:intl?S.country:undefined,city:intl?$('#cCity').value.trim():undefined,postal:intl?$('#cFloor').value.trim():undefined,weight:intl?Math.max(1,Math.ceil(cartWeight())):undefined,
-    lines:S.cart.map(l=>({id:l.id,qty:l.qty,opts:l.opts,price:l.unit,note:l.note})),customer:{name,phone,email:intl?$('#cEmail').value.trim():(S.user.email||''),verified:S.user.verified,address:addr,geo:sa?{lat:sa.lat,lng:sa.lng}:undefined,area:sa?sa.area:undefined,zone:zq?(zq.zone||'other'):undefined},eta:intl?etaRange(country().days):undefined,notes:[S.when==='later'&&S.sched?'📅 '+new Date(S.sched).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'',$('#cNotes').value.trim()].filter(Boolean).join(' — '),when:S.when||'asap',scheduledFor:S.when==='later'?S.sched:undefined,
+    lines:S.cart.map(l=>({id:l.id,qty:l.qty,opts:l.opts,price:l.unit,note:l.note})),customer:{name,phone,email:intl?$('#cEmail').value.trim():(S.user.email||''),verified:S.user.verified,address:addr,geo:sa?{lat:sa.lat,lng:sa.lng}:undefined,area:sa?sa.area:undefined,zone:zq?(zq.tier?'tier':(zq.zone||'other')):undefined,km:zq?+zq.km.toFixed(2):undefined},eta:intl?etaRange(country().days):undefined,notes:[S.when==='later'&&S.sched?'📅 '+new Date(S.sched).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'',$('#cNotes').value.trim()].filter(Boolean).join(' — '),when:S.when||'asap',scheduledFor:S.when==='later'?S.sched:undefined,
     subtotal:f.sub,delivery:intl?f.ship:f.del,discount:f.disc,total:f.total,pay:S.pay,promo:S.promo?.code,source:'app'};
   if(!S.user.phone&&phone){ S.user.phone=phone; D.save('qasr_user',S.user); } D.addOrder(order); S.myOrders.unshift(id); D.save('qasr_my_orders',S.myOrders); S.user.points+=f.earn; D.save('qasr_user',S.user); D.upsertCustomer({...S.user,source:S.user.source||'app'});
   S.cart=[]; S.promo=null; S.lastOrder=id; renderCartbar(); renderNav();

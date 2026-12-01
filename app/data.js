@@ -3,7 +3,8 @@ window.QASR = (function () {
   const branches = [
     { id: 'malla', name: { en: 'Malla · Beirut', ar: 'الملا · بيروت' }, area: { en: 'Algeria St, Sanayeh / Aisha Bakkar', ar: 'شارع الجزائر، الصنائع / عائشة بكار' },
       phone: '01 745 752', wa: '9613215616', hours: { en: 'Daily 6 AM – 10 PM', ar: 'يومياً ٦ ص – ١٠ م' },
-      open: true, paused: false, deliveryFee: 1.67, minOrder: 5, eta: '25–35 min', lat: 33.8906, lng: 35.4893, main: true,
+      open: true, paused: false, deliveryFee: 1.66, minOrder: 5, eta: '25–35 min', lat: 33.8906, lng: 35.4893, main: true,
+      feeTiers: [{ upTo: 2, fee: 1.66 }, { upTo: 5, fee: 2.77 }, { upTo: 8, fee: 3.5 }], radiusKm: 8,
       zones: ['Hamra', 'Sanayeh', 'Verdun', 'Ras Beirut', 'Ain El Mreisseh', 'Mazraa', 'Tallet El Khayat', 'Koraytem', 'Manara'] },
     { id: 'kaskas', name: { en: 'Kaskas · Beirut', ar: 'قصقص · بيروت' }, area: { en: 'Kaskas, Beirut', ar: 'قصقص، بيروت' },
       phone: '01 745 752', wa: '9613215616', hours: { en: 'Coming soon', ar: 'قريباً' },
