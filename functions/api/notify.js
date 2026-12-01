@@ -12,6 +12,13 @@ export async function onRequestPost({ request, env }) {
   const rows = r.ok ? await r.json() : []; const row = rows[0]; if (!row) return new Response('not found', { status: 404, headers: cors });
   const o = { ...row.data, status: row.status, id: row.id };
   if (Date.now() - (+o.ts || 0) > 15 * 60 * 1000) return new Response('too old', { status: 409, headers: cors }); // only fresh orders trigger alerts
+  // once per order: replaying this endpoint must not spam the shop
+  const svc = String(env.SUPABASE_SERVICE_KEY || '').replace(/[^\x21-\x7e]/g, '');
+  if (svc) {
+    if (row.data && row.data.notifiedAt) return new Response(JSON.stringify({ ok: true, already: true }), { headers: { 'Content-Type': 'application/json', ...cors } });
+    const SH = svc.startsWith('sb_') ? { apikey: svc } : { apikey: svc, Authorization: `Bearer ${svc}` };
+    await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { ...SH, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ data: { ...row.data, notifiedAt: Date.now() } }) });
+  }
   const where = o.type === 'intl' ? '🌍 International' : (o.type === 'pickup' ? '🏬 Pickup' : '🛵 Delivery') + (o.branch ? ' · ' + o.branch : '');
   const who = (o.customer && (o.customer.name || o.customer.phone)) || '';
   const [res, push] = await Promise.all([

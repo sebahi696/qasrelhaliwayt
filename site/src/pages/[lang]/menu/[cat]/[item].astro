@@ -5,7 +5,8 @@ import menu from '../../../../data/menu.json';
 export function getStaticPaths() { return langs.flatMap(lang => menu.items.map((i: any) => ({ params: { lang, cat: i.cat, item: String(i.id) }, props: { i, c: menu.categories.find((c: any) => c.id === i.cat) } }))); }
 const lang = Astro.params.lang as Lang; const { i, c } = Astro.props as any; const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const half = c.id === 'kilo'; const related = menu.items.filter((x: any) => x.cat === c.id && x.id !== i.id && x.img).slice(0, 4);
-const desc = L(i.desc,lang) || (lang === 'ar' ? `${L(i.name,lang)} من ${L(c.name,lang)} — قصر الحلويات العربية، بيروت.` : `${L(i.name,lang)} from our ${L(c.name,lang)} — Qasr Al Halaweyat, Beirut. ${money(i.price)}${half ? ' per ½ kg' : ''}.`);
+const descFallback = (lang === 'ar' ? `${L(i.name,lang)} من ${L(c.name,lang)} — قصر الحلويات العربية، بيروت.` : `${L(i.name,lang)} from our ${L(c.name,lang)} — Qasr Al Halaweyat, Beirut. ${money(i.price)}${half ? ' per ½ kg' : ''}.`);
+const desc = (L(i.desc,lang)||'').trim().length >= 50 ? L(i.desc,lang) : [L(i.desc,lang), descFallback].filter(Boolean).join(' — ');
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'Product', name: i.name.en, image: i.img ? `${Astro.site}${i.img.replace(/^\//,'')}` : undefined, description: i.desc.en || desc, brand: { '@type': 'Brand', name: 'Qasr Al Halaweyat' }, offers: { '@type': 'Offer', price: i.price, priceCurrency: 'USD', availability: i.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', areaServed: c.intl ? undefined : 'LB' } }];
 ---
 <Base lang={lang} title={L(i.name,lang)} description={desc} path={`menu/${c.id}/${i.id}`} image={i.img ? `${base}${i.img}` : undefined} jsonld={jsonld}>

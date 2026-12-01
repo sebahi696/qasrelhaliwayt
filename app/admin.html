@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qasr Staff Panel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#141B49">
+<meta name="theme-color" content="#331016">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,10 +18,10 @@
 <style>
 /* Layout: indigo rail + ivory workspace. Dense, scannable, built for a call-centre screen and installable on a phone. */
 :root{
-  --gold:#B8822E; --gold-deep:#8F6118; --gold-soft:#F3E6CF;
-  --indigo:#1F2A6B; --indigo-deep:#141B49; --indigo-soft:#E6E9F6; --turq:#2E9FD1;
-  --ivory:#F7F3EB; --paper:#FFFFFF; --sand:#E9DFCC; --line:#E3D9C5;
-  --ink:#1C1812; --muted:#6B6257; --ok:#2E7D4F; --ok-bg:#E4F2EA; --warn:#B9731C; --warn-bg:#FFF3D6; --danger:#B3261E; --danger-bg:#FBE9E7;
+  --gold:#B08C2E; --gold-deep:#7E6220; --gold-soft:#F6EBCF;
+  --indigo:#4D1821; --indigo-deep:#331016; --indigo-soft:#EAD7DA; --turq:#2E9FD1;
+  --ivory:#FBF6EC; --paper:#FFFFFF; --sand:#E9DFCC; --line:#EFE4D4;
+  --ink:#2A1116; --muted:#7A6A6E; --ok:#2E7D4F; --ok-bg:#E4F2EA; --warn:#B9731C; --warn-bg:#FFF3D6; --danger:#B3261E; --danger-bg:#FBE9E7;
   --display:'Marcellus','Georgia',serif; --body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --ar:'Tajawal','Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box} html,body{height:100%} body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
@@ -31,12 +31,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
 .disp{font-family:var(--display);font-weight:400;text-wrap:balance} .money{font-variant-numeric:tabular-nums}
 .app{display:flex;height:100%}
-.rail{width:232px;flex:none;background:var(--indigo-deep);color:#D9D4E6;display:flex;flex-direction:column;padding-top:max(16px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-bottom:env(safe-area-inset-bottom,0px);padding-right:12px}
+.rail{width:232px;flex:none;background:var(--indigo-deep);color:#EAD7DA;display:flex;flex-direction:column;padding-top:max(16px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-bottom:env(safe-area-inset-bottom,0px);padding-right:12px}
 .rail .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px} .rail .brand img{width:30px} .rail .brand b{font-family:var(--display);font-weight:400;color:#fff;font-size:15px;display:block;line-height:1.1} .rail .brand small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .rail nav{display:flex;flex-direction:column;gap:2px;flex:1}
 .rail nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:700;color:#B9B3CC;text-align:start;transition:all .15s} .rail nav button:hover{background:rgba(255,255,255,.06)} .rail nav button.on{background:rgba(255,255,255,.12);color:#fff}
 .rail nav button .n{margin-inline-start:auto;background:var(--gold);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
-.rail .foot{padding:12px 8px;font-size:12px;color:#8E88A6;display:flex;flex-direction:column;gap:8px} .rail .foot button{color:#D9D4E6;font-weight:700;text-align:start}
+.rail .foot{padding:12px 8px;font-size:12px;color:#8E88A6;display:flex;flex-direction:column;gap:8px} .rail .foot button{color:#EAD7DA;font-weight:700;text-align:start}
 .rail .who{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.1)} .rail .who .av{width:32px;height:32px;border-radius:10px;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:800}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .head{display:flex;align-items:center;gap:12px;padding-block:14px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--paper)}
@@ -114,8 +114,8 @@ td .img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:va
   <aside class="rail" id="rail">
     <div class="brand"><img src="img/mark_white.webp" alt=""><div><b>Qasr Al Halaweyat</b><small data-t="staffPanel"></small></div></div>
     <nav id="nav"></nav>
-    <div class="who"><div class="av" id="whoAv">·</div><div style="min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis" id="whoName">—</div><div style="font-size:11px"><span id="whoRole">staff</span> · <a href="#" id="signOut" style="color:#D9D4E6">sign out</a></div></div></div>
-    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#D9D4E6;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.9.1 (37)</span></div>
+    <div class="who"><div class="av" id="whoAv">·</div><div style="min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis" id="whoName">—</div><div style="font-size:11px"><span id="whoRole">staff</span> · <a href="#" id="signOut" style="color:#EAD7DA">sign out</a></div></div></div>
+    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#EAD7DA;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v1.9.2 (38)</span></div>
   </aside>
   <div class="main">
     <div class="head"><div><h1 class="disp" id="title"></h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><span class="live" id="liveTag"><i></i><span data-t="live"></span></span><button class="btn sm o" id="sndBtn" title="Ring on new orders" style="margin-inline-start:8px"></button><div id="headActions"></div></div>
@@ -186,8 +186,14 @@ function orders(){
   <div class="boardwrap"><div class="board">${cols.map(([h,list,c],i)=>`<div class="col ${(S.col||0)===i?'cur':''}"><div class="ch"><i style="background:${c}"></i>${h}<span class="n">${list.length}</span></div>${list.map(ocard).join('')||`<div class="card" style="padding:18px;text-align:center;color:var(--muted);font-size:13px">—</div>`}</div>`).join('')}</div></div>`;
   $$('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.id,b.dataset.act)); $$('[data-col]').forEach(b=>b.onclick=()=>{ S.col=+b.dataset.col; orders(); });
 }
-function ocard(o){ const a=age(o), late=D.isOpen(o.status)&&a>=30, intl=o.type==='intl'; const c=o.customer;
-  return `<div class="card ocard ${late?'late':''} ${o.status==='received'?'new':''}"><div class="t"><b>#${o.id}</b><span class="pill ${o.status}">${L(D.STATUS[o.status])}</span><span class="age ${late?'late':''}">${a<60?a+' '+t('min'):Math.round(a/60)+' h'}${late?' · '+t('late'):''}</span>${o.scheduledFor?`<span class="chip" style="background:#F6EBCF;color:#7E6220;font-size:11px">📅 ${new Date(o.scheduledFor).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
+// Price integrity: totals are computed on the customer's phone, so flag orders whose numbers don't add up or whose item
+// prices are far below the current menu (tampering, or a stale app). Staff should call before preparing such orders.
+function priceIssue(o){ try{ const lines=o.lines||[]; const sub=lines.reduce((n,l)=>n+(+l.price||0)*(+l.qty||0),0); const tot=(+o.subtotal||0)+(+o.delivery||0)-(+o.discount||0);
+  if(Math.abs(sub-(+o.subtotal||0))>0.05||Math.abs(tot-(+o.total||0))>0.05) return L({en:'totals don’t add up',ar:'المجاميع غير متطابقة'});
+  for(const l of lines){ const it=D.liveItems().find(x=>x.id===l.id); if(it&&+it.price>0&&(+l.price||0)<+it.price*0.45) return L({en:'item price below menu',ar:'سعر صنف أقل من المنيو'}); }
+  if(!(+o.total>0)) return L({en:'zero total',ar:'المجموع صفر'}); }catch(e){} return ''; }
+function ocard(o){ const a=age(o), late=D.isOpen(o.status)&&a>=30, intl=o.type==='intl'; const c=o.customer; const pi=priceIssue(o);
+  return `<div class="card ocard ${late?'late':''} ${o.status==='received'?'new':''}"><div class="t"><b>#${o.id}</b><span class="pill ${o.status}">${L(D.STATUS[o.status])}</span>${pi?`<span class="chip bad" style="font-size:11px" title="${pi}">⚠ ${L({en:'Check prices',ar:'تحقق من الأسعار'})}</span>`:''}<span class="age ${late?'late':''}">${a<60?a+' '+t('min'):Math.round(a/60)+' h'}${late?' · '+t('late'):''}</span>${o.scheduledFor?`<span class="chip" style="background:#F6EBCF;color:#7E6220;font-size:11px">📅 ${new Date(o.scheduledFor).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
   <div class="tags"><span class="chip ind">${intl?'✈️ '+(D.intl.countries.find(x=>x.code===o.country)?.flag||'')+' '+bname('intl'):'📍 '+bname(o.branch)}</span>${o.source==='shopify'?'<span class="chip">🛍️ Shopify</span>':o.source==='website'?'<span class="chip">🌐 Web</span>':''}<span class="chip">${intl?'DHL':o.type==='pickup'?'🏪 '+L({en:'Pickup',ar:'استلام'}):'🛵 '+L({en:'Delivery',ar:'توصيل'})}</span><span class="chip ${c.verified?'ok':'warn'}">${c.verified?'✓ '+t('verified'):'! '+t('unverified')}</span><span class="chip">${o.pay==='cash'?'💵':o.pay==='card'?'💳':'📱'} ${t(o.pay||'cash')}</span>${o.pay!=='cash'?`<button class="chip ${o.paid?'ok':'bad'}" data-act="paid" data-id="${o.id}" style="cursor:pointer">${o.paid?'✓ '+L({en:'Paid',ar:'مدفوع'})+(o.payRef?' · '+o.payRef:''):'✕ '+L({en:'Unpaid',ar:'غير مدفوع'})}</button>`:''}</div>
   <div><div class="c">${c.name} · <span dir="ltr">${c.phone}</span></div>${c.address?`<div class="a">${c.address}</div>`:''}${o.notes?`<div class="a">“${o.notes}”</div>`:''}</div>
   <div class="ln">${o.lines.map(l=>`<span>${l.qty}× ${itemName(l.id,l)}${l.opts?` <span style="color:var(--muted)">· ${l.opts}</span>`:''}</span>`).join('')}</div>
@@ -199,7 +205,7 @@ function printDoc(o){ const c=o.customer||{}; const money=n=>'$'+(+n||0).toFixed
   const rows=o.lines.map(l=>`<tr><td>${l.qty}</td><td>${itemName(l.id,l)}${l.opts?' · '+l.opts:''}<br><small>Arabic sweets (maamoul / baklawa), vacuum-sealed · HS ${CO.hs} · Origin: Lebanon</small></td><td>${money(l.price)}</td><td>${money(l.price*l.qty)}</td></tr>`).join('');
   const head=`<div class="h"><div><b style="font-size:18px">${CO.name}</b><br>${CO.ar}<br>${CO.addr}<br>${CO.tel} · ${CO.email}<br>VAT ${CO.vat} · CR ${CO.cr} · DHL acct ${CO.dhl}</div><div style="text-align:right"><b>Order #${o.id}</b><br>Date ${date}<br>${o.tracking?'DHL waybill '+o.tracking:''}</div></div>`;
   const consignee=`<div class="box"><b>Consignee / Ship to</b><br>${c.name||''}<br>${c.address||''}<br>${cn?L(cn.name)+' ('+o.country+')':o.country||''}<br>${c.phone||''}${c.email?'<br>'+c.email:''}</div>`;
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Order ${o.id}</title><style>body{font:12.5px/1.45 system-ui,sans-serif;color:#111;margin:0;padding:18mm 16mm}.page{page-break-after:always}.h{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #1F2A6B;padding-bottom:10px;margin-bottom:14px}h1{font-size:20px;margin:6px 0 10px;color:#1F2A6B}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f1ea}td:nth-child(1),td:nth-child(3),td:nth-child(4),th:nth-child(1),th:nth-child(3),th:nth-child(4){text-align:right;white-space:nowrap}.box{border:1px solid #ccc;padding:8px 10px;margin:8px 0}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tot td{font-weight:700}small{color:#555}.sig{margin-top:30px;display:flex;justify-content:space-between}.sig div{width:45%;border-top:1px solid #333;padding-top:6px}@media print{button{display:none}}</style></head><body>
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Order ${o.id}</title><style>body{font:12.5px/1.45 system-ui,sans-serif;color:#111;margin:0;padding:18mm 16mm}.page{page-break-after:always}.h{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #4D1821;padding-bottom:10px;margin-bottom:14px}h1{font-size:20px;margin:6px 0 10px;color:#4D1821}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f1ea}td:nth-child(1),td:nth-child(3),td:nth-child(4),th:nth-child(1),th:nth-child(3),th:nth-child(4){text-align:right;white-space:nowrap}.box{border:1px solid #ccc;padding:8px 10px;margin:8px 0}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tot td{font-weight:700}small{color:#555}.sig{margin-top:30px;display:flex;justify-content:space-between}.sig div{width:45%;border-top:1px solid #333;padding-top:6px}@media print{button{display:none}}</style></head><body>
 <div class="page">${head}<h1>Commercial Invoice</h1><div class="g"><div class="box"><b>Shipper / Exporter</b><br>${CO.name}<br>${CO.addr}<br>${CO.tel}<br>VAT ${CO.vat}</div>${consignee}</div>
 <table><tr><th>Qty</th><th>Description</th><th>Unit (USD)</th><th>Total (USD)</th></tr>${rows}<tr><td colspan="3">Subtotal</td><td>${money(o.subtotal)}</td></tr>${o.discount?`<tr><td colspan="3">Discount</td><td>−${money(o.discount)}</td></tr>`:''}<tr><td colspan="3">Shipping (DHL Express)</td><td>${money(o.delivery)}</td></tr><tr class="tot"><td colspan="3">Total declared value</td><td>${money(o.total)}</td></tr></table>
 <div class="g"><div class="box">Incoterm: DAP · Currency: USD · Reason for export: Sale<br>Gross weight: ${kg} kg · Packages: 1 · Country of origin: Lebanon<br>Payment: ${o.paid?'Paid ('+(o.payRef||'card')+')':o.pay}</div><div class="box">Contents: food products — Arabic sweets (maamoul, baklawa, dry pastries), vacuum-sealed tins, for personal consumption. Non-hazardous, no meat or dairy.</div></div>
