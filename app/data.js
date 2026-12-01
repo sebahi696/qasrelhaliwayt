@@ -205,10 +205,16 @@ window.QASR = (function () {
   function subscribeOrders(ids) {
     if (!sb || liveCh) return;
     liveCh = sb.channel('orders-live').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => {
+      if (p.eventType === 'DELETE') { const gone = p.old && p.old.id; if (gone) dropOrder(gone); return; }
       if (!p.new || !p.new.id) return; if (ids && !ids().includes(p.new.id)) return; mergeRows([p.new]);
     }).on('postgres_changes', { event: '*', schema: 'public', table: 'config' }, () => { clearTimeout(cfgT); cfgT = setTimeout(syncConfig, 400); }).subscribe();
   }
 
+  function dropOrder(id) { if (!ORDERS.some(x => x.id === id)) return; ORDERS = ORDERS.filter(x => x.id !== id); save(KEY, ORDERS); emit(); }
+  // Owner-only (enforced in the database): move an order to the voided archive / bring it back.
+  async function voidOrder(id, reason) { const { error } = await sb.rpc('void_order', { p_id: id, p_reason: reason || null }); if (error) throw new Error(error.message); dropOrder(id); }
+  async function restoreOrder(id) { const { error } = await sb.rpc('restore_order', { p_id: id }); if (error) throw new Error(error.message); await syncOrders(); }
+  async function voidedOrders() { const { data, error } = await sb.from('voided_orders').select('id,reason,voided_by,voided_at,order_row').order('voided_at', { ascending: false }).limit(200); if (error) throw new Error(error.message); return data; }
   function driverUpdate(id, status) { ORDERS = ORDERS.map(x => x.id === id ? { ...x, status } : x); save(KEY, ORDERS); emit();
     if (sb) sb.rpc('driver_update', { oid: id, new_status: status }).then(({ error }) => { if (error) console.warn('driver update', error); }); }
 
@@ -273,5 +279,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, setOrders, addOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride };
+    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride };
 })();
