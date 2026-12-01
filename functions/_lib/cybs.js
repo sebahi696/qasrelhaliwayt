@@ -3,6 +3,7 @@
 const clean = s => String(s || '').replace(/[^\x21-\x7e]/g, '');
 export const svcHeaders = env => { const k = clean(env.SUPABASE_SERVICE_KEY); return k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: `Bearer ${k}` }; };
 
+const sbUrl = env => env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co';
 export const creds = env => ({
   merchantId: clean(env.CYBS_MERCHANT_ID || env.CYBS_PROFILE_ID),
   keyId: clean(env.CYBS_KEY_ID || env.CYBS_ACCESS_KEY),
@@ -81,11 +82,11 @@ export async function verifyResultJwt(env, jwt) {
 
 // Supabase admin helpers (service key, server-side only)
 export async function sbGetOrder(env, id) {
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=*`, { headers: { ...svcHeaders(env) } });
+  const r = await fetch(`${sbUrl(env)}/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=*`, { headers: { ...svcHeaders(env) } });
   const rows = r.ok ? await r.json() : []; return rows[0] || null;
 }
 export async function sbPatchOrder(env, id, patch) {
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { ...svcHeaders(env), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+  const r = await fetch(`${sbUrl(env)}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { ...svcHeaders(env), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
   return r.ok;
 }
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
