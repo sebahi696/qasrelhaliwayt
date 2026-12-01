@@ -49,7 +49,6 @@ export async function createSession(env, { amount, currency = 'USD', orderId, or
     data: {
       clientReferenceInformation: { code: orderId },
       orderInformation: { amountDetails: { totalAmount: (Math.round(+amount * 100) / 100).toFixed(2), currency } },
-      ...(email || phone || name ? { buyerInformation: { email: email || undefined, phoneNumber: phone || undefined } } : {}),
     },
   };
   const r = await cybsFetch(env, 'POST', '/uc/v1/sessions', body);
