@@ -11,5 +11,5 @@ export async function onRequestPost({ request, env }) {
   try {
     const jwt = await createSession(env, { amount: row.total, orderId: id, origin: new URL(request.url).origin, email: c.email || undefined, phone: String(c.phone || '').replace(/[^\d+]/g, '') || undefined });
     return json({ jwt, amount: +row.total });
-  } catch (e) { return json({ error: String(e.message || e) }, 502); }
+  } catch (e) { return json({ error: String(e.message || e) }, 424); }
 }
