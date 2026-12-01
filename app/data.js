@@ -184,6 +184,13 @@ window.QASR = (function () {
   function mergeRows(rows) { (rows || []).forEach(r => { const o = fromRow(r); const i = ORDERS.findIndex(x => x.id === o.id); if (i >= 0) ORDERS[i] = o; else ORDERS.push(o); }); ORDERS.sort((a, b) => b.ts - a.ts); save(KEY, ORDERS); emit(); }
   function getOrders() { return ORDERS; }
   function setOrders(o) { ORDERS = o; save(KEY, o); emit(); }
+  // Customers place orders through the server (bot check + validation); resolves { ok, message }.
+  async function placeOrder(order, tsToken) {
+    let j = {}, r; try { r = await fetch('https://qasralhalaweyat.com/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order, ts: tsToken || null }) }); j = await r.json().catch(() => ({})); }
+    catch (e) { return { ok: false, message: 'offline' }; }
+    if (!r.ok || !j.ok) return { ok: false, message: j.message || j.error || ('error ' + r.status) };
+    order.ts = j.ts || order.ts; ORDERS = [order, ...ORDERS.filter(x => x.id !== order.id)]; save(KEY, ORDERS); emit(); return { ok: true };
+  }
   function addOrder(order) { ORDERS = [order, ...ORDERS]; save(KEY, ORDERS); emit();
     if (sb) sb.from('orders').insert(toRow(order)).then(({ error }) => { if (error) console.warn('order insert', error); else fetch('https://qasralhalaweyat.com/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order.id }), keepalive: true }).catch(() => {}); });
     return order; }
@@ -215,8 +222,8 @@ window.QASR = (function () {
   async function voidOrder(id, reason) { const { error } = await sb.rpc('void_order', { p_id: id, p_reason: reason || null }); if (error) throw new Error(error.message); dropOrder(id); }
   async function restoreOrder(id) { const { error } = await sb.rpc('restore_order', { p_id: id }); if (error) throw new Error(error.message); await syncOrders(); }
   async function voidedOrders() { const { data, error } = await sb.from('voided_orders').select('id,reason,voided_by,voided_at,order_row').order('voided_at', { ascending: false }).limit(200); if (error) throw new Error(error.message); return data; }
-  function driverUpdate(id, status) { ORDERS = ORDERS.map(x => x.id === id ? { ...x, status } : x); save(KEY, ORDERS); emit();
-    if (sb) sb.rpc('driver_update', { oid: id, new_status: status }).then(({ error }) => { if (error) console.warn('driver update', error); }); }
+  function driverUpdate(id, status, tok) { ORDERS = ORDERS.map(x => x.id === id ? { ...x, status } : x); save(KEY, ORDERS); emit();
+    if (sb) sb.rpc('driver_update', { oid: id, new_status: status, tok: tok || '' }).then(({ error }) => { if (error) console.warn('driver update', error); }); }
 
   // ---- Config overrides: menu / branch / intl / settings (admin-editable) ----
   const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov', category: 'qasr_cat_ov' };
@@ -278,6 +285,6 @@ window.QASR = (function () {
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
-    getOrders, setOrders, addOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
+    getOrders, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
     cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride };
 })();

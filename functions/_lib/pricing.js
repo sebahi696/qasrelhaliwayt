@@ -36,7 +36,19 @@ function unitPrice(it, sel, issues) {
 }
 function lineWeight(it, sel) { let w = it.weightKg || 0.5; if (((sel && sel.size) || [])[0] === 'kg') w *= 2; return w; }
 
+// Website shop (international, products by handle; prices from site/public/shop-data.json)
+function shopCheck(row) {
+  const o = row.data || {}; const issues = []; let sub = 0, w = 0;
+  for (const l of o.lines || []) { const p = CAT.shop.products.find(x => x.handle === l.id); const q = Math.floor(+l.qty);
+    if (!p) { issues.push(`product ${l.id} is not in the shop`); continue; } if (!(q >= 1 && q <= 200)) { issues.push('bad quantity'); continue; }
+    sub += p.price * q; w += (p.weightKg || 0) * q; }
+  const c = CAT.shop.intl.countries.find(x => x.code === o.country); let ship = 0;
+  if (!c) issues.push('unknown country'); else { const kg = Math.max(1, Math.ceil(w)); ship = sub >= CAT.shop.intl.freeOver ? 0 : c.base + (kg - 1) * c.ratePerKg; }
+  const minTotal = r2(sub + ship); return { minTotal, sub: r2(sub), delivery: r2(ship), maxDiscount: 0, issues, ok: !issues.length && +row.total >= minTotal - 0.05 };
+}
+
 export async function priceCheck(env, row) {
+  if ((row.source || (row.data || {}).source) === 'website') return shopCheck(row);
   const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
   let sub = 0, weight = 0;
   for (const l of o.lines || []) {

@@ -16,6 +16,7 @@ const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.re
   <div class="grid c2"><div class="field"><label for="city">{t(lang,'city')}</label><input id="city" required autocomplete="address-level2"></div><div class="field"><label for="postal">{t(lang,'postal')}</label><input id="postal" required autocomplete="postal-code"></div></div>
   <div class="field"><label for="notes">{t(lang,'notes')}</label><textarea id="notes" rows="2"></textarea></div>
   <div id="coSummary"></div>
+  <div id="tsBox" style="display:flex;justify-content:center"></div>
   <button class="btn g" type="submit" id="placeBtn" style="height:54px">{t(lang,'place')}</button>
   <p class="muted" style="font-size:13px;margin:0">{t(lang,'place_note')}</p>
 </form>
@@ -40,12 +41,18 @@ document.addEventListener('DOMContentLoaded',async()=>{ await QCart.ready; const
    window.scrollTo(0,0); return; }
  if(!QCart.live()){ location.replace(`${base}/${lang}/shop/`); return; }
  let PAY=false; fetch(`${base}/api/pay/status`).then(r=>r.json()).then(j=>{ PAY=!!j.enabled; const n=document.querySelector('#co .muted'); if(PAY&&n) n.textContent=lang==='ar'?'ستُحوَّل إلى صفحة دفع آمنة بالبطاقة (Visa / Mastercard / Apple Pay / Google Pay). نؤكد الشحن بالبريد خلال ساعات.':'You will be taken to a secure card page (Visa / Mastercard / Apple Pay / Google Pay). We confirm shipping by email within a few hours.'; }).catch(()=>{});
- document.getElementById('co').onsubmit=e=>{ e.preventDefault(); const f=QCart.fees(); if(f.sub<D.intl.minOrderUsd){return;} const g=id=>document.getElementById(id).value.trim();
+ const TS={id:null,tok:null,w:[]}; const tsS=document.createElement('script'); tsS.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; tsS.async=true;
+ tsS.onload=()=>{ try{ TS.id=turnstile.render('#tsBox',{sitekey:'0x4AAAAAAGbsPauRyrmmBzuT',appearance:'interaction-only',language:lang==='ar'?'ar':'en',callback:t=>{TS.tok=t;TS.w.splice(0).forEach(f=>f(t));},'expired-callback':()=>{TS.tok=null;turnstile.reset(TS.id);}}); }catch(x){} }; document.head.appendChild(tsS);
+ const tsToken=()=>TS.tok?Promise.resolve(TS.tok):(TS.id===null?Promise.resolve(null):Promise.race([new Promise(r=>TS.w.push(r)),new Promise(r=>setTimeout(()=>r(null),15000))]));
+ document.getElementById('co').onsubmit=async e=>{ e.preventDefault(); const f=QCart.fees(); if(f.sub<D.intl.minOrderUsd){return;} const g=id=>document.getElementById(id).value.trim();
   const id='W'+Date.now().toString().slice(-6); const lines=QCart.cart().map(l=>{const p=D.products.find(x=>x.handle===l.handle);return {id:p.handle,qty:l.qty,opts:'',price:p.price,name:L(p.name)}});
   const addr=[g('street'),g('city')+' '+g('postal'),L(f.c.name)].join(', ');
   const order={id,ts:Date.now(),status:'received',branch:'intl',type:'intl',country:f.c.code,city:g('city'),postal:g('postal'),weight:f.w,lines:lines.map(l=>({id:l.id,qty:l.qty,opts:'',price:l.price,name:l.name})),customer:{name:g('name'),phone:g('phone'),email:g('email'),verified:false,address:addr},notes:g('notes'),subtotal:f.sub,delivery:f.ship,discount:0,total:f.total,pay:'card',source:'website',eta:eta(f.c.days)};
   try{const k='qasr_orders_v1';const o=JSON.parse(localStorage.getItem(k)||'[]');o.unshift(order);localStorage.setItem(k,JSON.stringify(o));}catch(x){}
-  try{const C=window.QASR_CONFIG; if(C&&C.url){ fetch(C.url+'/rest/v1/orders',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.anonKey,Authorization:'Bearer '+C.anonKey,Prefer:'return=minimal'},keepalive:true,body:JSON.stringify({id,status:'received',branch:'intl',type:'intl',source:'website',customer_phone:g('phone'),customer_name:g('name'),total:f.total,ts:order.ts,data:order})}).then(()=>fetch(`${base}/api/notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:id}),keepalive:true})).catch(()=>{}); } }catch(x){}
+  const pbtn=document.getElementById('placeBtn'); pbtn.disabled=true; const pbT=pbtn.textContent; pbtn.textContent='…';
+  let ok=false, em=''; try{ const r=await fetch(`${base}/api/order`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order,ts:await tsToken()})}); const j=await r.json().catch(()=>({})); ok=r.ok&&j.ok; em=j.message||''; }catch(x){ em=lang==='ar'?'لا يوجد اتصال بالإنترنت.':'No internet connection.'; }
+  TS.tok=null; try{ if(window.turnstile&&TS.id!==null) turnstile.reset(TS.id); }catch(x){}
+  if(!ok){ pbtn.disabled=false; pbtn.textContent=pbT; alert((em?em+'\n':'')+(lang==='ar'?'لم يُرسل طلبك. حاول مجدداً أو راسلنا عبر واتساب.':'Your order was not sent. Please try again or message us on WhatsApp.')); return; }
   const msg=`${lang==='ar'?'طلب دولي من الموقع':'International order from the website'} #${id}\n${lines.map(l=>`${l.qty}× ${l.name} — ${money(l.price*l.qty)}`).join('\n')}\n${T.sub}: ${money(f.sub)}\n${T.ship} (${f.w} kg, ${f.c.code}): ${f.ship?money(f.ship):T.free}\n${T.tot}: ${money(f.total)}\n\n${g('name')} · ${g('phone')} · ${g('email')}\n${addr}${g('notes')?'\n'+g('notes'):''}`;
   const wa=`https://wa.me/${document.body.dataset.wa}?text=${encodeURIComponent(msg)}`;
   if(PAY){ document.getElementById('placeBtn').disabled=true; document.getElementById('placeBtn').textContent='…'; setTimeout(()=>{ location.href=`${base}/api/pay/start?order=${id}&lang=${lang}`; },900); return; }
