@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.qasralhalaweyat.staff'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.qasralhalaweyat.staff'
+        minSdk 26
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    // One fixed signing key (android/qasr-staff.keystore) so every new build installs as an update over the old one.
+    signingConfigs {
+        qasr { storeFile file('../qasr-staff.keystore'); storePassword 'qasrstaff'; keyAlias 'qasr'; keyPassword 'qasrstaff' }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.qasr }
+        debug { signingConfig signingConfigs.qasr }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
