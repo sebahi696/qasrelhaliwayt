@@ -54,7 +54,7 @@ export async function onRequestPost(ctx) {
     if (used.some(r => r.type === 'delivery') && o.type !== 'delivery') return J({ error: 'rewards', message: 'Free delivery only applies to delivery orders.' }, 409);
   }
   // server decides these fields — never trust the client for them
-  const { paid, payRef, paidAt, priceCheck, notifiedAt, history, driverToken, doneAt, ...clean } = o;
+  const { paid, payRef, paidAt, priceCheck, notifiedAt, history, driverToken, doneAt, dhl, ...clean } = o;
   const data = { ...clean, rewards: used.map(r => r.id), pointsSpent: cost || undefined, status: 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
   const row = { id, status: 'received', branch: o.branch, type: o.type, source: o.source === 'website' ? 'website' : 'app',
     customer_phone: String(c.phone).trim().slice(0, 40), customer_name: String(c.name).trim().slice(0, 120), total: Math.round(+o.total * 100) / 100, ts: data.ts, data };

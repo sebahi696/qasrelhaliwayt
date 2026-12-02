@@ -19,7 +19,7 @@ function qcartInit() {
   const count = () => cart().reduce((a, l) => a + l.qty, 0);
   const sub = () => cart().reduce((a, l) => { const p = prod(l.handle); return a + (p ? p.price * l.qty : 0); }, 0);
   const weight = () => cart().reduce((a, l) => { const p = prod(l.handle); return a + (p ? p.weightKg * l.qty : 0); }, 0);
-  function fees() { const s = sub(); if (!DATA) return { sub: s, ship: 0, total: s, w: 0, c: null }; const c = DATA.intl.countries.find(x => x.code === country()) || DATA.intl.countries[0]; const w = Math.max(1, Math.ceil(weight())); const ship = s === 0 ? 0 : s >= DATA.intl.freeOver ? 0 : c.base + (w - 1) * c.ratePerKg; return { sub: s, ship, total: s + ship, w, c }; }
+  function fees() { const s = sub(); if (!DATA) return { sub: s, ship: 0, total: s, w: 0, c: null }; const c = DATA.intl.countries.find(x => x.code === country()) || DATA.intl.countries[0]; const w = Math.max(1, Math.ceil(weight())); const q = window.QDHL; const live = q && q.country === c.code && q.exp > Date.now() && q.weight >= Math.max(0.5, Math.ceil(weight() * 2) / 2) ? q : null; const ship = s === 0 ? 0 : s >= DATA.intl.freeOver ? 0 : live ? live.price : c.base + (w - 1) * c.ratePerKg; return { sub: s, ship, total: s + ship, w, c, live }; }
   window.QCart = {
     add(handle, qty = 1) { const c = cart(); const l = c.find(x => x.handle === handle); if (l) l.qty += qty; else c.push({ handle, qty }); setCart(c); toast(t('added')); open(); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} },
     set(handle, qty) { let c = cart(); const l = c.find(x => x.handle === handle); if (!l) return; l.qty = qty; c = c.filter(x => x.qty > 0); setCart(c); },

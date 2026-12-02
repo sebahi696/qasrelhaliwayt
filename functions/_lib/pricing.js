@@ -3,6 +3,7 @@
 // plus the panel's live edits (config table). If the stored total is below that, the card is not charged.
 import CAT from './catalog.js';
 import { svcHeaders } from './cybs.js';
+import { quoteValid } from './dhl.js';
 
 const sbUrl = env => env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co';
 const r2 = n => Math.round((+n || 0) * 100) / 100;
@@ -37,13 +38,13 @@ function unitPrice(it, sel, issues) {
 function lineWeight(it, sel) { let w = it.weightKg || 0.5; if (((sel && sel.size) || [])[0] === 'kg') w *= 2; return w; }
 
 // Website shop (international, products by handle; prices from site/public/shop-data.json)
-function shopCheck(row) {
+async function shopCheck(env, row) {
   const o = row.data || {}; const issues = []; let sub = 0, w = 0;
   for (const l of o.lines || []) { const p = CAT.shop.products.find(x => x.handle === l.id); const q = Math.floor(+l.qty);
     if (!p) { issues.push(`product ${l.id} is not in the shop`); continue; } if (!(q >= 1 && q <= 200)) { issues.push('bad quantity'); continue; }
     sub += p.price * q; w += (p.weightKg || 0) * q; }
   const c = CAT.shop.intl.countries.find(x => x.code === o.country); let ship = 0;
-  if (!c) issues.push('unknown country'); else { const kg = Math.max(1, Math.ceil(w)); ship = sub >= CAT.shop.intl.freeOver ? 0 : c.base + (kg - 1) * c.ratePerKg; }
+  if (!c) issues.push('unknown country'); else { const kg = Math.max(1, Math.ceil(w)); const live = await quoteValid(env, o.shipQuote, { country: o.country, weight: w }); ship = sub >= CAT.shop.intl.freeOver ? 0 : live ? +o.shipQuote.price : c.base + (kg - 1) * c.ratePerKg; }
   const minTotal = r2(sub + ship); return { minTotal, sub: r2(sub), delivery: r2(ship), maxDiscount: 0, issues, ok: !issues.length && +row.total >= minTotal - 0.05 };
 }
 
@@ -51,7 +52,7 @@ function shopCheck(row) {
 export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards : []).slice(0, 10).map(id => C.rewards.find(r => r.id === String(id))).filter(Boolean); }
 
 export async function priceCheck(env, row) {
-  if ((row.source || (row.data || {}).source) === 'website') return shopCheck(row);
+  if ((row.source || (row.data || {}).source) === 'website') return shopCheck(env, row);
   const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
   let sub = 0, weight = 0;
   const used = rewardsUsed(o, C); const freeItems = used.filter(r => r.itemId != null).map(r => String(r.itemId));
@@ -67,7 +68,11 @@ export async function priceCheck(env, row) {
   let del = 0, ship = 0, maxDisc = 0;
   if (o.type === 'intl') {
     const c = C.intl.countries.find(x => x.code === o.country);
-    if (!c) issues.push('unknown country'); else { const w = Math.max(1, Math.ceil(weight)); ship = sub >= C.intl.freeOver ? 0 : c.base + (w - 1) * c.ratePerKg; }
+    if (!c) issues.push('unknown country'); else {
+      const w = Math.max(1, Math.ceil(weight));
+      const live = await quoteValid(env, o.shipQuote, { country: o.country, weight });            // signed live DHL price
+      ship = sub >= C.intl.freeOver ? 0 : live ? +o.shipQuote.price : c.base + (w - 1) * c.ratePerKg;
+    }
   } else if (o.type === 'delivery') {
     const b = C.branches.find(x => x.id === row.branch || x.id === o.branch); const g = o.customer && o.customer.geo;
     const freeDel = S.loyaltyOn && +o.delivery === 0 && used.some(r => r.type === 'delivery');
