@@ -24,6 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           U=https://vnsewuebdiewypirjqaf.supabase.co
+          K=$(printf '%s' "$K" | tr -d '[:space:]"'"'"'')        # strip spaces / line breaks / quotes pasted with the key
+          case "$K" in sb_secret_*) echo "Key type: Supabase secret key (ok)";; sb_publishable_*) echo "::error::This is the PUBLISHABLE key — paste the SECRET key (sb_secret_…) into SUPABASE_SERVICE_KEY"; exit 1;; eyJ*) echo "Key type: legacy JWT key";; *) echo "::error::SUPABASE_SERVICE_KEY doesn't look like a Supabase key (should start with sb_secret_)"; exit 1;; esac
+          code=$(curl -s -o /tmp/probe.txt -w '%{http_code}' -H "apikey: $K" $([[ "$K" == eyJ* ]] && echo -H "Authorization: Bearer $K") "$U/rest/v1/orders?select=id&limit=1")
+          if [ "$code" != 200 ]; then echo "::error::Supabase refused the key (HTTP $code): $(head -c 300 /tmp/probe.txt)"; exit 1; fi
           if [[ "$K" == sb_* ]]; then AUTH=(-H "apikey: $K"); else AUTH=(-H "apikey: $K" -H "Authorization: Bearer $K"); fi
           D=qasr-db-$(TZ=Asia/Beirut date +%Y-%m-%d); mkdir -p "$D"
           for t in orders voided_orders customers points_ledger config staff push_subs; do
@@ -35,6 +39,7 @@ jobs:
             done
             echo "$t: $(wc -l < "$D/$t.ndjson") rows" | tee -a "$D/_summary.txt"
           done
+          [ "$(wc -l < "$D/orders.ndjson")" -gt 0 ] || { echo "::error::No orders were exported — not saving an empty backup"; exit 1; }
           p=1; : > "$D/auth_users.ndjson"
           while :; do
             page=$(curl -sf "${AUTH[@]}" "$U/auth/v1/admin/users?page=$p&per_page=500") || break
