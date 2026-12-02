@@ -1,0 +1,60 @@
+name: Weekly database backup
+# Every Sunday 02:17 Beirut time (and on demand from the Actions tab): export every table from Supabase,
+# lock it in a password-protected 7-Zip file (AES-256, file names hidden) and keep it on the private branch "db-backups".
+# Needs two repository secrets (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_SERVICE_KEY  – Supabase → Project Settings → API Keys → secret key
+#   BACKUP_PASSWORD       – any long password; write it in Qasr Keys\QASR-KEYS.md — without it the backups can't be opened
+on:
+  schedule: [{ cron: '17 0 * * 0' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: db-backup, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        env: { K: '${{ secrets.SUPABASE_SERVICE_KEY }}', P: '${{ secrets.BACKUP_PASSWORD }}' }
+        run: |
+          [ -n "$K" ] || { echo "::error::Add the SUPABASE_SERVICE_KEY repository secret"; exit 1; }
+          [ ${#P} -ge 12 ] || { echo "::error::Add a BACKUP_PASSWORD repository secret (12+ characters)"; exit 1; }
+      - name: Export tables
+        env: { K: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
+        run: |
+          set -euo pipefail
+          U=https://vnsewuebdiewypirjqaf.supabase.co
+          if [[ "$K" == sb_* ]]; then AUTH=(-H "apikey: $K"); else AUTH=(-H "apikey: $K" -H "Authorization: Bearer $K"); fi
+          D=qasr-db-$(TZ=Asia/Beirut date +%Y-%m-%d); mkdir -p "$D"
+          for t in orders voided_orders customers points_ledger config staff push_subs; do
+            from=0; : > "$D/$t.ndjson"
+            while :; do
+              page=$(curl -sf "${AUTH[@]}" -H "Range-Unit: items" -H "Range: $from-$((from+999))" "$U/rest/v1/$t?select=*") || { echo "::warning::$t could not be read"; break; }
+              n=$(echo "$page" | jq 'length'); echo "$page" | jq -c '.[]' >> "$D/$t.ndjson"
+              [ "$n" -lt 1000 ] && break; from=$((from+1000))
+            done
+            echo "$t: $(wc -l < "$D/$t.ndjson") rows" | tee -a "$D/_summary.txt"
+          done
+          p=1; : > "$D/auth_users.ndjson"
+          while :; do
+            page=$(curl -sf "${AUTH[@]}" "$U/auth/v1/admin/users?page=$p&per_page=500") || break
+            n=$(echo "$page" | jq '.users|length'); echo "$page" | jq -c '.users[]|{id,email,phone,created_at,last_sign_in_at,providers:.app_metadata.providers}' >> "$D/auth_users.ndjson"
+            [ "$n" -lt 500 ] && break; p=$((p+1))
+          done
+          echo "auth_users: $(wc -l < "$D/auth_users.ndjson") rows" | tee -a "$D/_summary.txt"
+          echo "D=$D" >> "$GITHUB_ENV"
+      - name: Encrypt
+        env: { P: '${{ secrets.BACKUP_PASSWORD }}' }
+        run: 7z a -t7z -mhe=on -mx=9 -p"$P" "$D.7z" "$D" > /dev/null && rm -rf "$D" && ls -la "$D.7z"
+      - name: Save to branch db-backups (keeps the latest 26 = about 6 months)
+        run: |
+          set -euo pipefail
+          git config --global user.name "qasr-backup-bot"; git config --global user.email "actions@users.noreply.github.com"
+          git clone -q --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store
+          cd store
+          if git ls-remote --exit-code --heads origin db-backups >/dev/null; then git checkout -q db-backups; else git checkout -q --orphan db-backups; git rm -rqf . 2>/dev/null || true; fi
+          mv "../$D.7z" .
+          printf '# Qasr database backups\nPassword-protected 7-Zip files (open with 7-Zip; password is in Qasr Keys\\QASR-KEYS.md → BACKUP_PASSWORD).\nEach file holds every table as one JSON object per line. Newest: %s\n' "$D.7z" > README.md
+          ls -1 qasr-db-*.7z | sort | head -n -26 | xargs -r git rm -q
+          git add -A && git commit -qm "[CF-Pages-Skip] database backup $D" && git push -q origin db-backups
+          echo "Saved $D.7z" >> "$GITHUB_STEP_SUMMARY"

@@ -2,6 +2,7 @@
 // 1) Cloudflare Turnstile check (bot protection; on when TURNSTILE_SECRET is set)  2) shape checks + per-phone rate limit
 // 3) insert with the service key (anonymous inserts are closed in the database)  4) alert the shop (push + e-mail).
 import { onRequestPost as notify } from './notify.js';
+import { liveCatalog, rewardsUsed, priceCheck } from '../_lib/pricing.js';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } });
 export const onRequestOptions = () => new Response(null, { headers: cors });
@@ -42,16 +43,38 @@ export async function onRequestPost(ctx) {
   const recent = await fetch(`${url}/rest/v1/orders?select=id&customer_phone=eq.${encodeURIComponent(String(c.phone).trim())}&ts=gte.${since}`, { headers: H }).then(x => x.ok ? x.json() : []).catch(() => []);
   if (recent.length >= 5) return J({ error: 'rate', message: 'Too many orders in a short time. Please call or WhatsApp the shop.' }, 429);
 
+  // Loyalty rewards: the points are spent here, on the server, before the order is saved.
+  let C = null, used = [], cost = 0;
+  try { C = await liveCatalog(env); } catch (e) { C = null; }
+  if (Array.isArray(o.rewards) && o.rewards.length) {
+    if (!C) return J({ error: 'rewards', message: 'Rewards are unavailable right now. Please remove them and try again.' }, 424);
+    if (!C.settings.loyaltyOn) return J({ error: 'rewards', message: 'Rewards are switched off at the moment. Please remove them from your cart.' }, 409);
+    used = rewardsUsed(o, C); cost = used.reduce((a, r) => a + (+r.points || 0), 0);
+    if (used.length !== o.rewards.length) return J({ error: 'rewards', message: 'One of the rewards in your cart no longer exists. Please remove it.' }, 409);
+    if (used.some(r => r.type === 'delivery') && o.type !== 'delivery') return J({ error: 'rewards', message: 'Free delivery only applies to delivery orders.' }, 409);
+  }
   // server decides these fields — never trust the client for them
   const { paid, payRef, paidAt, priceCheck, notifiedAt, history, driverToken, doneAt, ...clean } = o;
-  const data = { ...clean, status: 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
+  const data = { ...clean, rewards: used.map(r => r.id), pointsSpent: cost || undefined, status: 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
   const row = { id, status: 'received', branch: o.branch, type: o.type, source: o.source === 'website' ? 'website' : 'app',
     customer_phone: String(c.phone).trim().slice(0, 40), customer_name: String(c.name).trim().slice(0, 120), total: Math.round(+o.total * 100) / 100, ts: data.ts, data };
+  // price check for every order — card payments are refused on a mismatch later; cash orders get flagged for staff
+  if (C) { try { const pc = await priceCheck(env, { ...row, data }); if (!pc.ok) data.priceCheck = { ...pc, charged: row.total, at: Date.now() }; } catch (e) {} }
+  let points = null;
+  if (cost > 0) {
+    const rr = await fetch(`${url}/rest/v1/rpc/redeem_points`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_phone: row.customer_phone, p_order: id, p_cost: cost }) });
+    const rt = await rr.text();
+    if (!rr.ok) return J({ error: 'points', message: /not enough points/.test(rt) ? 'Not enough points for the rewards in your cart.' : 'Could not use your points right now. Please try again.' }, 409);
+    points = +rt;
+  }
   const ins = await fetch(`${url}/rest/v1/orders`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
-  if (ins.status === 409) return J({ error: 'duplicate order id' }, 409);
-  if (!ins.ok) return J({ error: 'could not save order', detail: (await ins.text()).slice(0, 160) }, 424);
+  if (!ins.ok) {
+    if (cost > 0) await fetch(`${url}/rest/v1/rpc/order_points_reverse`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_order: id }) }).catch(() => {});
+    if (ins.status === 409) return J({ error: 'duplicate order id' }, 409);
+    return J({ error: 'could not save order', detail: (await ins.text()).slice(0, 160) }, 424);
+  }
 
   const alert = notify({ request: new Request('https://internal/api/notify', { method: 'POST', body: JSON.stringify({ order: id }) }), env }).catch(() => {});
   if (ctx.waitUntil) ctx.waitUntil(alert); else await alert;
-  return J({ ok: true, id, ts: data.ts });
+  return J({ ok: true, id, ts: data.ts, points });
 }

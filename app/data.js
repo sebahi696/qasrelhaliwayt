@@ -12,7 +12,9 @@ window.QASR = (function () {
       zones: ['Kaskas', 'Mazraa', 'Barbir', 'Tarik El Jdideh', 'Sabra', 'Mar Elias', 'Bachoura', 'Chiyah'] },
     { id: 'aramoun', name: { en: 'Aramoun · Choueifat', ar: 'عرمون · الشويفات' }, area: { en: 'Aramoun main road, Choueifat', ar: 'طريق عرمون العام، الشويفات' },
       phone: '05 810 404', wa: '9613215616', hours: { en: 'Daily 7 AM – 10 PM', ar: 'يومياً ٧ ص – ١٠ م' },
-      open: true, paused: false, deliveryFee: 2.5, minOrder: 8, eta: '35–45 min', lat: 33.7885, lng: 35.4826,
+      open: true, paused: false, deliveryFee: 1.66, minOrder: 8, eta: '35–45 min', lat: 33.7885, lng: 35.4826,
+      // same distance prices as Malla until Aramoun's own prices are set (panel → Branches). Pin: set exact spot in panel → Set on map.
+      feeTiers: [{ upTo: 2, fee: 1.66 }, { upTo: 5, fee: 2.77 }, { upTo: 8, fee: 3.5 }], radiusKm: 8,
       zones: ['Aramoun', 'Choueifat', 'Bchamoun', 'Khalde', 'Dawhet Aramoun', 'Doha', 'Naameh'] },
   ];
 
@@ -189,7 +191,7 @@ window.QASR = (function () {
     let j = {}, r; try { r = await fetch('https://qasralhalaweyat.com/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order, ts: tsToken || null }) }); j = await r.json().catch(() => ({})); }
     catch (e) { return { ok: false, message: 'offline' }; }
     if (!r.ok || !j.ok) return { ok: false, message: j.message || j.error || ('error ' + r.status) };
-    order.ts = j.ts || order.ts; ORDERS = [order, ...ORDERS.filter(x => x.id !== order.id)]; save(KEY, ORDERS); emit(); return { ok: true };
+    order.ts = j.ts || order.ts; ORDERS = [order, ...ORDERS.filter(x => x.id !== order.id)]; save(KEY, ORDERS); emit(); return { ok: true, points: j.points };
   }
   function addOrder(order) { ORDERS = [order, ...ORDERS]; save(KEY, ORDERS); emit();
     if (sb) sb.from('orders').insert(toRow(order)).then(({ error }) => { if (error) console.warn('order insert', error); else fetch('https://qasralhalaweyat.com/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order.id }), keepalive: true }).catch(() => {}); });

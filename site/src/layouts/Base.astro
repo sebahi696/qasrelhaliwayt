@@ -111,7 +111,7 @@ footer{background:var(--indigo-deep);color:#C9C4DA;margin-top:70px;padding:50px 
   <div><h4>{t(lang,'nav_menu')}</h4>{menu.categories.map(c => <a href={url(lang,`menu/${c.id}`)}>{(c.name as any)[lang]}</a>)}</div>
   <div><h4>{t(lang,'nav_shop')}</h4><a href={url(lang,'shop')}>{t(lang,'shop_title')}</a><a href={url(lang,'shipping')}>{t(lang,'shipping_title')}</a><a href={url(lang,'branches')}>{t(lang,'nav_branches')}</a><a href={url(lang,'about')}>{t(lang,'nav_about')}</a><a href={url(lang,'contact')}>{t(lang,'nav_contact')}</a></div>
   <div><h4>{t(lang,'follow')}</h4><a href="https://www.instagram.com/qasralhalaweyat/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/QasrAlHalaweyat/" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@qasralhalaweyat" target="_blank" rel="noopener">TikTok</a><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener">WhatsApp</a><a href={`${base}/app/`}>{t(lang,'nav_app')}</a></div>
-  <div class="fine"><span>© {new Date().getFullYear()} Qasr Al Halaweyat · {t(lang,'rights')}</span><span><a href={url(lang,'privacy')} style="display:inline">{t(lang,'privacy')}</a> · <a href={`${base}/staff/`} style="display:inline">Staff</a></span></div>
+  <div class="fine"><span>© {new Date().getFullYear()} Qasr Al Halaweyat · {t(lang,'rights')}</span><span><a href={url(lang,'terms')} style="display:inline">{lang==='ar'?'شروط البيع':'Terms of sale'}</a> · <a href={url(lang,'refunds')} style="display:inline">{lang==='ar'?'الاسترداد والإلغاء':'Refunds'}</a> · <a href={url(lang,'privacy')} style="display:inline">{t(lang,'privacy')}</a> · <a href={`${base}/staff/`} style="display:inline">Staff</a></span></div>
 </div></footer>
 
 <div class="drawer-bg" id="drawerBg"></div>

@@ -9,7 +9,7 @@ const r2 = n => Math.round((+n || 0) * 100) / 100;
 const kmBetween = (a, b) => { const R = 6371, rad = x => x * Math.PI / 180; const dLa = rad(b.lat - a.lat), dLo = rad(b.lng - a.lng);
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
-async function liveCatalog(env) {
+export async function liveCatalog(env) {
   const r = await fetch(`${sbUrl(env)}/rest/v1/config?select=kind,key,data`, { headers: svcHeaders(env) });
   if (!r.ok) throw new Error('config ' + r.status);
   const m = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, reward: {} };
@@ -47,17 +47,21 @@ function shopCheck(row) {
   const minTotal = r2(sub + ship); return { minTotal, sub: r2(sub), delivery: r2(ship), maxDiscount: 0, issues, ok: !issues.length && +row.total >= minTotal - 0.05 };
 }
 
+// Rewards an order claims ({ rewards: ['r1', 'r2'] }) → the live reward definitions (unknown ids dropped).
+export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards : []).slice(0, 10).map(id => C.rewards.find(r => r.id === String(id))).filter(Boolean); }
+
 export async function priceCheck(env, row) {
   if ((row.source || (row.data || {}).source) === 'website') return shopCheck(row);
   const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
   let sub = 0, weight = 0;
+  const used = rewardsUsed(o, C); const freeItems = used.filter(r => r.itemId != null).map(r => String(r.itemId));
   for (const l of o.lines || []) {
     const it = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
     if (!it || it.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
     if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
     weight += lineWeight(it, l.sel) * qty;
-    const isReward = +l.price === 0 && S.loyaltyOn && C.rewards.some(r => String(r.itemId) === String(l.id));
-    if (isReward) continue;                              // loyalty reward line (free) — allowed when loyalty is on
+    // A free line is a loyalty reward only if the order names a matching reward (points are charged by /api/order).
+    if (+l.price === 0 && S.loyaltyOn) { const i = freeItems.indexOf(String(l.id)); if (i >= 0) { freeItems.splice(i, 1); continue; } }
     sub += unitPrice(it, l.sel, issues) * qty;
   }
   let del = 0, ship = 0, maxDisc = 0;
@@ -66,7 +70,7 @@ export async function priceCheck(env, row) {
     if (!c) issues.push('unknown country'); else { const w = Math.max(1, Math.ceil(weight)); ship = sub >= C.intl.freeOver ? 0 : c.base + (w - 1) * c.ratePerKg; }
   } else if (o.type === 'delivery') {
     const b = C.branches.find(x => x.id === row.branch || x.id === o.branch); const g = o.customer && o.customer.geo;
-    const freeDel = S.loyaltyOn && +o.delivery === 0 && C.rewards.some(r => r.type === 'delivery');
+    const freeDel = S.loyaltyOn && +o.delivery === 0 && used.some(r => r.type === 'delivery');
     if (!b) issues.push('unknown branch');
     else if (!freeDel) {
       const tiers = (b.feeTiers || []).filter(x => x && +x.upTo > 0).sort((x, y) => x.upTo - y.upTo);

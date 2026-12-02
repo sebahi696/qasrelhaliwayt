@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, type Lang } from '../../i18n';
+import { terms as doc, seller, updated } from '../../data/policies';
+export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const title = lang === 'ar' ? 'شروط البيع' : 'Terms of sale';
+const secs = doc[lang];
+const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const fill = (s: string) => s === '{seller}' ? seller[lang] : s;
+const intro = secs[0].p.map(fill).join(' ');
+---
+<Base lang={lang} title={title} description={intro.slice(0, 155)} path="terms">
+<div class="wrap" style="padding-top:36px;max-width:820px">
+  <h1 class="disp" style="font-size:44px;margin:0 0 6px">{title}</h1>
+  <p style="color:var(--muted,#7A6A6E);margin:0 0 22px;font-size:14px">{updated[lang]}</p>
+  <div class="prose">
+    {secs.map(s => <section style="margin-bottom:18px"><h2 style="font-size:21px;margin:0 0 6px">{s.h}</h2>{s.p.map(p => <p style={p === '{seller}' ? 'font-size:14px;opacity:.85' : ''}>{fill(p)}</p>)}</section>)}
+  </div>
+  <p style="font-size:14px;margin-top:26px">
+    <a href={`${base}/${lang}/terms/`}>{lang === 'ar' ? 'شروط البيع' : 'Terms of sale'}</a> ·
+    <a href={`${base}/${lang}/refunds/`}>{lang === 'ar' ? 'الاسترداد والإلغاء' : 'Refunds & cancellations'}</a> ·
+    <a href={`${base}/${lang}/privacy/`}>{lang === 'ar' ? 'الخصوصية' : 'Privacy'}</a> ·
+    <a href={`${base}/${lang}/shipping/`}>{lang === 'ar' ? 'الشحن الدولي' : 'International shipping'}</a>
+  </p>
+</div>
+</Base>
