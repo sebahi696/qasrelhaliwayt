@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Qasr Al Halaweyat</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#FBF6EC">
@@ -30,6 +30,7 @@ html{color-scheme:light} [hidden]{display:none!important} img{max-width:100%;hei
 body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 
 [dir=rtl] body, body.ar{font-family:var(--ar)} body.ar .disp{font-family:var(--ar);font-weight:700;letter-spacing:0}
+input,select,textarea{font-size:16px!important;-webkit-text-size-adjust:100%} html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent} input,select,textarea{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .disp{font-family:var(--display);font-weight:600;letter-spacing:0;text-wrap:balance}
@@ -574,7 +575,7 @@ body.ar .sheet .ttl .n{font-family:var(--ar);font-weight:700;font-size:23px} bod
         <div class="sect" data-t="details"></div>
         <div style="display:grid;gap:10px"><div class="field"><label data-t="name"></label><input id="aName"></div><div class="field"><label data-t="phone"></label><input id="aPhone" inputmode="tel"></div><button class="btn ghost" id="saveAcc" data-t="save"></button></div>
         <button class="btn ghost" id="signOut" style="margin-top:10px;color:var(--rose)" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.4.6 (48)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.4.7 (49)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -1041,6 +1042,7 @@ document.addEventListener('qasr:sync',()=>{ if($('#orders').classList.contains('
 // boot
 const savedLang=D.load('qasr_lang',null); if(savedLang) S.lang=savedLang; applyLang();
 // Viewport: measure the real visible height (Android URL bar, in-app browsers, PWA) instead of trusting 100vh
+document.addEventListener('focusout',()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){ try{ window.scrollTo(0,0); document.body.scrollTop=0; }catch(e){} fitViewport(); } },60); });
 function fitViewport(){ const h=(window.visualViewport?window.visualViewport.height:window.innerHeight); if(h) document.documentElement.style.setProperty('--vh',Math.round(h)+'px'); const nav=document.querySelector('.screen.on .nav')||document.querySelector('.nav'); if(nav&&nav.offsetHeight) document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px'); }
 fitViewport(); window.addEventListener('resize',fitViewport); if(window.visualViewport){ window.visualViewport.addEventListener('resize',fitViewport); window.visualViewport.addEventListener('scroll',fitViewport); } setTimeout(fitViewport,300); setTimeout(fitViewport,1500);
 // PWA: service worker, install banner, offline bar
