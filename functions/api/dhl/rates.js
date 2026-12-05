@@ -5,8 +5,8 @@ import { J, preflight, settings } from './_common.js';
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {
   if (!dhlConfigured(env)) return J({ live: false, reason: 'not configured' });
-  const s = await settings(env); if (!s.dhlLive) return J({ live: false, reason: 'off' });
   let b = {}; try { b = await request.json(); } catch {}
+  const s = await settings(env); if (!s.dhlLive && b.test !== true) return J({ live: false, reason: 'off' }); // test: owner's international test mode
   const country = String(b.country || '').toUpperCase(); if (!/^[A-Z]{2}$/.test(country) || country === 'LB') return J({ live: false, reason: 'country' });
   const city = String(b.city || '').trim(); if (city.length < 2) return J({ live: false, reason: 'city' });
   try {
