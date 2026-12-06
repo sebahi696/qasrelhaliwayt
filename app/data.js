@@ -172,6 +172,8 @@ window.QASR = (function () {
     1401: { unit: 'half', price: 10, name: { en: 'Medjool Dates', ar: 'تمر مجدول' } },
     1387: { unit: 'box' }, 1388: { unit: 'box' }, 1389: { unit: 'box' }, 1390: { unit: 'box' }, 1391: { unit: 'box' },
     1394: { unit: 'cup' },
+    // the rest of the QR menu's "Boxes" section is sold by the box
+    1392: { unit: 'box' }, 1393: { unit: 'box' }, 1398: { unit: 'box' }, 1399: { unit: 'box' }, 1400: { unit: 'box' }, 1402: { unit: 'box' }, 2795: { unit: 'box' }, 1395: { unit: 'box' }, 1396: { unit: 'box' }, 1397: { unit: 'box' },
   };
   // maamoul & mad: price per kg, ½ kg option (shop's own ½ kg prices)
   const MAAMOUL_HALF = { 1373: 0.5, 1374: 0.5, 1375: 0.5, 1376: 0.5, 1377: 0.5, 1378: 0.5, 1379: 0.5, 1404: 0.49807, 1405: 0.5, 1406: 0.5, 1407: 0.5 };
