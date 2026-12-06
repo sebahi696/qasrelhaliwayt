@@ -80,7 +80,8 @@
     "en": "Knefeh bil jibn in a sesame kaake, syrup on the side",
     "ar": "كنافة بجبنة بالكعكة مع القطر"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1328,
@@ -97,7 +98,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1329,
@@ -114,7 +116,8 @@
     "en": "Half cheese, half ashta",
     "ar": "نص جبنة نص قشطة"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1330,
@@ -131,14 +134,15 @@
     "en": "With mint and pomegranate molasses",
     "ar": "مع نعنع ودبس الرمان"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1332,
    "cat": "knefeh",
    "name": {
-    "en": "Knefeh Cheese Tray 2 kg",
-    "ar": "صينية كنافة جبنة ٢ كلغ"
+    "en": "Knefeh Cheese Tray",
+    "ar": "صينية كنافة جبنة"
    },
    "price": 40,
    "img": "/img/menu/item_1332.webp",
@@ -148,14 +152,15 @@
     "en": "With syrup and 12 kaake",
     "ar": "مع قطر و١٢ كعكة"
    },
-   "weightKg": 2.5
+   "weightKg": 2.5,
+   "unit": "tray"
   },
   {
    "id": 1403,
    "cat": "knefeh",
    "name": {
-    "en": "Knefeh ½ kg",
-    "ar": "كنافة نص كيلو"
+    "en": "Knefeh",
+    "ar": "كنافة"
    },
    "price": 10,
    "img": null,
@@ -165,14 +170,15 @@
     "en": "Cheese",
     "ar": "جبنة"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1334,
    "cat": "knefeh",
    "name": {
-    "en": "Combo Ashta Kilo",
-    "ar": "كومبو قشطة كيلو"
+    "en": "Combo Ashta",
+    "ar": "كومبو قشطة"
    },
    "price": 20,
    "img": "/img/menu/item_1334.webp",
@@ -182,7 +188,8 @@
     "en": "Mafroukeh samra & khadra, othmaliyeh, halawet el jibn",
     "ar": "تشكيلة من المفروكة السمرا والخضرا، عثملية، حلاوة"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1336,
@@ -199,7 +206,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1337,
@@ -216,7 +224,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1338,
@@ -233,7 +242,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1339,
@@ -250,7 +260,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1340,
@@ -267,7 +278,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1341,
@@ -284,7 +296,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1342,
@@ -301,7 +314,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1343,
@@ -318,7 +332,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1344,
@@ -335,7 +350,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1345,
@@ -352,7 +368,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1346,
@@ -369,7 +386,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 2798,
@@ -386,7 +404,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "plate"
   },
   {
    "id": 1351,
@@ -403,7 +422,8 @@
     "en": "Filled with fresh ashta",
     "ar": "محشوة بالقشطة الطازجة"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1352,
@@ -420,14 +440,15 @@
     "en": "Filled with cooked milk",
     "ar": "محشوة بالحليب المطبوخ"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1353,
    "cat": "piece",
    "name": {
-    "en": "Katayef Asafiri 12 pcs",
-    "ar": "قطايف عصافيري ١٢ حبة"
+    "en": "Katayef Asafiri",
+    "ar": "قطايف عصافيري"
    },
    "price": 8.3,
    "img": "/img/menu/item_1353.webp",
@@ -437,7 +458,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.6,
+   "unit": "pcs12"
   },
   {
    "id": 1354,
@@ -454,7 +476,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 2799,
@@ -471,7 +494,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "piece"
   },
   {
    "id": 1355,
@@ -488,7 +512,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1356,
@@ -505,7 +530,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1357,
@@ -522,7 +548,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1358,
@@ -539,7 +566,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1359,
@@ -556,7 +584,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1360,
@@ -573,7 +602,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1361,
@@ -590,7 +620,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1362,
@@ -607,7 +638,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1363,
@@ -624,7 +656,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1364,
@@ -641,7 +674,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1365,
@@ -658,7 +692,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1373,
@@ -675,7 +710,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1374,
@@ -692,7 +728,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1375,
@@ -709,7 +746,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1376,
@@ -726,7 +764,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1377,
@@ -743,7 +782,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1378,
@@ -760,7 +800,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1379,
@@ -777,7 +818,8 @@
     "en": "Ashta, walnut, dates, pistachio, namoura, sfouf",
     "ar": "مكون من مد: قشطة / جوز / تمر / فستق / نمورة / صفوف"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1404,
@@ -794,7 +836,8 @@
     "en": "28 pieces per kg",
     "ar": "الكيلو ٢٨ حبة"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1405,
@@ -811,7 +854,8 @@
     "en": "28 pieces per kg",
     "ar": "الكيلو ٢٨ حبة"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1406,
@@ -828,7 +872,8 @@
     "en": "28 pieces per kg",
     "ar": "الكيلو ٢٨ حبة"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 1407,
@@ -845,14 +890,15 @@
     "en": "28 pieces per kg",
     "ar": "الكيلو ٢٨ حبة"
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "kg"
   },
   {
    "id": 2790,
    "cat": "maamoul",
    "name": {
-    "en": "Maamoul Mix 6 pcs",
-    "ar": "معمول مشكل ٦ حبات"
+    "en": "Maamoul Mix",
+    "ar": "معمول مشكل"
    },
    "price": 7.5,
    "img": null,
@@ -862,7 +908,8 @@
     "en": "2 dates, 2 walnut, 2 pistachio",
     "ar": "حبتين تمر، حبتين جوز، حبتين فستق"
    },
-   "weightKg": 0.3
+   "weightKg": 0.3,
+   "unit": "pcs6"
   },
   {
    "id": 1380,
@@ -879,7 +926,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1381,
@@ -896,7 +944,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1382,
@@ -913,7 +962,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1383,
@@ -930,7 +980,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1384,
@@ -947,7 +998,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1385,
@@ -964,7 +1016,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1386,
@@ -981,7 +1034,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1387,
@@ -998,7 +1052,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.3
+   "weightKg": 0.3,
+   "unit": "box"
   },
   {
    "id": 1388,
@@ -1015,7 +1070,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.6
+   "weightKg": 0.6,
+   "unit": "box"
   },
   {
    "id": 1389,
@@ -1032,7 +1088,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": "box"
   },
   {
    "id": 1390,
@@ -1049,7 +1106,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.6
+   "weightKg": 0.6,
+   "unit": "box"
   },
   {
    "id": 1391,
@@ -1066,7 +1124,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.6
+   "weightKg": 0.6,
+   "unit": "box"
   },
   {
    "id": 1392,
@@ -1083,7 +1142,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.2
+   "weightKg": 0.2,
+   "unit": null
   },
   {
    "id": 1393,
@@ -1100,7 +1160,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.2
+   "weightKg": 0.2,
+   "unit": null
   },
   {
    "id": 1398,
@@ -1117,7 +1178,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 1
+   "weightKg": 1,
+   "unit": null
   },
   {
    "id": 1399,
@@ -1134,7 +1196,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.3
+   "weightKg": 0.3,
+   "unit": null
   },
   {
    "id": 1400,
@@ -1151,16 +1214,17 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.8
+   "weightKg": 0.8,
+   "unit": null
   },
   {
    "id": 1401,
    "cat": "boxes",
    "name": {
-    "en": "Medjool Dates ½ kg",
-    "ar": "تمر مجدول نص كيلو"
+    "en": "Medjool Dates",
+    "ar": "تمر مجدول"
    },
-   "price": 8.33,
+   "price": 10,
    "img": null,
    "available": true,
    "popular": false,
@@ -1168,7 +1232,8 @@
     "en": "Jordanian Medjool",
     "ar": "تمر مجدول أردني"
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": "half"
   },
   {
    "id": 1402,
@@ -1185,7 +1250,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.5
+   "weightKg": 0.5,
+   "unit": null
   },
   {
    "id": 2795,
@@ -1202,7 +1268,8 @@
     "en": "",
     "ar": ""
    },
-   "weightKg": 0.8
+   "weightKg": 0.8,
+   "unit": null
   },
   {
    "id": 1394,
@@ -1220,7 +1287,119 @@
     "ar": ""
    },
    "weightKg": 0.1,
-   "intlOnly": false,
+   "unit": "cup",
+   "noIntl": true,
+   "intlOnly": false
+  },
+  {
+   "id": 2787,
+   "cat": "maamoul",
+   "name": {
+    "en": "Maamoul Dates (1 piece)",
+    "ar": "معمول تمر (حبة)"
+   },
+   "price": 0.94,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.05,
+   "unit": "piece"
+  },
+  {
+   "id": 2788,
+   "cat": "maamoul",
+   "name": {
+    "en": "Maamoul Walnuts (1 piece)",
+    "ar": "معمول جوز (حبة)"
+   },
+   "price": 1.33,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.05,
+   "unit": "piece"
+  },
+  {
+   "id": 2789,
+   "cat": "maamoul",
+   "name": {
+    "en": "Maamoul Pistachio (1 piece)",
+    "ar": "معمول فستق (حبة)"
+   },
+   "price": 1.5,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.05,
+   "unit": "piece"
+  },
+  {
+   "id": 1395,
+   "cat": "boxes",
+   "name": {
+    "en": "Cotton Candy Small",
+    "ar": "غزل بنات صغير"
+   },
+   "price": 2.22,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.1,
+   "unit": null,
+   "noIntl": true
+  },
+  {
+   "id": 1396,
+   "cat": "boxes",
+   "name": {
+    "en": "Cotton Candy Medium",
+    "ar": "غزل بنات وسط"
+   },
+   "price": 3.9,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.15,
+   "unit": null,
+   "noIntl": true
+  },
+  {
+   "id": 1397,
+   "cat": "boxes",
+   "name": {
+    "en": "Cotton Candy Large",
+    "ar": "غزل بنات كبير"
+   },
+   "price": 6.67,
+   "img": null,
+   "available": true,
+   "popular": false,
+   "desc": {
+    "en": "",
+    "ar": ""
+   },
+   "weightKg": 0.25,
+   "unit": null,
    "noIntl": true
   }
  ],

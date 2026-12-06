@@ -146,6 +146,54 @@ window.QASR = (function () {
     I(1394, 'boxes', 'Cotton Candy Cup', 'غزل بنات كاسة', 1.11, false, { intlOnly: false, noIntl: true, weightKg: 0.1 }),
   ];
 
+  // ---- Units & sizes, checked item by item against the shop's QR menu (sebahi.services/qrmenu, 6 Dec 2026) ----
+  // unit = what the shown price buys: kg · half (½ kg) · plate · piece · tray · box · cup · pcs12 · pcs6 · (null = sold as named)
+  const HALF = { id: 'half', name: { en: '½ kg', ar: 'نص كيلو' }, price: 0 };
+  const KG_X2 = { id: 'kg', name: { en: '1 kg', ar: 'كيلو' }, mult: 2 };
+  const KG_X3 = { id: 'kg15', name: { en: '1.5 kg', ar: 'كيلو ونص' }, mult: 3 };
+  const KG1 = { id: 'kg1', name: { en: '1 kg', ar: 'كيلو' }, price: 0 };
+  const halfOf = m => ({ id: 'half', name: { en: '½ kg', ar: 'نص كيلو' }, mult: m });
+  const size = (...c) => ({ id: 'size', name: { en: 'Size', ar: 'الحجم' }, min: 1, max: 1, choices: c });
+  const extraKaake = { id: 'kaake', name: { en: 'Extra kaake (empty)', ar: 'كعكة فاضية زيادة' }, price: 0.22 };
+  const FIX = {
+    1327: { unit: 'piece' }, 1328: { unit: 'piece' }, 1329: { unit: 'piece' },
+    1330: { unit: 'piece', addons: [{ id: 'drink', name: { en: 'Add a drink', ar: 'أضف مشروب' }, min: 0, max: 2, choices: [
+      { id: 'ayran', name: { en: 'Laban ayran', ar: 'لبن عيران' }, price: 1.11 }, { id: 'pepsi', name: { en: 'Pepsi', ar: 'بيبسي' }, price: 1.11 } ] }] },
+    1332: { unit: 'tray', name: { en: 'Knefeh Cheese Tray', ar: 'صينية كنافة جبنة' }, addons: [
+      size({ id: 'tray2', name: { en: '2 kg tray · 12 kaake', ar: 'صينية ٢ كيلو · ١٢ كعكة' }, price: 0 }, { id: 'tray3', name: { en: '3 kg tray', ar: 'صينية ٣ كيلو' }, price: 18.89 }),
+      { id: 'extra', name: { en: 'Extras', ar: 'إضافات' }, min: 0, max: 1, choices: [extraKaake] } ] },
+    1403: { unit: 'half', name: { en: 'Knefeh', ar: 'كنافة' }, weightKg: 0.5, addons: [ size(HALF, KG_X2),
+      { id: 'extra', name: { en: 'Extras', ar: 'إضافات' }, min: 0, max: 2, choices: [ { id: 'diet', name: { en: 'Diet syrup', ar: 'قطر دايت' }, price: 3.33 }, extraKaake ] } ] },
+    1334: { unit: 'kg', name: { en: 'Combo Ashta', ar: 'كومبو قشطة' }, addons: [size(KG1, halfOf(0.5))] },
+    1353: { unit: 'pcs12', name: { en: 'Katayef Asafiri', ar: 'قطايف عصافيري' }, weightKg: 0.6, addons: [size(
+      { id: 'p12', name: { en: '12 pieces', ar: '١٢ حبة' }, price: 0 }, { id: 'p6', name: { en: '6 pieces', ar: '٦ حبات' }, mult: 0.50241 })] },
+    2790: { unit: 'pcs6', name: { en: 'Maamoul Mix', ar: 'معمول مشكل' }, addons: [size(
+      { id: 'p6', name: { en: '6 pieces', ar: '٦ حبات' }, price: 0 }, { id: 'p12', name: { en: '12 pieces (dozen)', ar: '١٢ حبة (دزينة)' }, mult: 2 })] },
+    1401: { unit: 'half', price: 10, name: { en: 'Medjool Dates', ar: 'تمر مجدول' } },
+    1387: { unit: 'box' }, 1388: { unit: 'box' }, 1389: { unit: 'box' }, 1390: { unit: 'box' }, 1391: { unit: 'box' },
+    1394: { unit: 'cup' },
+  };
+  // maamoul & mad: price per kg, ½ kg option (shop's own ½ kg prices)
+  const MAAMOUL_HALF = { 1373: 0.5, 1374: 0.5, 1375: 0.5, 1376: 0.5, 1377: 0.5, 1378: 0.5, 1379: 0.5, 1404: 0.49807, 1405: 0.5, 1406: 0.5, 1407: 0.5 };
+  // new items from the QR menu
+  items.push(
+    I(2787, 'maamoul', 'Maamoul Dates (1 piece)', 'معمول تمر (حبة)', 0.94, false, { weightKg: 0.05, unit: 'piece' }),
+    I(2788, 'maamoul', 'Maamoul Walnuts (1 piece)', 'معمول جوز (حبة)', 1.33, false, { weightKg: 0.05, unit: 'piece' }),
+    I(2789, 'maamoul', 'Maamoul Pistachio (1 piece)', 'معمول فستق (حبة)', 1.5, false, { weightKg: 0.05, unit: 'piece' }),
+    I(1395, 'boxes', 'Cotton Candy Small', 'غزل بنات صغير', 2.22, false, { noIntl: true, weightKg: 0.1 }),
+    I(1396, 'boxes', 'Cotton Candy Medium', 'غزل بنات وسط', 3.9, false, { noIntl: true, weightKg: 0.15 }),
+    I(1397, 'boxes', 'Cotton Candy Large', 'غزل بنات كبير', 6.67, false, { noIntl: true, weightKg: 0.25 }),
+  );
+  items.forEach(it => {
+    if (it.cat === 'platters') it.unit = 'plate';
+    if (it.cat === 'piece' && !it.unit) it.unit = 'piece';
+    if (it.cat === 'kilo') { it.unit = 'half'; it.weightKg = 0.5; it.addons = [size(HALF, KG_X2, KG_X3)]; }
+    if (it.cat === 'baklawa') { it.unit = 'half'; it.weightKg = 0.5; it.addons = [size(HALF, KG_X2, KG_X3), ...tinBox]; }
+    if (MAAMOUL_HALF[it.id]) { it.unit = 'kg'; it.weightKg = 1; it.addons = [size(KG1, halfOf(MAAMOUL_HALF[it.id])), ...tinBox]; }
+    const f = FIX[it.id]; if (f) { const { name, ...rest } = f; Object.assign(it, rest); if (name) it.name = name; }
+    if (it.unit === undefined) it.unit = null;
+  });
+
   const banners = [
     { id: 'b1', img: 'img/gallery3.webp', title: { en: 'Baklawa by the tray', ar: 'بقلاوة بالصينية' }, sub: { en: 'Mixed trays from $11.11 / ½ kg', ar: 'صواني مشكلة من ١١.١١$ / نص كيلو' }, active: true, link: 'baklawa' },
     { id: 'b2', img: 'img/gallery2.webp', title: { en: 'Halawet El Jibn, fresh every morning', ar: 'حلاوة الجبن طازجة كل صباح' }, sub: { en: 'From 6 AM at Malla', ar: 'من ٦ صباحاً في الملا' }, active: true, link: 'platters' },

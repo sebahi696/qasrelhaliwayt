@@ -35,7 +35,7 @@ function unitPrice(it, sel, issues) {
     if (!c) { issues.push(`unknown option ${g.id}:${cid} on item ${it.id}`); return; } if (c.mult) p *= c.mult; else add += +c.price || 0; }); });
   return p + add;
 }
-function lineWeight(it, sel) { let w = it.weightKg || 0.5; if (((sel && sel.size) || [])[0] === 'kg') w *= 2; return w; }
+function lineWeight(it, sel) { let w = it.weightKg || 0.5; const g = (it.addons || []).find(x => x.id === 'size'); const c = g && g.choices.find(x => x.id === (((sel && sel.size) || [])[0])); if (c && c.mult) w *= c.mult; return w; }
 
 // Website shop (international, products by handle; prices from site/public/shop-data.json)
 async function shopCheck(env, row) {

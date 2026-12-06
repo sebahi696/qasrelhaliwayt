@@ -6,7 +6,7 @@ const src = fs.readFileSync(path.join(root, 'app/data.js'), 'utf8');
 const ctx = { window: { QASR_CONFIG: {} }, localStorage: { getItem: () => null, setItem() {} }, document: { dispatchEvent() {} }, CustomEvent: function () {}, console };
 vm.createContext(ctx); vm.runInContext(src, ctx);
 const D = ctx.window.QASR;
-const strip = it => ({ id: it.id, name: (it.name && it.name.en) || '', cat: it.cat, price: it.price, weightKg: it.weightKg, available: it.available, addons: it.addons || [] });
+const strip = it => ({ id: it.id, name: (it.name && it.name.en) || '', cat: it.cat, price: it.price, weightKg: it.weightKg, unit: it.unit || null, available: it.available, addons: it.addons || [] });
 const shopRaw = JSON.parse(fs.readFileSync(path.join(root, 'site/public/shop-data.json'), 'utf8'));
 const shop = { intl: shopRaw.intl, products: shopRaw.products.map(p => ({ handle: p.handle, name: (p.name && (p.name.en || p.name)) || p.handle, price: p.price, weightKg: p.weightKg })) };
 const cat = { shop, branches: D.branches, intl: D.intl, items: D.items.map(strip), promos: D.promos, rewards: D.rewards, settings: D.settings };
