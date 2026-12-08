@@ -40,28 +40,19 @@ function unitPrice(it, sel, issues) {
 }
 function lineWeight(it, sel) { let w = it.weightKg || 0.5; const g = (it.addons || []).find(x => x.id === 'size'); const c = g && g.choices.find(x => x.id === (((sel && sel.size) || [])[0])); if (c && c.mult) w *= c.mult; return w; }
 
-// Website shop (international, products by handle; prices from site/public/shop-data.json)
-async function shopCheck(env, row) {
-  const o = row.data || {}; const issues = []; let sub = 0, w = 0;
-  for (const l of o.lines || []) { const p = CAT.shop.products.find(x => x.handle === l.id); const q = Math.floor(+l.qty);
-    if (!p) { issues.push(`product ${l.id} is not in the shop`); continue; } if (!(q >= 1 && q <= 200)) { issues.push('bad quantity'); continue; }
-    sub += p.price * q; w += (p.weightKg || 0) * q; }
-  const c = CAT.shop.intl.countries.find(x => x.code === o.country); let ship = 0;
-  if (!c) issues.push('unknown country'); else { const kg = Math.max(1, Math.ceil(w)); const live = await quoteValid(env, o.shipQuote, { country: o.country, weight: w }); ship = sub >= CAT.shop.intl.freeOver ? 0 : live ? +o.shipQuote.price : c.base + (kg - 1) * c.ratePerKg; }
-  const minTotal = r2(sub + ship); return { minTotal, sub: r2(sub), delivery: r2(ship), maxDiscount: 0, issues, ok: !issues.length && +row.total >= minTotal - 0.05 };
-}
-
 // Rewards an order claims ({ rewards: ['r1', 'r2'] }) → the live reward definitions (unknown ids dropped).
 export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards : []).slice(0, 10).map(id => C.rewards.find(r => r.id === String(id))).filter(Boolean); }
 
 export async function priceCheck(env, row) {
-  if ((row.source || (row.data || {}).source) === 'website') return shopCheck(env, row);
+  // The old website checkout (Shopify-style product handles) is retired: every order — website or app — is checked
+  // against the one live catalog the panel manages. Old-format orders fail here ("not on the menu").
   const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
   let sub = 0, weight = 0;
   const used = rewardsUsed(o, C); const freeItems = used.filter(r => r.itemId != null).map(r => String(r.itemId));
   for (const l of o.lines || []) {
     const it = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
     if (!it || it.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
+    if (it.available === false) { issues.push(`item ${l.id} is sold out`); continue; }
     if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
     if (o.type === 'intl') { const cg = C.categories && C.categories.get(it.cat); if (it.noIntl || (cg && !cg.intl) || (cg && cg.hidden)) { issues.push(`item ${l.id} does not ship abroad`); continue; } }
     weight += lineWeight(it, l.sel) * qty;
