@@ -575,7 +575,7 @@ body.ar .sheet .ttl .n{font-family:var(--ar);font-weight:700;font-size:23px} bod
         <div class="sect" data-t="details"></div>
         <div style="display:grid;gap:10px"><div class="field"><label data-t="name"></label><input id="aName"></div><div class="field"><label data-t="phone"></label><input id="aPhone" inputmode="tel"></div><button class="btn ghost" id="saveAcc" data-t="save"></button></div>
         <button class="btn ghost" id="signOut" style="margin-top:10px;color:var(--rose)" data-t="signOut"></button>
-        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.5.1 (53)</div>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px">Qasr Al Halaweyat · v2.6.0 (54)</div>
         <div style="height:40px"></div>
       </div>
       <nav class="nav"></nav>
@@ -1050,6 +1050,9 @@ D.syncConfig().then(()=>{ if($('#home').classList.contains('on')) renderHome(); 
 D.syncOrders(S.myOrders); D.subscribeOrders(()=>S.myOrders); setInterval(()=>D.syncOrders(S.myOrders),20000);
 document.addEventListener('qasr:sync',()=>{ if($('#orders').classList.contains('on')) renderOrders(); if($('#track').classList.contains('on')) renderTrack(); if($('#home').classList.contains('on')&&!$('#sheet').classList.contains('on')) renderHome(); if($('#menuScreen').classList.contains('on')&&!$('#sheet').classList.contains('on')) renderMenu(); if($('#cart').classList.contains('on')) renderCart(); });
 // boot
+// Deep link from the website shop: /app/#ship[-en|-ar][-AE][-1404] → opens the Worldwide store (country, item) directly
+const SHIP=location.hash.match(/^#ship(?:-(en|ar))?(?:-([A-Z]{2}))?(?:-(\d+))?$/);
+if(SHIP){ try{ if(SHIP[1]) D.save('qasr_lang',SHIP[1]); else if(!D.load('qasr_lang',null)) D.save('qasr_lang','en'); const live=D.liveCountries().filter(c=>c.enabled); const cc=SHIP[2]&&live.some(c=>c.code===SHIP[2])?SHIP[2]:(live.some(c=>c.code===D.load('qasr_country',null))?D.load('qasr_country',null):(live[0]||{}).code); D.save('qasr_mode','intl'); if(cc) D.save('qasr_country',cc); sessionStorage.removeItem('qasr_resume'); S.openAfter=SHIP[3]?+SHIP[3]:null; history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 const savedLang=D.load('qasr_lang',null); if(savedLang) S.lang=savedLang; applyLang();
 // Viewport: measure the real visible height (Android URL bar, in-app browsers, PWA) instead of trusting 100vh
 document.addEventListener('focusout',()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){ try{ window.scrollTo(0,0); document.body.scrollTop=0; }catch(e){} fitViewport(); } },60); });
@@ -1068,7 +1071,7 @@ const setOnline=()=>$('#offline').classList.toggle('show',!navigator.onLine); wi
 // restore session: skip splash when branch already chosen (quick relaunch from home screen)
 const savedBranch=D.load('qasr_branch',null), savedMode=D.load('qasr_mode',null), savedCountry=D.load('qasr_country',null); const payHash=location.hash.match(/^#pay-(ok|declined|cancel|error)-([A-Z0-9]+)$/);
 const RESUME=(()=>{ try{ return JSON.parse(sessionStorage.getItem('qasr_resume')||'null'); }catch(e){ return null; } })();
-const storeOk=(savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||(savedMode==='intl'&&savedCountry&&D.intl.countries.some(c=>c.code===savedCountry&&c.enabled));
+const storeOk=(savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||(savedMode==='intl'&&savedCountry&&D.liveCountries().some(c=>c.code===savedCountry&&c.enabled));
 if(storeOk){ S.mode=savedMode; S.branch=savedMode==='lb'?savedBranch:null; if(savedCountry) S.country=savedCountry; loadCart(); }
 if(RESUME&&RESUME.screen&&RESUME.screen!=='splash'&&savedLang&&!payHash&&location.hash!=='#fresh'&&Date.now()-RESUME.at<12*3600e3){
   $('#splash').classList.add('quick'); $$('.door,#splash .glow').forEach(d=>d.classList.add('off'));
@@ -1084,7 +1087,7 @@ if(RESUME&&RESUME.screen&&RESUME.screen!=='splash'&&savedLang&&!payHash&&locatio
     else { const k={home:'home',menuScreen:'menu',cart:'cart',deals:'deals',account:'account',orders:'orders'}[sc]; if(k) go(k); else go('home'); }
     renderCartbar(); renderNav();
   } finally{ BACKING=false; } },30);
-} else if(savedLang&&location.hash!=='#fresh'&&((savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||(savedMode==='intl'&&savedCountry&&D.intl.countries.some(c=>c.code===savedCountry&&c.enabled)))){ S.mode=savedMode; S.branch=savedMode==='lb'?savedBranch:null; if(savedCountry) S.country=savedCountry; if(payHash) $('#splash').classList.add('quick'); const goOn=()=>{ if(S.needPhone||needPhone()) return; enterHome(); if(location.hash==='#orders') go('orders'); }; if(payHash) setTimeout(goOn,50); else (function wait(){ const sp=$('#splash'); if(!sp.classList.contains('go')) return setTimeout(wait,100); setTimeout(goOn,Math.max(0,5000-(Date.now()-DOORS_T0))); })(); }
+} else if(savedLang&&location.hash!=='#fresh'&&((savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||(savedMode==='intl'&&savedCountry&&D.liveCountries().some(c=>c.code===savedCountry&&c.enabled)))){ S.mode=savedMode; S.branch=savedMode==='lb'?savedBranch:null; if(savedCountry) S.country=savedCountry; if(payHash||SHIP){ $('#splash').classList.add('quick'); $$('.door,#splash .glow').forEach(d=>d.classList.add('off')); } const goOn=()=>{ if(S.needPhone||needPhone()) return; enterHome(); if(location.hash==='#orders') go('orders'); if(S.openAfter){ const id=S.openAfter; S.openAfter=null; setTimeout(()=>{ try{ openItem(id); }catch(e){} },250); } }; if(payHash||SHIP) setTimeout(goOn,50); else (function wait(){ const sp=$('#splash'); if(!sp.classList.contains('go')) return setTimeout(wait,100); setTimeout(goOn,Math.max(0,5000-(Date.now()-DOORS_T0))); })(); }
 })();
 </script>
 </html>

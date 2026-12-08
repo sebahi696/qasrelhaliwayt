@@ -10,10 +10,12 @@ const r2 = n => Math.round((+n || 0) * 100) / 100;
 const kmBetween = (a, b) => { const R = 6371, rad = x => x * Math.PI / 180; const dLa = rad(b.lat - a.lat), dLo = rad(b.lng - a.lng);
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
+// Admin-editable international rules (panel → International): minimum order and free-shipping threshold
+const pickIntl = c => { const o = {}; if (c && c.minOrderUsd != null && isFinite(+c.minOrderUsd)) o.minOrderUsd = +c.minOrderUsd; if (c && c.freeOver != null && isFinite(+c.freeOver)) o.freeOver = +c.freeOver; return o; };
 export async function liveCatalog(env) {
   const r = await fetch(`${sbUrl(env)}/rest/v1/config?select=kind,key,data`, { headers: svcHeaders(env) });
   if (!r.ok) throw new Error('config ' + r.status);
-  const m = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, reward: {} };
+  const m = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, reward: {}, category: {} };
   (await r.json()).forEach(x => { if (m[x.kind]) m[x.kind][x.key] = x.data; });
   const items = new Map();
   CAT.items.forEach(it => items.set(String(it.id), { ...it, ...(m.menu[it.id] || {}) }));
@@ -21,7 +23,8 @@ export async function liveCatalog(env) {
   return {
     items,
     branches: CAT.branches.map(b => ({ ...b, ...(m.branch[b.id] || {}) })),
-    intl: { ...CAT.intl, countries: CAT.intl.countries.map(c => ({ ...c, ...(m.intl[c.code] || {}) })) },
+    intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => ({ ...c, ...(m.intl[c.code] || {}) })) },
+    categories: new Map((CAT.categories || []).map(c => [c.id, { ...c, ...(m.category[c.id] || {}) }]).concat(Object.entries(m.category).filter(([k]) => !(CAT.categories || []).some(c => c.id === k)).map(([k, v]) => [k, { id: k, intl: false, ...v }]))),
     promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })),
     rewards: CAT.rewards.map(x => ({ ...x, ...(m.reward[x.id] || {}) })),
     settings: { ...CAT.settings, ...(m.settings.global || {}) },
@@ -60,6 +63,7 @@ export async function priceCheck(env, row) {
     const it = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
     if (!it || it.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
     if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
+    if (o.type === 'intl') { const cg = C.categories && C.categories.get(it.cat); if (it.noIntl || (cg && !cg.intl) || (cg && cg.hidden)) { issues.push(`item ${l.id} does not ship abroad`); continue; } }
     weight += lineWeight(it, l.sel) * qty;
     // A free line is a loyalty reward only if the order names a matching reward (points are charged by /api/order).
     if (+l.price === 0 && S.loyaltyOn) { const i = freeItems.indexOf(String(l.id)); if (i >= 0) { freeItems.splice(i, 1); continue; } }
@@ -68,7 +72,8 @@ export async function priceCheck(env, row) {
   let del = 0, ship = 0, maxDisc = 0;
   if (o.type === 'intl') {
     const c = C.intl.countries.find(x => x.code === o.country);
-    if (!c) issues.push('unknown country'); else {
+    if (!c) issues.push('unknown country'); else if (c.enabled === false) issues.push('we do not ship to this country right now'); else {
+      if (sub < (+C.intl.minOrderUsd || 0)) issues.push(`minimum international order is $${C.intl.minOrderUsd}`);
       const w = Math.max(1, Math.ceil(weight));
       const live = await quoteValid(env, o.shipQuote, { country: o.country, weight });            // signed live DHL price
       ship = sub >= C.intl.freeOver ? 0 : live ? +o.shipQuote.price : c.base + (w - 1) * c.ratePerKg;

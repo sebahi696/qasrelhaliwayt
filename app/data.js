@@ -280,16 +280,21 @@ window.QASR = (function () {
   // ---- Config overrides: menu / branch / intl / settings (admin-editable) ----
   const CFG_KEYS = { menu: 'qasr_menu_overrides_v1', branch: 'qasr_branch_overrides_v1', intl: 'qasr_intl_v1', settings: 'qasr_settings', promo: 'qasr_promo_ov', banner: 'qasr_banner_ov', reward: 'qasr_reward_ov', category: 'qasr_cat_ov' };
   let ovCache = {}; const ov = kind => (ovCache[kind] ||= load(CFG_KEYS[kind], {}));
-  function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); ovCache = {}; emit();
+  function setOverride(kind, key, patch) { const m = ov(kind); m[key] = { ...(m[key] || {}), ...patch }; save(CFG_KEYS[kind], m); ovCache = {}; if (kind === 'intl') applyIntlCfg(); emit();
     if (sb) sb.from('config').upsert({ kind, key: String(key), data: m[key] }).then(({ error }) => { if (error) console.warn('config upsert', error); }); }
   async function syncConfig() {
     if (!sb) return; const { data, error } = await sb.from('config').select('*'); if (error) return;
     const maps = { menu: {}, branch: {}, intl: {}, settings: {}, promo: {}, banner: {}, reward: {}, category: {} };
     data.forEach(r => { if (maps[r.kind]) maps[r.kind][r.key] = r.data; });
     Object.keys(maps).forEach(k => { if (k === 'settings') { save(CFG_KEYS.settings, maps.settings.global || {}); Object.assign(settings, maps.settings.global || {}); } else save(CFG_KEYS[k], maps[k]); });
-    ovCache = {}; emit();
+    ovCache = {}; applyIntlCfg(); emit();
   }
+  // International rules the panel can change (minimum order, free shipping over) live in config intl/_cfg
+  const INTL0 = { minOrderUsd: intl.minOrderUsd, freeOver: intl.freeOver };
+  function applyIntlCfg() { const c = ov('intl')._cfg || {}; intl.minOrderUsd = c.minOrderUsd != null && isFinite(+c.minOrderUsd) ? +c.minOrderUsd : INTL0.minOrderUsd; intl.freeOver = c.freeOver != null && isFinite(+c.freeOver) ? +c.freeOver : INTL0.freeOver; }
+  const setIntlCfg = patch => setOverride('intl', '_cfg', patch);
   Object.assign(settings, load(CFG_KEYS.settings, {}));
+  applyIntlCfg();
   const menuOverrides = () => ov('menu');
   const setMenuOverride = (id, patch) => setOverride('menu', id, patch);
   const liveItems = () => { const m = ov('menu'); const base = items.map(it => ({ ...it, ...(m[it.id] || {}) }));
@@ -338,5 +343,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride };
+    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg };
 })();

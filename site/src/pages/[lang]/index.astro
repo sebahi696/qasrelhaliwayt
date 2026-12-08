@@ -2,12 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import { langs, t, L, money, type Lang } from '../../i18n';
 import menu from '../../data/menu.json';
-import shop from '../../data/shop.json';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const u = (p: string) => `${base}/${lang}/${p}/`.replace(/\/+/g,'/');
 const seen = new Set<string>(); const popular = menu.items.filter((i: any) => i.popular && i.img && !seen.has(i.name.en) && seen.add(i.name.en)).slice(0, 8);
-const ship = shop.products.filter(p => p.images.length).slice(0, 8);
+const shipCats = (menu.categories as any[]).filter(c => c.intl).map(c => c.id); const seenS = new Set<string>(); const ship = (menu.items as any[]).filter(i => shipCats.includes(i.cat) && !i.noIntl && i.img && !seenS.has(i.name.en) && seenS.add(i.name.en)).slice(0, 8);
 const wa = (b: any) => `https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`;
 const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org', '@type': 'Bakery', name: `Qasr Al Halaweyat – ${b.name.en}`, image: `${Astro.site}img/menu/gallery2.webp`, telephone: '+961 ' + b.phone.replace(/^0/, ''), address: { '@type': 'PostalAddress', streetAddress: b.area.en, addressLocality: 'Beirut', addressCountry: 'LB' }, geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng }, servesCuisine: 'Lebanese sweets', priceRange: '$', url: Astro.site }));
 ---
@@ -29,7 +28,7 @@ const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org'
 </div></section>
 
 <section class="sec"><div class="wrap"><div class="sec-h"><div><div class="eyebrow">{t(lang,'ships')}</div><h2 class="disp">{t(lang,'sec_ship')}</h2><p>{t(lang,'sec_ship_sub')}</p></div><a class="btn o sm" href={u('shop')}>{t(lang,'see_all')} →</a></div>
-<div class="grid c4">{ship.map(p => <a class="card pcard" href={u(`shop/${p.handle}`)}><div class="ph"><img src={`${base}${p.images[0]}`} alt={L(p.name,lang)} loading="lazy" width="400" height="400"></div><div class="b"><div class="n">{L(p.name,lang)}</div><div class="pr money">{money(p.price)} <small>{p.unit==='dozen'?t(lang,'per_dozen'):t(lang,'per_kg')}</small></div></div></a>)}</div></div></section>
+<div class="grid c4">{ship.map((i: any) => <a class="card pcard" href={`${base}/app/#ship-${lang}-${i.id}`}><div class="ph"><img src={`${base}${i.img}`} alt={L(i.name,lang)} loading="lazy" width="400" height="400"></div><div class="b"><div class="n">{L(i.name,lang)}</div><div class="pr money">{money(i.price)} {i.unit && <small>{t(lang,'u_'+i.unit)}</small>}</div></div></a>)}</div></div></section>
 
 <section class="sec"><div class="wrap"><div class="sec-h"><div><div class="eyebrow">Lebanon</div><h2 class="disp">{t(lang,'sec_branches')}</h2></div><a class="btn o sm" href={u('branches')}>{t(lang,'see_all')} →</a></div>
 <div class="grid c3">{menu.branches.map((b: any) => <div class="card bcard"><h3 class="disp">{L(b.name,lang)}</h3><div class="kv">{L(b.area,lang)}</div><div class="kv">{L(b.hours,lang)}</div><div class="acts"><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}>📞 {b.phone}</a><a class="btn sm wa" href={wa(b)} target="_blank" rel="noopener">WhatsApp</a></div></div>)}</div></div></section>
