@@ -6,7 +6,7 @@ import { staffFrom } from '../../_lib/staffauth.js';
 import { J, preflight, getOrder, patchOrderData } from './_common.js';
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {
-  const me = await staffFrom(env, request); if (!me || !['owner', 'manager'].includes(me.role)) return J({ error: 'Only an owner or manager can book DHL pickups.' }, 403);
+  const me = await staffFrom(env, request); if (!me || !['owner', 'manager', 'staff_intl', 'staff_all'].includes(me.role)) return J({ error: 'Only the owner, a manager or international staff can book DHL pickups.' }, 403);
   if (!dhlConfigured(env)) return J({ error: 'DHL is not connected yet.' }, 503);
   let b = {}; try { b = await request.json(); } catch {}
   if (b.cancel) {

@@ -21,7 +21,7 @@ async function ctx(request, env) {
 export async function onRequestPost({ request, env }) {
   const c = await ctx(request, env); if (c.err) return c.err;
   let b; try { b = await request.json(); } catch (e) { return J({ error: 'bad json' }, 400); }
-  const email = String(b.email || '').trim().toLowerCase(), password = String(b.password || ''), name = String(b.name || '').trim(), role = ['owner', 'manager', 'staff'].includes(b.role) ? b.role : 'staff';
+  const email = String(b.email || '').trim().toLowerCase(), password = String(b.password || ''), name = String(b.name || '').trim(), role = ['owner', 'manager', 'staff', 'staff_intl', 'staff_all'].includes(b.role) ? b.role : 'staff';
   if (!/^\S+@\S+\.\S+$/.test(email)) return J({ error: 'invalid e-mail' }, 400);
   if (password.length < 8) return J({ error: 'password: at least 8 characters' }, 400);
   const existing = await fetch(`${c.url}/rest/v1/staff?email=eq.${encodeURIComponent(email)}&select=role`, { headers: c.H }).then(x => x.json()).catch(() => []);

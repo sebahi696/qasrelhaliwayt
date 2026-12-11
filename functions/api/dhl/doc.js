@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const exp = +u.searchParams.get('exp') || 0, sig = u.searchParams.get('sig') || '';
   let allowed = false;
   if (sig) allowed = exp > Date.now() && exp < Date.now() + 25 * 3600e3 && sig === await sign(env, `${id}|${type}|${exp}`);
-  else allowed = !!(await staffFrom(env, request));
+  else { const me = await staffFrom(env, request); allowed = !!me && me.role !== 'staff'; }   // Lebanon-only staff don't handle DHL
   if (!allowed) return J({ error: sig ? 'link expired or invalid' : 'staff only' }, 403);
   const c = sbCfg(env);
   const rows = await fetch(`${c.url}/rest/v1/dhl_docs?order_id=eq.${encodeURIComponent(id)}&type=eq.${encodeURIComponent(type)}&select=content,format`, { headers: c.H }).then(r => r.ok ? r.json() : []);
@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   return new Response(bin, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="DHL-${type}-${id}.pdf"`, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
 }
 export async function onRequestPost({ request, env }) {
-  const me = await staffFrom(env, request); if (!me) return J({ error: 'staff only' }, 403);
+  const me = await staffFrom(env, request); if (!me || me.role === 'staff') return J({ error: 'staff only' }, 403);
   let b = {}; try { b = await request.json(); } catch {}
   const id = String(b.order || ''); if (!ok(id)) return J({ error: 'order?' }, 400);
   const exp = Date.now() + 24 * 3600e3; const base = new URL(request.url).origin + '/api/dhl/doc';

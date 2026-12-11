@@ -8,7 +8,7 @@ import { shipAndSave } from './ship.js';
 export const onRequestOptions = preflight;
 const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 export async function onRequestPost({ request, env }) {
-  const me = await staffFrom(env, request); if (!me || !['owner', 'manager'].includes(me.role)) return J({ error: 'Only an owner or manager can create DHL shipments.' }, 403);
+  const me = await staffFrom(env, request); if (!me || !['owner', 'manager', 'staff_intl', 'staff_all'].includes(me.role)) return J({ error: 'Only the owner, a manager or international staff can create DHL shipments.' }, 403);
   if (!dhlConfigured(env)) return J({ error: 'DHL is not connected yet (API keys missing).' }, 503);
   let b = {}; try { b = await request.json(); } catch {}
   const r = b.receiver || {};

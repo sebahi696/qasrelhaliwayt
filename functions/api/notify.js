@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   const who = (o.customer && (o.customer.name || o.customer.phone)) || '';
   const [res, push] = await Promise.all([
     sendMail(env, { kind: 'shop', ...orderEmail(o, 'new') }),
-    pushStaff(env, { title: `New order ${o.id} · $${(+o.total || 0).toFixed(0)}`, body: `${where}${who ? ' · ' + who : ''}`, tag: 'order-' + o.id, url: './admin.html' }),
+    pushStaff(env, { title: `New order ${o.id} · $${(+o.total || 0).toFixed(0)}`, body: `${where}${who ? ' · ' + who : ''}`, tag: 'order-' + o.id, url: './admin.html' }, null, o.type === 'intl' ? 'intl' : 'lb'),
   ]);
   return new Response(JSON.stringify({ ...res, push }), { headers: { 'Content-Type': 'application/json', ...cors } });
 }
