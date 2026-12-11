@@ -46,6 +46,8 @@ export async function createSession(env, { amount, currency = 'USD', orderId, or
     targetOrigins: [origin],
     country: 'LB', locale,
     captureMandate: { billingType: 'PARTIAL', requestEmail: false, requestPhone: false, requestShipping: false, showConfirmationStep: false, requestSaveCredentials: false },
+    // Sale: authorise AND capture in one step, so the money is actually collected (not only held on the card).
+    completeMandate: { type: 'CAPTURE' },
     data: {
       clientReferenceInformation: { code: orderId },
       orderInformation: { amountDetails: { totalAmount: (Math.round(+amount * 100) / 100).toFixed(2), currency } },
@@ -76,6 +78,7 @@ export async function verifyResultJwt(env, jwt) {
   const [h, p, s] = jwt.split('.');
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64uToBytes(s), new TextEncoder().encode(`${h}.${p}`));
   if (!ok) throw new Error('jwt signature invalid');
+  if (payload.exp && payload.exp * 1000 < Date.now() - 60000) throw new Error('jwt expired');
   return payload;
 }
 

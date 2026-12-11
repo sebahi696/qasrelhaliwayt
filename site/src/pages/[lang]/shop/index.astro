@@ -66,14 +66,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const imgOf = it => { const s = it.img || ''; if (!s) return ''; if (/^(https?:|data:)/.test(s)) return s; const m = s.match(/item_(\d+)\.webp$/); return m ? `${base}/img/menu/item_${m[1]}.webp` : `${base}/app/${s.replace(/^\//, '')}`; };
   const sel = document.getElementById('ishopCountry');
-  const country = () => { const live = D.liveCountries().filter(c => c.enabled); return live.find(c => c.code === sel.value) || live[0]; };
+  const country = () => { const live = D.shipCountries(); return live.find(c => c.code === sel.value) || live[0]; };
   const link = id => { const c = country(); return `${base}/app/#ship-${lang}-${c ? c.code : ''}${id ? '-' + id : ''}`; };
   function render() {
-    const live = D.liveCountries().filter(c => c.enabled); const saved = D.load('qasr_country', null); const cur = sel.value || saved;
+    const live = D.shipCountries(); const saved = D.load('qasr_country', null); const cur = sel.value || saved;
     sel.innerHTML = live.map(c => `<option value="${c.code}">${c.flag} ${esc(Lx(c.name))}</option>`).join('');
     sel.value = live.some(c => c.code === cur) ? cur : (live.some(c => c.code === saved) ? saved : (live[0] || {}).code);
     const c = country();
-    if (c) document.getElementById('ishopEst').textContent = `${money(c.base)} · ${c.days} ${daysW}`;
+    if (c) document.getElementById('ishopEst').textContent = c.base != null ? `${money(c.base)} · ${c.days} ${daysW}` : (lang === 'ar' ? 'سعر DHL مباشر عند الطلب' : 'Live DHL price at checkout');
     document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); document.getElementById('ishopFree').textContent = money(D.intl.freeOver);
     document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
     document.getElementById('ishopGo').href = link();

@@ -36,6 +36,16 @@ window.QASR = (function () {
       { code: 'BR', name: { en: 'Brazil', ar: 'البرازيل' }, flag: '🇧🇷', ratePerKg: 30, base: 38, days: '6–9', enabled: false },
     ],
   };
+  // Every other country DHL Express serves from Lebanon. These have no fixed price table: they show only when live DHL prices
+  // are on (Settings) or in the owner's test mode, and are charged DHL's real price + the owner's markup (+ optional extra per country).
+  // Left out on purpose: Lebanon itself, Israel (Lebanese law), and countries DHL Express does not serve or that are sanctioned.
+  const ALL_DHL = 'AD AF AG AI AL AM AO AR AT AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BS BT BW BZ CD CF CG CH CI CK CL CM CN CO CR CV CY CZ DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO GA GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IN IQ IS IT JM JO JP KE KG KH KM KN KR KY KZ LA LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PT PW PY RE RO RS RW SB SC SD SG SI SK SL SM SN SO SR SS ST SV SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG UY UZ VC VE VG VI VN VU WS YE ZA ZM ZW'.split(' ');
+  const regionName = (code, lang) => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) || code; } catch (e) { return code; } };
+  const flagOf = code => String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+  ALL_DHL.filter(code => !intl.countries.some(c => c.code === code))
+    .map(code => ({ code, name: { en: regionName(code, 'en'), ar: regionName(code, 'ar') }, flag: flagOf(code), ratePerKg: null, base: null, days: '', enabled: true, liveOnly: true }))
+    .sort((x, y) => x.name.en.localeCompare(y.name.en)).forEach(c => intl.countries.push(c));
+
 
   const categories = [
     { id: 'knefeh', name: { en: 'Qasr Knefeh Specials', ar: 'كنافة القصر' }, intl: false, emoji: '🧀' },
@@ -295,6 +305,9 @@ window.QASR = (function () {
   const INTL0 = { minOrderUsd: intl.minOrderUsd, freeOver: intl.freeOver };
   function applyIntlCfg() { const c = ov('intl')._cfg || {}; intl.minOrderUsd = c.minOrderUsd != null && isFinite(+c.minOrderUsd) ? +c.minOrderUsd : INTL0.minOrderUsd; intl.freeOver = c.freeOver != null && isFinite(+c.freeOver) ? +c.freeOver : INTL0.freeOver; }
   const setIntlCfg = patch => setOverride('intl', '_cfg', patch);
+  // Countries a customer can pick right now: switched on, and either a fixed price table or live DHL prices (or owner test mode).
+  const intlTest = () => { try { return !!localStorage.getItem('qasr_intl_test'); } catch (e) { return false; } };
+  const shipCountries = () => liveCountries().filter(c => c.enabled && (c.base != null || settings.dhlLive || intlTest()));
   Object.assign(settings, load(CFG_KEYS.settings, {}));
   applyIntlCfg();
   const menuOverrides = () => ov('menu');
@@ -345,5 +358,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, getPayLinks, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg };
+    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg, shipCountries };
 })();

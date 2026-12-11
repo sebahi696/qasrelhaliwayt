@@ -1,5 +1,5 @@
 // POST /api/pay/confirm {order, jwt} — verifies the Unified Checkout result JWT (signature, order, amount) and marks the order paid.
-import { configured, verifyResultJwt, sbGetOrder, sbPatchOrder, json } from '../../_lib/cybs.js';
+import { configured, verifyResultJwt, sbGetOrder, sbPatchOrder, svcHeaders, json } from '../../_lib/cybs.js';
 import { orderEmail, sendMail } from '../../_lib/mail.js';
 import { pushStaff } from '../../_lib/push.js';
 
@@ -15,9 +15,11 @@ export async function onRequestPost({ request, env }) {
   const ok = /AUTHORIZED|CAPTURED|SETTLED|PENDING_CAPTURE/.test(status) && !/DECLINED|FAILED|CANCEL/.test(status);
   const paidAmt = +(amt.authorizedAmount || amt.totalAmount || 0);
   const ref = det.clientReferenceInformation && det.clientReferenceInformation.code;
-  const amountOk = Math.abs(paidAmt - +row.total) < 0.01; const refOk = !ref || ref === id; const curOk = !amt.currency || amt.currency === 'USD';
-  const good = ok && amountOk && refOk && curOk;
-  const pay = { status, outcome: res.outcome, transactionId: res.id, approvalCode: proc.approvalCode, rrn: proc.retrievalReferenceNumber, responseCode: proc.responseCode, amount: paidAmt, currency: amt.currency, card: det.paymentInformation && det.paymentInformation.card ? { type: det.paymentInformation.card.type, last4: det.paymentInformation.card.suffix } : undefined, at: Date.now(), mismatch: good ? undefined : { ok, amountOk, refOk, curOk } };
+  const amountOk = Math.abs(paidAmt - +row.total) < 0.01; const refOk = ref === id;   // the payment must carry THIS order's reference (set in the session) — never accept an unlabelled one const curOk = !amt.currency || amt.currency === 'USD';
+  // A transaction can pay for one order only (blocks re-using a valid result on another order of the same amount)
+  let dupOk = true; if (res.id) { const r = await fetch(`${env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'}/rest/v1/orders?select=id&id=neq.${encodeURIComponent(id)}&data->>payRef=eq.${encodeURIComponent(res.id)}`, { headers: svcHeaders(env) }).then(x => x.ok ? x.json() : []).catch(() => []); dupOk = !r.length; }
+  const good = ok && amountOk && refOk && curOk && dupOk;
+  const pay = { checks: { amountOk, refOk, curOk, dupOk }, status, outcome: res.outcome, transactionId: res.id, approvalCode: proc.approvalCode, rrn: proc.retrievalReferenceNumber, responseCode: proc.responseCode, amount: paidAmt, currency: amt.currency, card: det.paymentInformation && det.paymentInformation.card ? { type: det.paymentInformation.card.type, last4: det.paymentInformation.card.suffix } : undefined, at: Date.now(), mismatch: good ? undefined : { ok, amountOk, refOk, curOk } };
   const nd = { ...d, paid: good, payRef: good ? res.id : d.payRef, paidAt: good ? Date.now() : d.paidAt, payment: { ...(d.payment || {}), ...pay, attempts: ((d.payment && d.payment.attempts) || 0) + 1 } };
   await sbPatchOrder(env, id, { data: nd });
   if (good) { try { await Promise.all([sendMail(env, { kind: 'shop', ...orderEmail({ ...nd, id }, 'paid') }), pushStaff(env, { title: `💳 Paid · ${id}`, body: `$${(+nd.total || 0).toFixed(2)} received online`, tag: 'paid-' + id })]); } catch (e) {} }

@@ -69,7 +69,10 @@ export async function priceCheck(env, row) {
       if (sub < (+C.intl.minOrderUsd || 0)) issues.push(`minimum international order is $${C.intl.minOrderUsd}`);
       const w = Math.max(1, Math.ceil(weight));
       const live = await quoteValid(env, o.shipQuote, { country: o.country, weight });            // signed live DHL price
-      ship = sub >= C.intl.freeOver ? 0 : live ? +o.shipQuote.price : c.base + (w - 1) * c.ratePerKg;
+      if (sub >= C.intl.freeOver) ship = 0;
+      else if (live) ship = +o.shipQuote.price;
+      else if (c.base == null) issues.push('this country needs a live DHL shipping price — please re-enter the city and try again');
+      else ship = c.base + (w - 1) * c.ratePerKg;
     }
   } else if (o.type === 'delivery') {
     const b = C.branches.find(x => x.id === row.branch || x.id === o.branch); const g = o.customer && o.customer.geo;

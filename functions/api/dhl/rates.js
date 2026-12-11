@@ -2,6 +2,7 @@
 // The quote is signed; checkout sends it back with the order and the server price check accepts only an untouched quote.
 import { dhlConfigured, dhlRates, signQuote } from '../../_lib/dhl.js';
 import { J, preflight, settings } from './_common.js';
+import { liveCatalog } from '../../_lib/pricing.js';
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {
   if (!dhlConfigured(env)) return J({ live: false, reason: 'not configured' });
@@ -14,7 +15,10 @@ export async function onRequestPost({ request, env }) {
     const p = r.products.find(x => x.code === 'P') || r.products[0];
     if (!p) return J({ live: false, reason: 'no product' });
     if (p.currency && p.currency !== 'USD') return J({ live: false, reason: 'currency ' + p.currency });
-    const price = Math.ceil((p.price * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0)) * 100) / 100;
+    // Customer price = DHL's real price + owner's markup % + handling per order + optional extra for this country (panel → International)
+    const C = await liveCatalog(env); const cc = C.intl.countries.find(x => x.code === country);
+    if (!cc || cc.enabled === false) return J({ live: false, reason: 'country off' });
+    const price = Math.ceil((p.price * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + Math.max(0, +cc.extra || 0)) * 100) / 100;
     const quote = await signQuote(env, { country, weight: r.weight, price, code: p.code, name: p.name, eta: p.eta || null, exp: Date.now() + 3 * 3600e3 });
     return J({ live: true, quote });
   } catch (e) { return J({ live: false, reason: 'dhl', error: String(e.message || e).slice(0, 200) }); }
