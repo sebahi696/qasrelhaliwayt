@@ -15,7 +15,8 @@ export async function onRequestPost({ request, env }) {
   const ok = /AUTHORIZED|CAPTURED|SETTLED|PENDING_CAPTURE/.test(status) && !/DECLINED|FAILED|CANCEL/.test(status);
   const paidAmt = +(amt.authorizedAmount || amt.totalAmount || 0);
   const ref = det.clientReferenceInformation && det.clientReferenceInformation.code;
-  const amountOk = Math.abs(paidAmt - +row.total) < 0.01; const refOk = ref === id;   // the payment must carry THIS order's reference (set in the session) — never accept an unlabelled one const curOk = !amt.currency || amt.currency === 'USD';
+  const amountOk = Math.abs(paidAmt - +row.total) < 0.01; const refOk = ref === id; const curOk = !amt.currency || amt.currency === 'USD';
+  // refOk: the payment must carry THIS order's reference (set in the session) — never accept an unlabelled one.
   // A transaction can pay for one order only (blocks re-using a valid result on another order of the same amount)
   let dupOk = true; if (res.id) { const r = await fetch(`${env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'}/rest/v1/orders?select=id&id=neq.${encodeURIComponent(id)}&data->>payRef=eq.${encodeURIComponent(res.id)}`, { headers: svcHeaders(env) }).then(x => x.ok ? x.json() : []).catch(() => []); dupOk = !r.length; }
   const good = ok && amountOk && refOk && curOk && dupOk;
