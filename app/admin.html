@@ -115,7 +115,7 @@ td .img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:va
     <div class="brand"><img src="img/mark_white.webp" alt=""><div><b>Qasr Al Halaweyat</b><small data-t="staffPanel"></small></div></div>
     <nav id="nav"></nav>
     <div class="who"><div class="av" id="whoAv">·</div><div style="min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis" id="whoName">—</div><div style="font-size:11px"><span id="whoRole">staff</span> · <a href="#" id="signOut" style="color:#EAD7DA">sign out</a></div></div></div>
-    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#EAD7DA;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v2.6.1 (58)</span></div>
+    <div class="foot"><button id="langBtn">🌐 <span id="langTx">العربية</span></button><a href="index.html" style="color:#EAD7DA;font-weight:700;text-decoration:none">📱 <span data-t="openApp"></span></a><span>v2.6.2 (59)</span></div>
   </aside>
   <div class="main">
     <div class="head"><div><h1 class="disp" id="title"></h1><div class="sub" id="subtitle"></div></div><div class="sp"></div><span class="live" id="liveTag"><i></i><span data-t="live"></span></span><button class="btn sm o" id="sndBtn" title="Ring on new orders" style="margin-inline-start:8px"></button><div id="headActions"></div></div>
@@ -396,6 +396,12 @@ const RING={ctx:null,timer:null,on:localStorage.getItem('qasr_ring')!=='off',mut
   stop(){ clearInterval(this.timer); this.timer=null; this.playing=false; try{ const a=this._a; if(a){ a.pause(); a.currentTime=0; } }catch(e){} } };
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ RING.prime(); RING.unlock(); },{once:true,passive:true}));
 // A push arriving while the panel sits in the background wakes it up: refresh orders and start ringing right away.
+// Auto-update: when a new panel version is live, every open panel refreshes itself (waits while a form / window is open)
+(function(){ const MYB='__BUILD__'; let done=false; const busy=()=>$('#modalBg').classList.contains('on')||!!document.getElementById('sheet')||['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName);
+  const go=()=>{ if(done) return; if(busy()){ setTimeout(go,15000); return; } done=true; toast(L({en:'Updating the panel…',ar:'جارٍ تحديث اللوحة…'})); setTimeout(()=>location.reload(),800); };
+  const chk=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.build&&MYB.indexOf('__')<0&&j.build!==MYB) go(); }).catch(()=>{});
+  setInterval(chk,2*60*1000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chk(); });
+  if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.getRegistration().then(r=>{ if(r){ r.update().catch(()=>{}); setInterval(()=>r.update().catch(()=>{}),10*60*1000); } }).catch(()=>{}); })();
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.type==='push'&&S.user){ RING.muted=false; D.syncOrders().then(()=>checkNew()).catch(()=>checkNew()); } });
 function ringUI(){ const n=D.getOrders().filter(o=>o.status==='received'&&inMyScope(o)).length; let b=$('#ringBar'); if(n&&RING.on&&!RING.muted){ if(!b){ b=document.createElement('div'); b.id='ringBar'; document.body.appendChild(b); } document.body.classList.add('ringing'); b.innerHTML=`🔔 ${n} ${L({en:'new order'+(n>1?'s':'')+' — accept or cancel to stop the ring',ar:'طلب جديد — اقبل أو ألغِ لإيقاف الرنين'})} <small>· ${L({en:'tap to silence',ar:'اضغط للكتم'})}</small>`; b.onclick=()=>{ if(S.page!=='orders'){ S.page='orders'; S.scope='lb'; S.col=0; render(); } RING.muted=true; RING.stop(); ringUI(); }; RING.start(); } else { RING.stop(); if(b) b.remove(); document.body.classList.remove('ringing'); if(!n) RING.muted=false; } }
 function checkNew(){ const n=D.getOrders().filter(o=>o.status==='received').length; document.title=(n?`(${n}) `:'')+'Qasr Staff Panel'; if(n>lastNew){ toast('🔔 '+L({en:'New order received',ar:'طلب جديد'})); RING.muted=false; } lastNew=n; ringUI(); }

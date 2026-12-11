@@ -1,4 +1,6 @@
 # App shell + service worker: always revalidate so installed PWAs pick up updates immediately
+/app/version.json
+  Cache-Control: no-store
 /app/*.html
   Cache-Control: no-cache
 /app/*.js
