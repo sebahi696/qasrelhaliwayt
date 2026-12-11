@@ -15,6 +15,8 @@ const base = c => c.prod ? 'https://express.api.dhl.com/mydhlapi' : 'https://exp
 export const SHIPPER = {
   postalAddress: { cityName: 'Beirut', countryCode: 'LB', addressLine1: 'Fawaz Building, Ground Floor', addressLine2: 'Algeria Street, Al Malla', postalCode: '' },
   contactInformation: { companyName: 'Qasr Al Halaweyat Al Arabiya', fullName: 'Mohamad El Masri', phone: '+9611745752', email: 'qasralhalaweyat@gmail.com' },
+  // VAT number on the commercial invoice (customs abroad ask for it)
+  registrationNumbers: [{ typeCode: 'VAT', number: '2113750-601', issuerCountryCode: 'LB' }],
 };
 export const HS_SWEETS = '190590';            // pastry, cakes, biscuits and other bakers' wares (baklawa, maamoul)
 
@@ -67,7 +69,7 @@ export async function dhlShip(env, row, { pickup = true, productCode, weightKg, 
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(pickupDate || '')) ? pickupDate : shipDate(1);
   const ready = /^\d{2}:\d{2}$/.test(String(readyTime || '')) ? readyTime : '14:00';
   const items = (o.lines || []).map((l, i) => ({
-    number: i + 1, description: ('Lebanese sweets - ' + String(l.name || itemName(l.id) || 'pastry')).slice(0, 70),
+    number: i + 1, description: (n => /lebanese sweets/i.test(n) ? n : 'Lebanese sweets - ' + n)(String(l.name || itemName(l.id) || 'pastry')).slice(0, 70),
     price: Math.max(0.01, +l.price || 0), quantity: { value: Math.max(1, +l.qty || 1), unitOfMeasurement: 'PCS' },
     commodityCodes: [{ typeCode: 'outbound', value: HS_SWEETS }], exportReasonType: 'permanent', manufacturerCountry: 'LB',
     weight: { netValue: Math.max(0.1, +(w / Math.max(1, (o.lines || []).length)).toFixed(2)), grossValue: Math.max(0.1, +(w / Math.max(1, (o.lines || []).length)).toFixed(2)) },
