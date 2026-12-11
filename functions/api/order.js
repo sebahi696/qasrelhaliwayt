@@ -54,10 +54,14 @@ export async function onRequestPost(ctx) {
     if (used.some(r => r.type === 'delivery') && o.type !== 'delivery') return J({ error: 'rewards', message: 'Free delivery only applies to delivery orders.' }, 409);
   }
   // server decides these fields — never trust the client for them
+  // Customer text can never become HTML anywhere (staff panel, e-mails): swap < > " ` for look-alikes, cap long strings
+  const SAFE_CH = { '<': '‹', '>': '›', '"': '”', '`': 'ʼ' };
+  const safe = (v, d = 0) => d > 6 ? null : typeof v === 'string' ? v.slice(0, 2000).replace(/[<>"`]/g, ch => SAFE_CH[ch]) : Array.isArray(v) ? v.slice(0, 80).map(x => safe(x, d + 1)) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).slice(0, 80).map(([k, x]) => [String(k).slice(0, 60), safe(x, d + 1)])) : v;
+  Object.assign(o, safe(o)); if (Array.isArray(o.lines)) o.lines.forEach(l => { l.qty = Math.max(1, Math.min(200, Math.round(+l.qty) || 1)); l.price = +l.price || 0; });
   const { paid, payRef, paidAt, priceCheck, notifiedAt, history, driverToken, doneAt, dhl, ...clean } = o;
   const data = { ...clean, rewards: used.map(r => r.id), pointsSpent: cost || undefined, status: 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
   const row = { id, status: 'received', branch: o.branch, type: o.type, source: o.source === 'website' ? 'website' : 'app',
-    customer_phone: String(c.phone).trim().slice(0, 40), customer_name: String(c.name).trim().slice(0, 120), total: Math.round(+o.total * 100) / 100, ts: data.ts, data };
+    customer_phone: String(o.customer.phone).trim().slice(0, 40), customer_name: String(o.customer.name).trim().slice(0, 120), total: Math.round(+o.total * 100) / 100, ts: data.ts, data };
   // price check for every order — card payments are refused on a mismatch later; cash orders get flagged for staff
   if (C) { try { const pc = await priceCheck(env, { ...row, data }); if (!pc.ok) data.priceCheck = { ...pc, charged: row.total, at: Date.now() }; } catch (e) {} }
   let points = null;

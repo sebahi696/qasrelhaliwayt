@@ -242,7 +242,11 @@ window.QASR = (function () {
   const toRow = o => ({ id: o.id, status: o.status, branch: o.branch, type: o.type, source: o.source || 'app',
     customer_phone: (o.customer && o.customer.phone) || null, customer_name: (o.customer && o.customer.name) || null,
     total: +o.total || 0, ts: o.ts, data: o });
-  const fromRow = r => ({ ...r.data, status: r.status, id: r.id });
+  // Text typed by customers can never become HTML in the staff panel: angle brackets, double quotes and backticks are
+  // swapped for look-alike characters when orders / customers are loaded (stored XSS protection, also done on the server).
+  const SAFE_CH = { '<': '‹', '>': '›', '"': '”', '`': 'ʼ' };
+  const safe = v => typeof v === 'string' ? v.replace(/[<>"`]/g, ch => SAFE_CH[ch]) : Array.isArray(v) ? v.map(safe) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safe(x)])) : v;
+  const fromRow = r => safe({ ...r.data, status: r.status, id: r.id });
   function mergeRows(rows) { (rows || []).forEach(r => { const o = fromRow(r); const i = ORDERS.findIndex(x => x.id === o.id); if (i >= 0) ORDERS[i] = o; else ORDERS.push(o); }); ORDERS.sort((a, b) => b.ts - a.ts); save(KEY, ORDERS); emit(); }
   // Payment links (type 'paylink', made in the panel) live in the orders table but are not food orders.
   function getOrders() { return ORDERS.filter(o => o.type !== 'paylink'); }
@@ -338,7 +342,7 @@ window.QASR = (function () {
     // one customer, by phone, through a narrow RPC (direct table writes are closed since migration 0008)
     const { points, ...rest } = c;
     sb.rpc('upsert_customer', { c: { ...rest, source: c.source || 'app' } }).then(({ error }) => { if (error) console.warn('customer', error); }); }
-  async function syncCustomers() { if (!sb) return []; const { data, error } = await sb.from('customers').select('*').order('updated_at', { ascending: false }).limit(2000); if (error) return []; save('qasr_customers', data.map(r => ({ ...r.data, name: r.name, phone: r.phone, email: r.email, source: r.source, points: r.points, joined: r.data.joined || Date.parse(r.created_at) }))); emit(); return data; }
+  async function syncCustomers() { if (!sb) return []; const { data, error } = await sb.from('customers').select('*').order('updated_at', { ascending: false }).limit(2000); if (error) return []; save('qasr_customers', data.map(r => safe({ ...r.data, name: r.name, phone: r.phone, email: r.email, source: r.source, points: r.points, joined: r.data.joined || Date.parse(r.created_at) }))); emit(); return data.map(safe); }
 
   // ---- Staff auth ----
   const auth = {
