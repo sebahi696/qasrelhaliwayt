@@ -133,7 +133,9 @@ export async function dhlTrack(env, awb) {
   if (!r.ok) throw new Error(errOf(r));
   const s = ((r.json || {}).shipments || [])[0] || {};
   const ev = (s.events || []).map(e => ({ at: `${e.date || ''} ${e.time || ''}`.trim(), code: e.typeCode, text: e.description, place: e.serviceArea && e.serviceArea[0] && e.serviceArea[0].description }));
-  return { status: s.status || (ev[0] && ev[0].text) || 'unknown', events: ev };
+  // DHL answers status 'Success' when the call worked but the parcel has no scans yet (label made, not collected)
+  const st = ev[0] && ev[0].text ? ev[0].text : (!s.status || /^success$/i.test(s.status) ? 'Label created — not scanned by DHL yet' : s.status);
+  return { status: st, events: ev };
 }
 
 export const trackLink = awb => `https://www.dhl.com/lb-en/home/tracking/tracking-express.html?submit=1&tracking-id=${encodeURIComponent(awb)}`;
