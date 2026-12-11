@@ -58,18 +58,24 @@ export async function dhlRates(env, { country, city, postal, weightKg }) {
 export function boxFor(w) { return w <= 1 ? { l: 25, w: 20, h: 12 } : w <= 3 ? { l: 35, w: 25, h: 18 } : w <= 6 ? { l: 40, w: 30, h: 25 } : { l: 50, w: 40, h: 30 }; }
 
 // Create the shipment (label + commercial invoice + optional pickup). order = orders row.
-export async function dhlShip(env, row, { pickup = true, productCode } = {}) {
+// opts (all optional, from the panel's ship dialog): weightKg, dims {l,w,h}, productCode, pickup (bool), pickupDate (YYYY-MM-DD),
+// readyTime (HH:MM), declaredValue, description
+export async function dhlShip(env, row, { pickup = true, productCode, weightKg, dims, pickupDate, readyTime, declaredValue, description } = {}) {
   const o = row.data || {}; const c = o.customer || {};
-  const w = Math.max(0.5, Math.ceil((+o.weight || 1) * 2) / 2); const box = boxFor(w);
+  const w = Math.max(0.5, Math.ceil((+weightKg || +o.weight || 1) * 2) / 2);
+  const box = dims && +dims.l > 0 && +dims.w > 0 && +dims.h > 0 ? { l: Math.round(+dims.l), w: Math.round(+dims.w), h: Math.round(+dims.h) } : boxFor(w);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(pickupDate || '')) ? pickupDate : shipDate(1);
+  const ready = /^\d{2}:\d{2}$/.test(String(readyTime || '')) ? readyTime : '14:00';
   const items = (o.lines || []).map((l, i) => ({
     number: i + 1, description: ('Lebanese sweets - ' + String(l.name || itemName(l.id) || 'pastry')).slice(0, 70),
     price: Math.max(0.01, +l.price || 0), quantity: { value: Math.max(1, +l.qty || 1), unitOfMeasurement: 'PCS' },
     commodityCodes: [{ typeCode: 'outbound', value: HS_SWEETS }], exportReasonType: 'permanent', manufacturerCountry: 'LB',
     weight: { netValue: Math.max(0.1, +(w / Math.max(1, (o.lines || []).length)).toFixed(2)), grossValue: Math.max(0.1, +(w / Math.max(1, (o.lines || []).length)).toFixed(2)) },
   }));
-  const declared = Math.max(1, +(items.reduce((a, it) => a + it.price * it.quantity.value, 0)).toFixed(2));
+  const declared = +declaredValue > 0 ? +(+declaredValue).toFixed(2) : Math.max(1, +(items.reduce((a, it) => a + it.price * it.quantity.value, 0)).toFixed(2));
+  if (declaredValue > 0 && items.length) { const sum = items.reduce((a, it) => a + it.price * it.quantity.value, 0) || 1; items.forEach(it => { it.price = Math.max(0.01, +(it.price * declared / sum).toFixed(2)); }); }
   const body = {
-    plannedShippingDateAndTime: `${shipDate(1)}T14:00:00 GMT+02:00`,
+    plannedShippingDateAndTime: `${day}T${ready}:00 GMT+02:00`,
     pickup: { isRequested: !!pickup, closeTime: '18:00', location: 'reception' },
     productCode: productCode || o.dhlProduct || 'P',
     accounts: [{ typeCode: 'shipper', number: dhlCreds(env).account }],
@@ -84,8 +90,8 @@ export async function dhlShip(env, row, { pickup = true, productCode } = {}) {
     content: {
       packages: [{ weight: w, dimensions: { length: box.l, width: box.w, height: box.h }, customerReferences: [{ value: row.id, typeCode: 'CU' }] }],
       isCustomsDeclarable: true, declaredValue: declared, declaredValueCurrency: 'USD', unitOfMeasurement: 'metric', incoterm: 'DAP',
-      description: 'Lebanese sweets (baklawa / maamoul) — food, not perishable, vacuum sealed',
-      exportDeclaration: { lineItems: items, invoice: { number: row.id, date: shipDate(0) }, exportReason: 'Sale' },
+      description: String(description || 'Lebanese sweets (baklawa / maamoul) — food, not perishable, vacuum sealed').slice(0, 70),
+        exportDeclaration: { lineItems: items, invoice: { number: row.id, date: shipDate(0) }, exportReason: 'Sale' },
     },
     customerReferences: [{ value: row.id, typeCode: 'CU' }],
   };
@@ -93,7 +99,26 @@ export async function dhlShip(env, row, { pickup = true, productCode } = {}) {
   if (!r.ok) throw new Error(errOf(r));
   const j = r.json || {};
   const docs = (j.documents || []).map(d => ({ type: d.typeCode, format: d.imageFormat, content: d.content }));
-  return { awb: j.shipmentTrackingNumber, pickup: j.dispatchConfirmationNumber || null, trackingUrl: j.trackingUrl || null, docs };
+  return { awb: j.shipmentTrackingNumber, pickup: j.dispatchConfirmationNumber || null, pickupDate: pickup ? day : null, weight: w, box, product: body.productCode, declared, trackingUrl: j.trackingUrl || null, docs };
+}
+
+// Book a courier pickup at the shop for shipments that already have labels (e.g. several in one go, or a new date).
+export async function dhlPickup(env, { date, readyTime = '14:00', closeTime = '18:00', packages = [], productCode = 'P', remark } = {}) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? date : shipDate(1);
+  const pk = (packages.length ? packages : [{ weight: 1 }]).map(p => { const w = Math.max(0.5, +p.weight || 1); const b = boxFor(w); return { weight: w, dimensions: { length: b.l, width: b.w, height: b.h } }; });
+  const body = { plannedPickupDateAndTime: `${day}T${/^\d{2}:\d{2}$/.test(readyTime) ? readyTime : '14:00'}:00 GMT+02:00`, closeTime: /^\d{2}:\d{2}$/.test(closeTime) ? closeTime : '18:00', location: 'reception',
+    remark: remark ? String(remark).slice(0, 80) : undefined,
+    accounts: [{ typeCode: 'shipper', number: dhlCreds(env).account }], customerDetails: { shipperDetails: SHIPPER },
+    shipmentDetails: [{ productCode, isCustomsDeclarable: true, unitOfMeasurement: 'metric', packages: pk }] };
+  const r = await dhlFetch(env, 'POST', '/pickups', body);
+  if (!r.ok) throw new Error(errOf(r));
+  return { pickup: ((r.json || {}).dispatchConfirmationNumbers || [])[0] || null, date: day };
+}
+export async function dhlCancelPickup(env, id, by) {
+  const q = new URLSearchParams({ requestorName: String(by || 'Qasr Al Halaweyat').slice(0, 45), reason: 'not required' });
+  const r = await dhlFetch(env, 'DELETE', `/pickups/${encodeURIComponent(id)}?${q}`);
+  if (!r.ok) throw new Error(errOf(r));
+  return true;
 }
 
 function itemName(id) { const a = (CAT.items || []).find(x => String(x.id) === String(id)); if (a) return a.name; const b = ((CAT.shop || {}).products || []).find(x => x.handle === id); return b && b.name; }
