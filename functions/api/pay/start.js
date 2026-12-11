@@ -25,6 +25,7 @@ export async function onRequestGet({ request, env }) {
   if (o.paid) return Response.redirect(dest(u.origin, { back, lang, status: 'ok', id }), 302);
   const ar = lang === 'ar'; const T = (en, a) => ar ? a : en; const total = (Math.round(+row.total * 100) / 100).toFixed(2);
   const lines = (o.lines || []).reduce((n, l) => n + (+l.qty || 0), 0);
+  const sub = o.paylink ? String(o.paylink.note || '').replace(/[&<>"]/g, '').slice(0, 80) : `${lines} ${T('items', 'أصناف')}`;
   const html = `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Qasr Al Halaweyat · ${T('Secure payment', 'دفع آمن')}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@500;700;800&family=El+Messiri:wght@600;700&display=swap">
 <style>
@@ -43,7 +44,7 @@ export async function onRequestGet({ request, env }) {
 .btn{display:block;width:100%;height:50px;border-radius:16px;border:1.5px solid #E3D3BF;background:#fff;color:var(--ink);font:inherit;font-weight:800;margin-top:10px;cursor:pointer}.btn.p{background:var(--bg);color:#fff;border-color:var(--bg)}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:r 1s linear infinite;margin:70px auto}@keyframes r{to{transform:rotate(360deg)}}
 </style></head><body>
-<div class="top"><img src="/app/img/mark_white.webp" alt=""><div class="b">qasr<b>alhalaweyat</b></div><h1>${T('Secure payment', 'دفع آمن')}</h1><div class="amt">$${total}</div><div class="s">${T('Order', 'طلب')} #${id} · ${lines} ${T('items', 'أصناف')}</div></div>
+<div class="top"><img src="/app/img/mark_white.webp" alt=""><div class="b">qasr<b>alhalaweyat</b></div><h1>${T('Secure payment', 'دفع آمن')}</h1><div class="amt">$${total}</div><div class="s">${T('Order', 'طلب')} #${id}${sub ? ' · ' + sub : ''}</div></div>
 <div class="wrap">
   <div class="card"><div id="sel"></div><div id="pay"><div class="spin" id="spin"></div></div></div>
   <div class="msg" id="msg"></div>
