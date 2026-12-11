@@ -3,15 +3,24 @@
 // embedded card form, sends the signed result to /api/pay/confirm, then returns the customer to the app or the site.
 import { configured, sbGetOrder } from '../../_lib/cybs.js';
 
+// After paying: the app shows its own result screen; a payment link shows the small result page below.
+// (The old website checkout is retired — website orders are paid in the app's Worldwide store, so 'site' also lands in the app.)
 function dest(origin, { back, lang, status, id }) {
-  return back === 'app' ? `${origin}/app/#pay-${status}-${id || ''}` : `${origin}/${lang}/shop/checkout/?pay=${status}&order=${encodeURIComponent(id || '')}`;
+  if (back === 'link') return `${origin}/api/pay/start?order=${encodeURIComponent(id || '')}&lang=${lang}&back=link&done=${status}`;
+  return `${origin}/app/#pay-${status}-${id || ''}`;
+}
+function donePage(lang, id, row, status) {
+  const ar = lang === 'ar'; const T = (en, a) => ar ? a : en; const paid = !!(row.data || {}).paid; const ok = paid || status === 'ok';
+  const total = (Math.round(+row.total * 100) / 100).toFixed(2); const note = String(((row.data || {}).paylink || {}).note || '').replace(/[&<>"]/g, '');
+  return new Response(`<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qasr Al Halaweyat</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#FBF6EC;color:#2A1116;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}.c{background:#fff;border:1px solid #EFE4D4;border-radius:18px;padding:28px 22px;max-width:380px;width:100%;text-align:center}.i{font-size:46px}.a{font-size:28px;font-weight:800;margin:6px 0}.m{color:#7A6A6E;font-size:14px;line-height:1.5}a{display:block;margin-top:16px;color:#4D1821;font-weight:700}</style></head><body><div class="c"><div class="i">${ok ? '✅' : status === 'cancel' ? '↩️' : '⚠️'}</div><h1 style="font-size:20px;margin:8px 0">${ok ? T('Payment received — thank you!', 'تم استلام الدفعة — شكراً!') : status === 'cancel' ? T('Payment cancelled', 'تم إلغاء الدفع') : T('Payment was not completed', 'لم تكتمل عملية الدفع')}</h1><div class="a">$${total}</div><div class="m">${note ? note + ' · ' : ''}${T('Reference', 'المرجع')} #${id}</div>${ok ? '' : `<a href="/api/pay/start?order=${id}&lang=${lang}&back=link">${T('Try again', 'حاول مرة أخرى')}</a>`}<a href="/">qasralhalaweyat.com</a></div></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 export async function onRequestGet({ request, env }) {
-  const u = new URL(request.url); const id = (u.searchParams.get('order') || '').trim(); const lang = u.searchParams.get('lang') === 'ar' ? 'ar' : 'en'; const back = u.searchParams.get('back') === 'app' ? 'app' : 'site';
+  const u = new URL(request.url); const id = (u.searchParams.get('order') || '').trim(); const lang = u.searchParams.get('lang') === 'ar' ? 'ar' : 'en'; const back = ['app', 'link'].includes(u.searchParams.get('back')) ? u.searchParams.get('back') : 'site'; const done = u.searchParams.get('done');
   if (!configured(env) || !env.SUPABASE_SERVICE_KEY) return new Response('Online payment is not enabled yet.', { status: 503 });
   if (!/^[A-Z0-9]{4,16}$/.test(id)) return new Response('Bad order id', { status: 400 });
   const row = await sbGetOrder(env, id); if (!row) return new Response('Order not found', { status: 404 });
+  if (back === 'link' && (done || (row.data || {}).paid || row.status === 'cancelled')) return donePage(lang, id, row, (row.data || {}).paid ? 'ok' : row.status === 'cancelled' ? 'cancel' : done);
   const o = row.data || {}; if (row.status === 'cancelled') return Response.redirect(dest(u.origin, { back, lang, status: 'cancel', id }), 302);
   if (o.paid) return Response.redirect(dest(u.origin, { back, lang, status: 'ok', id }), 302);
   const ar = lang === 'ar'; const T = (en, a) => ar ? a : en; const total = (Math.round(+row.total * 100) / 100).toFixed(2);
@@ -45,7 +54,7 @@ export async function onRequestGet({ request, env }) {
 <script>
 const ORDER=${JSON.stringify(id)}, BACK=${JSON.stringify(back)}, LANG=${JSON.stringify(lang)};
 const msg=document.getElementById('msg'), spin=document.getElementById('spin'), retry=document.getElementById('retry');
-const DEST=s=>BACK==='app'?location.origin+'/app/#pay-'+s+'-'+ORDER:location.origin+'/'+LANG+'/shop/checkout/?pay='+s+'&order='+ORDER;
+const DEST=s=>BACK==='link'?location.origin+'/api/pay/start?order='+ORDER+'&lang='+LANG+'&back=link&done='+s:location.origin+'/app/#pay-'+s+'-'+ORDER;
 document.getElementById('cancel').onclick=()=>location.href=DEST('cancel');
 function say(cls,t){ msg.className='msg '+cls; msg.textContent=t; }
 function decode(jwt){ let p=jwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); while(p.length%4) p+='='; return JSON.parse(atob(p)); }

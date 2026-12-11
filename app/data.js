@@ -234,7 +234,9 @@ window.QASR = (function () {
     total: +o.total || 0, ts: o.ts, data: o });
   const fromRow = r => ({ ...r.data, status: r.status, id: r.id });
   function mergeRows(rows) { (rows || []).forEach(r => { const o = fromRow(r); const i = ORDERS.findIndex(x => x.id === o.id); if (i >= 0) ORDERS[i] = o; else ORDERS.push(o); }); ORDERS.sort((a, b) => b.ts - a.ts); save(KEY, ORDERS); emit(); }
-  function getOrders() { return ORDERS; }
+  // Payment links (type 'paylink', made in the panel) live in the orders table but are not food orders.
+  function getOrders() { return ORDERS.filter(o => o.type !== 'paylink'); }
+  function getPayLinks() { return ORDERS.filter(o => o.type === 'paylink'); }
   function setOrders(o) { ORDERS = o; save(KEY, o); emit(); }
   // Customers place orders through the server (bot check + validation); resolves { ok, message }.
   async function placeOrder(order, tsToken) {
@@ -342,6 +344,6 @@ window.QASR = (function () {
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
-    getOrders, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
+    getOrders, getPayLinks, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
     cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg };
 })();

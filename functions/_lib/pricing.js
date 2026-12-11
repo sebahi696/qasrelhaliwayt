@@ -46,6 +46,8 @@ export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards
 export async function priceCheck(env, row) {
   // The old website checkout (Shopify-style product handles) is retired: every order — website or app — is checked
   // against the one live catalog the panel manages. Old-format orders fail here ("not on the menu").
+  // Payment links (/api/pay/link) are made only by staff for a set amount — ids P1234567 can't be created through /api/order.
+  if (/^P\d{7}$/.test(String(row.id || '')) && row.type === 'paylink' && row.data && row.data.paylink) { const t = Math.round(+row.total * 100) / 100; return { minTotal: t, sub: t, delivery: 0, maxDiscount: 0, issues: [], ok: t >= 0.5 }; }
   const o = row.data || {}; const C = await liveCatalog(env); const S = C.settings; const issues = [];
   let sub = 0, weight = 0;
   const used = rewardsUsed(o, C); const freeItems = used.filter(r => r.itemId != null).map(r => String(r.itemId));
