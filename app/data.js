@@ -307,7 +307,7 @@ window.QASR = (function () {
   }
   // International rules the panel can change (minimum order, free shipping over) live in config intl/_cfg
   const INTL0 = { minOrderUsd: intl.minOrderUsd, freeOver: intl.freeOver };
-  function applyIntlCfg() { const c = ov('intl')._cfg || {}; intl.minOrderUsd = c.minOrderUsd != null && isFinite(+c.minOrderUsd) ? +c.minOrderUsd : INTL0.minOrderUsd; intl.freeOver = c.freeOver != null && isFinite(+c.freeOver) ? +c.freeOver : INTL0.freeOver; }
+  function applyIntlCfg() { const c = ov('intl')._cfg || {}; intl.minOrderUsd = c.minOrderUsd != null && isFinite(+c.minOrderUsd) ? +c.minOrderUsd : INTL0.minOrderUsd; intl.freeOver = c.freeOff ? Infinity : c.freeOver != null && isFinite(+c.freeOver) ? +c.freeOver : INTL0.freeOver; intl.freeOn = !c.freeOff; }
   const setIntlCfg = patch => setOverride('intl', '_cfg', patch);
   // Countries a customer can pick right now: switched on, and either a fixed price table or live DHL prices (or owner test mode).
   const intlTest = () => { try { return !!localStorage.getItem('qasr_intl_test'); } catch (e) { return false; } };

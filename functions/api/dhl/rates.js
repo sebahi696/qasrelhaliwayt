@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
     // Customer price = DHL's real price + owner's markup % + handling per order + optional extra for this country (panel → International)
     const C = await liveCatalog(env); const cc = C.intl.countries.find(x => x.code === country);
     if (!cc || cc.enabled === false) return J({ live: false, reason: 'country off' });
-    const price = Math.ceil((p.price * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + Math.max(0, +cc.extra || 0)) * 100) / 100;
+    const price = Math.ceil((p.price * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + Math.max(0, +cc.extra || 0)) * 100 - 1e-6) / 100;
     const quote = await signQuote(env, { country, weight: r.weight, price, code: p.code, name: p.name, eta: p.eta || null, exp: Date.now() + 3 * 3600e3 });
     if (cache) await cache.put(ck, new Response(JSON.stringify({ live: true, quote }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=1800' } }));
     return J({ live: true, quote });

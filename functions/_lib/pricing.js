@@ -11,7 +11,7 @@ const kmBetween = (a, b) => { const R = 6371, rad = x => x * Math.PI / 180; cons
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
 // Admin-editable international rules (panel → International): minimum order and free-shipping threshold
-const pickIntl = c => { const o = {}; if (c && c.minOrderUsd != null && isFinite(+c.minOrderUsd)) o.minOrderUsd = +c.minOrderUsd; if (c && c.freeOver != null && isFinite(+c.freeOver)) o.freeOver = +c.freeOver; return o; };
+const pickIntl = c => { const o = {}; if (c && c.minOrderUsd != null && isFinite(+c.minOrderUsd)) o.minOrderUsd = +c.minOrderUsd; if (c && c.freeOver != null && isFinite(+c.freeOver)) o.freeOver = +c.freeOver; if (c && c.freeOff) o.freeOver = Infinity; return o; };
 export async function liveCatalog(env) {
   const r = await fetch(`${sbUrl(env)}/rest/v1/config?select=kind,key,data`, { headers: svcHeaders(env) });
   if (!r.ok) throw new Error('config ' + r.status);

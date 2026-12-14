@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const [r, s, C] = await Promise.all([dhlRates(env, { country, city, postal: b.postal, weightKg: w }), settings(env), liveCatalog(env)]);
     const cc = C.intl.countries.find(x => x.code === country) || {}; const extra = Math.max(0, +cc.extra || 0);
-    const sell = p => Math.ceil((p * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + extra) * 100) / 100;
+    const sell = p => Math.ceil((p * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + extra) * 100 - 1e-6) / 100;
     return J({ ok: true, weight: r.weight, markupPct: +s.dhlMarkupPct || 0, handling: +s.dhlHandling || 0, extra,
       products: r.products.map(p => ({ code: p.code, name: p.name, cost: p.price, currency: p.currency, customer: sell(p.price), eta: p.eta })) });
   } catch (e) { return J({ error: 'DHL: ' + String(e.message || e).slice(0, 300) }, 424); }
