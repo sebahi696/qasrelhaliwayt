@@ -20,9 +20,19 @@ export async function onRequestPost({ request, env }) {
   // A transaction can pay for one order only (blocks re-using a valid result on another order of the same amount)
   let dupOk = true; if (res.id) { const r = await fetch(`${env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co'}/rest/v1/orders?select=id&id=neq.${encodeURIComponent(id)}&data->>payRef=eq.${encodeURIComponent(res.id)}`, { headers: svcHeaders(env) }).then(x => x.ok ? x.json() : []).catch(() => []); dupOk = !r.length; }
   const good = ok && amountOk && refOk && curOk && dupOk;
-  const pay = { checks: { amountOk, refOk, curOk, dupOk }, status, outcome: res.outcome, transactionId: res.id, approvalCode: proc.approvalCode, rrn: proc.retrievalReferenceNumber, responseCode: proc.responseCode, amount: paidAmt, currency: amt.currency, card: det.paymentInformation && det.paymentInformation.card ? { type: det.paymentInformation.card.type, last4: det.paymentInformation.card.suffix } : undefined, at: Date.now(), mismatch: good ? undefined : { ok, amountOk, refOk, curOk } };
+  const pay = { checks: { amountOk, refOk, curOk, dupOk }, status, outcome: res.outcome, transactionId: res.id, approvalCode: proc.approvalCode, rrn: proc.retrievalReferenceNumber, responseCode: proc.responseCode, amount: paidAmt, currency: amt.currency, card: det.paymentInformation && det.paymentInformation.card ? { type: det.paymentInformation.card.type, last4: det.paymentInformation.card.suffix } : undefined, error: good ? undefined : reasonOf(res), at: Date.now(), mismatch: good ? undefined : { ok, amountOk, refOk, curOk } };
   const nd = { ...d, paid: good, payRef: good ? res.id : d.payRef, paidAt: good ? Date.now() : d.paidAt, payment: { ...(d.payment || {}), ...pay, attempts: ((d.payment && d.payment.attempts) || 0) + 1 } };
   await sbPatchOrder(env, id, { data: nd });
   if (good) { try { await Promise.all([sendMail(env, { kind: 'shop', ...orderEmail({ ...nd, id }, 'paid') }), pushStaff(env, { title: `💳 Paid · ${id}`, body: `$${(+nd.total || 0).toFixed(2)} received online`, tag: 'paid-' + id }, null, nd.type === 'intl' ? 'intl' : 'lb')]); } catch (e) {} }
-  return json({ ok: good, status, amount: paidAmt, id: res.id });
+  return json({ ok: good, status, amount: paidAmt, id: res.id, reason: good ? undefined : reasonOf(res) });
+}
+
+// Short, card-free description of why the bank/processor refused (reason code + missing/invalid fields).
+function reasonOf(res) {
+  const d = res.details || {}; const e = d.errorInformation || res.errorInformation || {};
+  const parts = [e.reason || d.reason || res.reason, e.message || d.message || res.message].filter(Boolean);
+  const f = (e.details || d.details || []).map(x => (x.field || '') + (x.reason ? ':' + x.reason : '')).filter(Boolean);
+  if (f.length) parts.push(f.join(', '));
+  const pi = d.processorInformation || {}; if (pi.responseCode) parts.push('resp ' + pi.responseCode);
+  return parts.join(' · ').slice(0, 300) || undefined;
 }
