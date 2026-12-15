@@ -71,7 +71,7 @@ async function run(){
     say('wait',${JSON.stringify(T('Confirming your payment…', 'جارٍ تأكيد الدفعة…'))});
     const c=await fetch('/api/pay/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:ORDER,jwt:result})}); const cj=await c.json();
     if(cj.ok){ say('ok',${JSON.stringify(T('Payment received — thank you!', 'تم استلام الدفعة — شكراً!'))}); setTimeout(()=>location.href=DEST('ok'),900); }
-    else { say('err',${JSON.stringify(T('Payment was not approved.', 'لم تتم الموافقة على الدفعة.'))}+(cj.status?' ('+cj.status+')':'')); retry.style.display='block'; }
+    else { say('err',${JSON.stringify(T('Payment was not approved.', 'لم تتم الموافقة على الدفعة.'))}+(cj.status?' ('+cj.status+')':'')+(cj.reason?' — '+cj.reason:'')); retry.style.display='block'; }
   }catch(e){ spin.style.display='none'; say('err',${JSON.stringify(T('Could not start the payment.', 'تعذّر بدء عملية الدفع.'))}+' '+(e.message||e)); retry.style.display='block'; }
 }
 retry.onclick=()=>{ document.getElementById('sel').innerHTML=''; document.getElementById('pay').innerHTML='<div class="spin" id="spin2"></div>'; location.reload(); };

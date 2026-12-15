@@ -45,7 +45,8 @@ export async function createSession(env, { amount, currency = 'USD', orderId, or
   const body = {
     targetOrigins: [origin],
     country: 'LB', locale,
-    captureMandate: { billingType: 'PARTIAL', requestEmail: false, requestPhone: false, requestShipping: false, showConfirmationStep: false, requestSaveCredentials: false },
+    // Live banks/processors need the full billing address and an email (sandbox accepted less).
+    captureMandate: { billingType: 'FULL', requestEmail: true, requestPhone: false, requestShipping: false, showConfirmationStep: false, requestSaveCredentials: false },
     // Sale: authorise AND capture in one step, so the money is actually collected (not only held on the card).
     completeMandate: { type: 'CAPTURE' },
     data: {
