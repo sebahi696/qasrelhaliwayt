@@ -44,7 +44,7 @@ const orderUrl = (id?: number) => `${base}/app/#ship-${lang}-${first.code}${id ?
     <label for="ishopCountry" class="k">{T.ship}</label>
     <select id="ishopCountry">{(I.countries as any[]).filter(c => c.enabled).map(c => <option value={c.code} selected={c.code === first.code}>{c.flag} {L(c.name,lang)}</option>)}</select>
     <div style="flex:1;min-width:200px;display:flex;gap:18px;flex-wrap:wrap">
-      <div><div class="k">DHL Express</div><div class="v" id="ishopEst">{money(first.base)} · {first.days} {t(lang,'days')}</div></div>
+      <div><div class="k">DHL Express</div><div class="v" id="ishopEst">{lang === 'ar' ? 'سعر DHL المباشر عند الطلب' : 'Live DHL price at checkout'}</div></div>
       <div><div class="k">{T.min}</div><div class="v money" id="ishopMin">{money(I.minOrderUsd)}</div></div>
       <div><div class="k">{T.free}</div><div class="v money" id="ishopFree">{money(I.freeOver)}</div></div>
     </div>
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sel.innerHTML = live.map(c => `<option value="${c.code}">${c.flag} ${esc(Lx(c.name))}</option>`).join('');
     sel.value = live.some(c => c.code === cur) ? cur : (live.some(c => c.code === saved) ? saved : (live[0] || {}).code);
     const c = country();
-    if (c) document.getElementById('ishopEst').textContent = c.base != null ? `${money(c.base)} · ${c.days} ${daysW}` : (lang === 'ar' ? 'سعر DHL مباشر عند الطلب' : 'Live DHL price at checkout');
+    if (c) document.getElementById('ishopEst').textContent = (!D.settings.dhlLive && c.base != null) ? `${money(c.base)} · ${c.days} ${daysW}` : (lang === 'ar' ? 'سعر DHL المباشر لمدينتك عند الطلب' : 'Live DHL price for your city at checkout') + (c.days ? ` · ${c.days} ${daysW}` : '');
     document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); { const fe = document.getElementById('ishopFree'); if (isFinite(D.intl.freeOver)) fe.textContent = money(D.intl.freeOver); else fe.parentElement.style.display = 'none'; }
     document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
     document.getElementById('ishopGo').href = link();

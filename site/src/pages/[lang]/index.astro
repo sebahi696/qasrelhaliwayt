@@ -18,7 +18,7 @@ const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org'
 
 <section class="sec"><div class="wrap"><div class="grid c3">
   <a class="tile" href={u('menu/knefeh')}><img src={`${base}/img/menu/item_1327.webp`} alt="" loading="lazy"><div class="tx"><b>{L(menu.categories[0].name,lang)}</b><span>{t(lang,'in_lebanon')} · 5:30 AM</span></div></a>
-  <a class="tile" href={u('shop')}><img src={`${base}/img/menu/gallery1.webp`} alt="" loading="lazy"><div class="tx"><b>{t(lang,'sec_ship')}</b><span>DHL Express · 11 {lang==='ar'?'دولة':'countries'}</span></div></a>
+  <a class="tile" href={u('shop')}><img src={`${base}/img/menu/gallery1.webp`} alt="" loading="lazy"><div class="tx"><b>{t(lang,'sec_ship')}</b><span>DHL Express · {lang==='ar'?'إلى كل العالم':'worldwide'}</span></div></a>
   <a class="tile" href={u('menu/platters')}><img src={`${base}/img/menu/gallery2.webp`} alt="" loading="lazy"><div class="tx"><b>{L(menu.categories[1].name,lang)}</b><span>{t(lang,'sec_fresh_sub')}</span></div></a>
 </div></div></section>
 

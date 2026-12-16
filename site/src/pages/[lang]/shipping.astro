@@ -1,17 +1,57 @@
 ---
+// International shipping — rules are read live from the staff panel (minimum, free shipping, countries); prices come from DHL at checkout.
 import Base from '../../layouts/Base.astro';
-import { langs, t, L, money, type Lang } from '../../i18n';
+import { langs, t, money, type Lang } from '../../i18n';
 import menu from '../../data/menu.json';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.replace(/\/$/, ''); const I = menu.intl;
-const en = ['We ship dry sweets only: maamoul, baklawa and gift boxes. Fresh items such as knefeh, ashta desserts and platters are available in Lebanon only.', 'Every order is vacuum-sealed in tins the day it ships and handed to DHL Express within 24 hours of confirmation.', `Minimum international order is ${money(I.minOrderUsd)}. Shipping is free on orders over ${money(I.freeOver)}.`, 'Shipping is calculated by weight at checkout. Customs duties or import taxes, where applicable, are paid by the recipient.', 'You receive a DHL tracking number by email and WhatsApp. Delivery takes 2–7 business days depending on the destination.', 'Because our sweets are perishable, orders cannot be returned once shipped. If a parcel arrives damaged, send us photos within 24 hours and we will replace it or refund you.'];
-const ar = ['نشحن الحلويات الجافة فقط: معمول، بقلاوة وعلب هدايا. الأصناف الطازجة كالكنافة وحلويات القشطة والصحون متوفرة في لبنان فقط.', 'يُغلَّف كل طلب بإحكام في علب يوم الشحن ويُسلَّم إلى DHL Express خلال ٢٤ ساعة من التأكيد.', `الحد الأدنى للطلب الدولي ${money(I.minOrderUsd)}. الشحن مجاني للطلبات فوق ${money(I.freeOver)}.`, 'يُحسب الشحن حسب الوزن عند إتمام الطلب. الرسوم الجمركية أو ضرائب الاستيراد، إن وُجدت، يدفعها المستلم.', 'تصلك رقم تتبع DHL عبر البريد وواتساب. يستغرق التوصيل ٢–٧ أيام عمل حسب الوجهة.', 'لأن حلوياتنا قابلة للتلف، لا يمكن إرجاع الطلبات بعد الشحن. إذا وصل الطرد متضرراً، أرسل لنا الصور خلال ٢٤ ساعة ونستبدله أو نعيد المبلغ.'];
-const ps = lang === 'ar' ? ar : en;
+const T = {
+  en: { p: ['We ship dry sweets only: maamoul, baklawa and gift boxes. Fresh items such as knefeh, ashta desserts and platters are available in Lebanon only.', 'Every order is vacuum-sealed in tins the day it ships and handed to DHL Express within 24 hours of confirmation.'],
+    priceH: 'How shipping is priced', price: ['Shipping is DHL Express’s live price for your city and the weight of your order — you see the exact amount at checkout, before you pay.', 'DHL charges per parcel, by its weight in 0.5 kg steps.'],
+    min: 'Minimum international order', free: 'Free shipping on orders over', count: 'countries', where: 'We ship to', rest: ['Customs duties or import taxes, where applicable, are paid by the recipient.', 'You receive a DHL tracking number by email and WhatsApp. Delivery usually takes 2–7 business days depending on the destination.', 'Because our sweets are perishable, orders cannot be returned once shipped. If a parcel arrives damaged, send us photos within 24 hours and we will replace it or refund you.'], find: 'Find your country', calc: 'Shop and see your shipping price' },
+  ar: { p: ['نشحن الحلويات الجافة فقط: معمول، بقلاوة وعلب هدايا. الأصناف الطازجة كالكنافة وحلويات القشطة والصحون متوفرة في لبنان فقط.', 'يُغلَّف كل طلب بإحكام في علب يوم الشحن ويُسلَّم إلى DHL Express خلال ٢٤ ساعة من التأكيد.'],
+    priceH: 'كيف يُحسب الشحن', price: ['سعر الشحن هو سعر DHL Express المباشر لمدينتك ولوزن طلبك — ترى المبلغ الدقيق عند إتمام الطلب قبل الدفع.', 'تحتسب DHL السعر لكل طرد حسب وزنه بخطوات نصف كيلو.'],
+    min: 'الحد الأدنى للطلب الدولي', free: 'شحن مجاني للطلبات فوق', count: 'دولة', where: 'نشحن إلى', rest: ['الرسوم الجمركية أو ضرائب الاستيراد، إن وُجدت، يدفعها المستلم.', 'تصلك رقم تتبع DHL عبر البريد وواتساب. يستغرق التوصيل عادة ٢–٧ أيام عمل حسب الوجهة.', 'لأن حلوياتنا قابلة للتلف، لا يمكن إرجاع الطلبات بعد الشحن. إذا وصل الطرد متضرراً، أرسل لنا الصور خلال ٢٤ ساعة ونستبدله أو نعيد المبلغ.'], find: 'ابحث عن بلدك', calc: 'تسوّق واطّلع على سعر الشحن' },
+}[lang];
 ---
-<Base lang={lang} title={t(lang,'shipping_title')} description={ps[0] + ' ' + ps[2]} path="shipping">
+<Base lang={lang} title={t(lang,'shipping_title')} description={T.p[0] + ' ' + T.price[0]} path="shipping">
+<style>
+.shp-facts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}.shp-facts .card{padding:14px 18px}.shp-facts .k{font-size:13px;color:var(--muted)}.shp-facts .v{font-weight:800;font-size:20px}
+#shpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:12px;font-size:14px}
+#shpFind{height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;font-size:16px;background:var(--paper);width:100%;max-width:360px}
+</style>
 <div class="wrap" style="padding-top:36px"><div class="eyebrow">DHL Express</div><h1 class="disp" style="font-size:44px;margin:6px 0 18px">{t(lang,'shipping_title')}</h1>
-<div class="prose">{ps.map(p => <p>{p}</p>)}</div>
-<h2 class="disp" style="font-size:28px;margin:30px 0 12px">{t(lang,'ship_to')}</h2>
-<div class="card" style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:start"><th style="padding:12px 14px;text-align:start">{t(lang,'country')}</th><th style="padding:12px 14px;text-align:start">{t(lang,'first_kg')}</th><th style="padding:12px 14px;text-align:start">{t(lang,'each_kg')}</th><th style="padding:12px 14px;text-align:start">{t(lang,'days')}</th></tr></thead><tbody>{I.countries.filter((c: any) => c.enabled).map((c: any) => <tr style="border-top:1px solid var(--line)"><td style="padding:10px 14px">{c.flag} {L(c.name,lang)}</td><td style="padding:10px 14px" class="money">{money(c.base)}</td><td style="padding:10px 14px" class="money">{money(c.ratePerKg)}</td><td style="padding:10px 14px">{c.days}</td></tr>)}</tbody></table></div>
-<div class="row" style="margin-top:22px"><a class="btn g" href={`${base}/${lang}/shop/`}>{t(lang,'cta_shop')}</a></div></div>
+<div class="prose">{T.p.map(p => <p>{p}</p>)}</div>
+<div class="shp-facts">
+  <div class="card"><div class="k">{T.min}</div><div class="v money" id="shpMin">{money(I.minOrderUsd)}</div></div>
+  <div class="card" id="shpFreeBox" style="display:none"><div class="k">{T.free}</div><div class="v money" id="shpFree"></div></div>
+  <div class="card"><div class="k">{T.where}</div><div class="v"><span id="shpN">200+</span> {T.count}</div></div>
+</div>
+<h2 class="disp" style="font-size:28px;margin:26px 0 10px">{T.priceH}</h2>
+<div class="prose">{T.price.map(p => <p>{p}</p>)}{T.rest.map(p => <p>{p}</p>)}</div>
+<div class="row" style="margin-top:10px"><a class="btn g" href={`${base}/${lang}/shop/`}>{T.calc} →</a></div>
+<h2 class="disp" style="font-size:28px;margin:30px 0 10px">{t(lang,'ship_to')}</h2>
+<input id="shpFind" placeholder={'🔍 ' + T.find}>
+<div id="shpList"></div>
+</div>
+<script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+<script is:inline src={`${base}/app/data.js`} defer></script>
+<script is:inline define:vars={{ lang }}>
+document.addEventListener('DOMContentLoaded', () => {
+  const D = window.QASR; if (!D) return;
+  const Lx = o => o && typeof o === 'object' ? (o[lang] || o.en || '') : (o || ''); const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const find = document.getElementById('shpFind');
+  function render() {
+    document.getElementById('shpMin').textContent = money(D.intl.minOrderUsd);
+    const fb = document.getElementById('shpFreeBox'); if (isFinite(D.intl.freeOver)) { fb.style.display = ''; document.getElementById('shpFree').textContent = money(D.intl.freeOver); } else fb.style.display = 'none';
+    const cs = D.shipCountries().slice().sort((a, b) => Lx(a.name).localeCompare(Lx(b.name), lang)); document.getElementById('shpN').textContent = cs.length;
+    const q = (find.value || '').trim().toLowerCase();
+    document.getElementById('shpList').innerHTML = cs.filter(c => !q || (Lx(c.name) + ' ' + c.name.en + ' ' + c.code).toLowerCase().includes(q)).map(c => `<div>${c.flag || ''} ${esc(Lx(c.name))}</div>`).join('');
+  }
+  find.oninput = render;
+  try { render(); } catch (e) { console.warn(e); }
+  D.syncConfig().then(() => { try { render(); } catch (e) { console.warn(e); } });
+});
+</script>
 </Base>
