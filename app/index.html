@@ -879,7 +879,7 @@ const DQ={q:null,key:'',t:null};
 function liveShip(){ const q=DQ.q; if(!q||S.mode!=='intl'||q.country!==S.country||!(q.exp>Date.now())) return null; return q.weight>=Math.max(0.5,Math.ceil(cartWeight()*2)/2)?q:null; }
 function dhlQuote(){ if(S.mode!=='intl'||!DHL_ON()) return; clearTimeout(DQ.t); DQ.t=setTimeout(async()=>{ const city=(($('#cCity')||{}).value||'').trim(); const key=[S.country,city.toLowerCase(),Math.ceil(cartWeight()*2)/2].join('|'); if(city.length<2||key===DQ.key) return; DQ.key=key;
   try{ const r=await fetch('https://qasralhalaweyat.com/api/dhl/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:S.country,city,postal:(($('#cFloor')||{}).value||'').trim(),weightKg:cartWeight(),test:INTL_TEST||undefined})}); const j=await r.json(); DQ.q=j.live?j.quote:null; }catch(e){ DQ.q=null; }
-  if($('#coTotals')) renderTotals('#coTotals'); },700); }
+  if($('#coTotals')){ renderTotals('#coTotals'); const pb=$('#placeOrder'); if(pb&&!pb.disabled) pb.innerHTML=`<span>${t('place')}</span><span class="money" style="margin-inline-start:auto">${fmt(fees().total)}</span>`; } },700); }
 function cartWeight(){ return S.cart.reduce((a,l)=>{ const it=D.liveItems().find(x=>x.id===l.id); if(!it) return a; let w=it.weightKg||0.5; const sg=(it.addons||[]).find(g=>g.id==='size'), sc=sg&&sg.choices.find(c=>c.id===(l.sel.size||[])[0]); if(sc&&sc.mult) w*=sc.mult; return a+w*l.qty; },0); }
 function fees(){
   const sub=subtotal(); let del=0, disc=0, ship=0;
