@@ -54,7 +54,9 @@ export async function dhlRates(env, { country, city, postal, weightKg }) {
     const tp = (p.totalPrice || []).find(x => x.currencyType === 'BILLC') || (p.totalPrice || [])[0] || {};
     return { code: p.productCode, name: p.productName, price: +tp.price, currency: tp.priceCurrency, eta: p.deliveryCapabilities && p.deliveryCapabilities.estimatedDeliveryDateAndTime };
   }).filter(p => p.price > 0).sort((a, b) => a.price - b.price);
-  return { weight: w, products: out };
+  // DHL can list the same service twice (e.g. EU/UK/US with two content types) — keep the cheapest of each.
+  const seen = {}; for (const p of out) if (!seen[p.code] || p.price < seen[p.code].price) seen[p.code] = p;
+  return { weight: w, products: out.filter(p => seen[p.code] === p) };
 }
 // Standard carton sizes (cm) by weight — vacuum-sealed tins
 export function boxFor(w) { return w <= 1 ? { l: 25, w: 20, h: 12 } : w <= 3 ? { l: 35, w: 25, h: 18 } : w <= 6 ? { l: 40, w: 30, h: 25 } : { l: 50, w: 40, h: 30 }; }
