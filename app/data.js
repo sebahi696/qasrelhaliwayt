@@ -312,7 +312,7 @@ window.QASR = (function () {
   // Countries a customer can pick right now: switched on, and either a fixed price table or live DHL prices (or owner test mode).
   const intlTest = () => { try { return !!localStorage.getItem('qasr_intl_test'); } catch (e) { return false; } };
   const shipCountries = () => liveCountries().filter(c => c.enabled && (c.base != null || settings.dhlLive || intlTest()));
-  Object.assign(settings, load(CFG_KEYS.settings, {}));
+  { const ls = load(CFG_KEYS.settings, {}); delete ls.global; Object.assign(settings, ls); }
   applyIntlCfg();
   const menuOverrides = () => ov('menu');
   const setMenuOverride = (id, patch) => setOverride('menu', id, patch);
@@ -335,7 +335,11 @@ window.QASR = (function () {
   const setBannerOverride = (id, patch) => setOverride('banner', id, patch);
   const setRewardOverride = (id, patch) => setOverride('reward', id, patch);
   const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => ({ ...c, ...(m[c.code] || {}) })); };
-  const setSettings = patch => { Object.assign(settings, patch); setOverride('settings', 'global', patch); };
+  // Settings are ONE row (config settings/global). Merge the change into the row as it is in the database right now —
+  // never write a partial or stale copy (a partial write used to wipe other switches such as cardOn / dhlLive).
+  const setSettings = patch => { Object.assign(settings, patch); const local = { ...load(CFG_KEYS.settings, {}), ...patch }; delete local.global; save(CFG_KEYS.settings, local); ovCache = {}; emit();
+    if (sb) (async () => { const { data, error: e1 } = await sb.from('config').select('data').eq('kind', 'settings').eq('key', 'global').maybeSingle(); if (e1) { console.warn('settings read', e1); return; }
+      const { error } = await sb.from('config').upsert({ kind: 'settings', key: 'global', data: { ...((data && data.data) || {}), ...patch } }); if (error) console.warn('settings upsert', error); })(); };
 
   // ---- Customers (phone = key) ----
   function upsertCustomer(c) { if (!sb || !c || !c.phone) return;
