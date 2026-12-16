@@ -23,7 +23,7 @@ export async function liveCatalog(env) {
   return {
     items,
     branches: CAT.branches.map(b => ({ ...b, ...(m.branch[b.id] || {}) })),
-    intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => ({ ...c, ...(m.intl[c.code] || {}) })) },
+    intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => { const x = { ...c, ...(m.intl[c.code] || {}) }; const ok = [x.base, x.ratePerKg].every(v => v != null && v !== '' && isFinite(+v)); return ok ? { ...x, base: +x.base, ratePerKg: +x.ratePerKg } : { ...x, base: null }; }) },
     categories: new Map((CAT.categories || []).map(c => [c.id, { ...c, ...(m.category[c.id] || {}) }]).concat(Object.entries(m.category).filter(([k]) => !(CAT.categories || []).some(c => c.id === k)).map(([k, v]) => [k, { id: k, intl: false, ...v }]))),
     promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })),
     rewards: CAT.rewards.map(x => ({ ...x, ...(m.reward[x.id] || {}) })),

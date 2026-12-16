@@ -334,7 +334,9 @@ window.QASR = (function () {
   const setPromoOverride = (code, patch) => setOverride('promo', code, patch);
   const setBannerOverride = (id, patch) => setOverride('banner', id, patch);
   const setRewardOverride = (id, patch) => setOverride('reward', id, patch);
-  const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => ({ ...c, ...(m[c.code] || {}) })); };
+  // A country has a fixed backup price only when BOTH first-kg and extra-kg are numbers (the panel lets the owner set them for any country)
+  const hasTable = c => c.base != null && c.base !== '' && isFinite(+c.base) && c.ratePerKg != null && c.ratePerKg !== '' && isFinite(+c.ratePerKg);
+  const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => { const x = { ...c, ...(m[c.code] || {}) }; return hasTable(x) ? { ...x, base: +x.base, ratePerKg: +x.ratePerKg } : { ...x, base: null }; }); };
   // Settings are ONE row (config settings/global). Merge the change into the row as it is in the database right now —
   // never write a partial or stale copy (a partial write used to wipe other switches such as cardOn / dhlLive).
   const setSettings = patch => { Object.assign(settings, patch); const local = { ...load(CFG_KEYS.settings, {}), ...patch }; delete local.global; save(CFG_KEYS.settings, local); ovCache = {}; emit();
