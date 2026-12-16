@@ -366,5 +366,5 @@ window.QASR = (function () {
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
     getOrders, getPayLinks, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
-    cloud, sb, driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg, shipCountries };
+    cloud, sb, intlOv: k => ov('intl')[k], driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg, shipCountries };
 })();
