@@ -3,7 +3,7 @@
 // plus the panel's live edits (config table). If the stored total is below that, the card is not charged.
 import CAT from './catalog.js';
 import { svcHeaders } from './cybs.js';
-import { quoteValid } from './dhl.js';
+import { quoteValid, dhlConfigured, dhlRates, sellPrice } from './dhl.js';
 
 const sbUrl = env => env.SUPABASE_URL || 'https://vnsewuebdiewypirjqaf.supabase.co';
 const r2 = n => Math.round((+n || 0) * 100) / 100;
@@ -68,11 +68,18 @@ export async function priceCheck(env, row) {
     if (!c) issues.push('unknown country'); else if (c.enabled === false) issues.push('we do not ship to this country right now'); else {
       if (sub < (+C.intl.minOrderUsd || 0)) issues.push(`minimum international order is $${C.intl.minOrderUsd}`);
       const w = Math.max(1, Math.ceil(weight));
-      const live = await quoteValid(env, o.shipQuote, { country: o.country, weight });            // signed live DHL price
+      const live = await quoteValid(env, o.shipQuote, { country: o.country, weight, city: o.city });   // signed live DHL price for this city
       if (sub >= C.intl.freeOver) ship = 0;
       else if (live) ship = +o.shipQuote.price;
-      else if (c.base == null) issues.push('this country needs a live DHL shipping price — please re-enter the city and try again');
-      else ship = c.base + (w - 1) * c.ratePerKg;
+      else {
+        // No valid quote with the order: while live DHL prices are on, ask DHL now for this exact address (the fixed table is
+        // only a fallback when DHL does not answer) — so a customer can never pay the cheaper table price by not waiting.
+        let dhlShip = null;
+        if (S.dhlLive && o.city && dhlConfigured(env)) { try { const r = await dhlRates(env, { country: o.country, city: o.city, postal: o.postal, weightKg: weight }); const p = r.products.find(x => x.code === 'P') || r.products[0]; if (p && (!p.currency || p.currency === 'USD')) dhlShip = sellPrice(p.price, S, c.extra); } catch (e) {} }
+        if (dhlShip != null) ship = dhlShip;
+        else if (c.base == null) issues.push('this country needs a live DHL shipping price — please re-enter the city and try again');
+        else ship = c.base + (w - 1) * c.ratePerKg;
+      }
     }
   } else if (o.type === 'delivery') {
     const b = C.branches.find(x => x.id === row.branch || x.id === o.branch); const g = o.customer && o.customer.geo;

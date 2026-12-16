@@ -148,11 +148,16 @@ async function hmac(env, msg) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sigKey(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
-const qmsg = q => [q.country, q.weight, q.price, q.code, q.exp].join('|');
+const qmsg = q => [q.country, q.weight, q.price, q.code, q.exp, q.city || ''].join('|');
+export const cityKey = c => String(c || '').trim().toLowerCase().replace(/\s+/g, ' ');
 export async function signQuote(env, q) { return { ...q, sig: await hmac(env, qmsg(q)) }; }
-export async function quoteValid(env, q, { country, weight }) {
+export async function quoteValid(env, q, { country, weight, city }) {
   if (!q || !q.sig || !(q.exp > Date.now())) return false;
   if (String(q.country) !== String(country)) return false;
+  if (!q.city || cityKey(q.city) !== cityKey(city)) return false;                       // a quote is for one city only
   if (!(+q.weight >= Math.max(0.5, Math.ceil((+weight || 1) * 2) / 2))) return false;   // quote must cover the cart weight
   return q.sig === await hmac(env, qmsg(q));
 }
+
+// Customer shipping price = DHL's price + owner's markup % + handling per order + optional extra for the country (exact cents, rounded up).
+export const sellPrice = (dhl, s, extra) => Math.ceil((+dhl * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + Math.max(0, +extra || 0)) * 100 - 1e-6) / 100;

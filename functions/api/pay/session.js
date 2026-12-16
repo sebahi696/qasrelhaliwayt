@@ -12,7 +12,7 @@ export async function onRequestPost({ request, env }) {
   let pc; try { pc = await priceCheck(env, row); } catch (e) { return json({ error: 'Could not check prices right now. Please pay cash or try again.' }, 424); }
   if (!pc.ok) {
     await sbPatchOrder(env, id, { data: { ...o, priceCheck: { ...pc, charged: +row.total, at: Date.now() } } });
-    return json({ error: 'priceMismatch', message: 'We could not confirm the prices of this order, so the card was not charged. You can pay cash on delivery, or contact us.', expected: pc.minTotal }, 409);
+    return json({ error: 'priceMismatch', intl: o.type === 'intl', message: o.type === 'intl' ? 'The shipping price changed, so the card was not charged. Please place the order again to get the current DHL price, or contact us on WhatsApp.' : 'We could not confirm the prices of this order, so the card was not charged. You can pay cash on delivery, or contact us.', expected: pc.minTotal }, 409);
   }
   const c = o.customer || {};
   try {

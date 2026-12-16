@@ -1,6 +1,6 @@
 // POST /api/dhl/rates { country, city, postal, weightKg } → { live:true, quote:{country,weight,price,code,name,eta,exp,sig} } or { live:false }
 // The quote is signed; checkout sends it back with the order and the server price check accepts only an untouched quote.
-import { dhlConfigured, dhlRates, signQuote } from '../../_lib/dhl.js';
+import { dhlConfigured, dhlRates, signQuote, cityKey, sellPrice } from '../../_lib/dhl.js';
 import { J, preflight, settings } from './_common.js';
 import { liveCatalog } from '../../_lib/pricing.js';
 export const onRequestOptions = preflight;
@@ -23,8 +23,8 @@ export async function onRequestPost({ request, env }) {
     // Customer price = DHL's real price + owner's markup % + handling per order + optional extra for this country (panel → International)
     const C = await liveCatalog(env); const cc = C.intl.countries.find(x => x.code === country);
     if (!cc || cc.enabled === false) return J({ live: false, reason: 'country off' });
-    const price = Math.ceil((p.price * (1 + (+s.dhlMarkupPct || 0) / 100) + (+s.dhlHandling || 0) + Math.max(0, +cc.extra || 0)) * 100 - 1e-6) / 100;
-    const quote = await signQuote(env, { country, weight: r.weight, price, code: p.code, name: p.name, eta: p.eta || null, exp: Date.now() + 3 * 3600e3 });
+    const price = sellPrice(p.price, s, cc.extra);
+    const quote = await signQuote(env, { country, city: cityKey(city), weight: r.weight, price, code: p.code, name: p.name, eta: p.eta || null, exp: Date.now() + 3 * 3600e3 });
     if (cache) await cache.put(ck, new Response(JSON.stringify({ live: true, quote }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=1800' } }));
     return J({ live: true, quote });
   } catch (e) { return J({ live: false, reason: 'dhl', error: String(e.message || e).slice(0, 200) }); }
