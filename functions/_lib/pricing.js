@@ -23,7 +23,7 @@ export async function liveCatalog(env) {
   return {
     items,
     branches: CAT.branches.map(b => ({ ...b, ...(m.branch[b.id] || {}) })),
-    intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => { const x = { ...c, ...(m.intl[c.code] || {}) }; const ok = [x.base, x.ratePerKg].every(v => v != null && v !== '' && isFinite(+v)); return ok ? { ...x, base: +x.base, ratePerKg: +x.ratePerKg } : { ...x, base: null }; }) },
+    intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => ({ ...c, ...(m.intl[c.code] || {}) })) },
     categories: new Map((CAT.categories || []).map(c => [c.id, { ...c, ...(m.category[c.id] || {}) }]).concat(Object.entries(m.category).filter(([k]) => !(CAT.categories || []).some(c => c.id === k)).map(([k, v]) => [k, { id: k, intl: false, ...v }]))),
     // built-in promos/rewards + edits + ones created in the panel (same rules as the app's mergeList), minus deleted
     promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })).concat(Object.entries(m.promo).filter(([k, v]) => v && v.type && v.value != null && !CAT.promos.some(p => p.code === k)).map(([k, v]) => ({ code: k, ...v }))).filter(p => !p.deleted),
@@ -72,18 +72,15 @@ export async function priceCheck(env, row) {
     const c = C.intl.countries.find(x => x.code === o.country);
     if (!c) issues.push('unknown country'); else if (c.enabled === false) issues.push('we do not ship to this country right now'); else {
       if (sub < (+C.intl.minOrderUsd || 0)) issues.push(`minimum international order is $${C.intl.minOrderUsd}`);
-      const w = Math.max(1, Math.ceil(weight));
       const live = await quoteValid(env, o.shipQuote, { country: o.country, weight, city: o.city });   // signed live DHL price for this city
       if (sub >= C.intl.freeOver) ship = 0;
       else if (live) ship = +o.shipQuote.price;
       else {
-        // No valid quote with the order: while live DHL prices are on, ask DHL now for this exact address (the fixed table is
-        // only a fallback when DHL does not answer) — so a customer can never pay the cheaper table price by not waiting.
+        // No valid quote came with the order: ask DHL now for this exact address and weight. Shipping is always DHL's live price.
         let dhlShip = null;
-        if (S.dhlLive && o.city && dhlConfigured(env)) { try { const r = await dhlRates(env, { country: o.country, city: o.city, postal: o.postal, weightKg: weight }); const p = r.products.find(x => x.code === 'P') || r.products[0]; if (p && (!p.currency || p.currency === 'USD')) dhlShip = sellPrice(p.price, S, c.extra); } catch (e) {} }
+        if (o.city && dhlConfigured(env)) { try { const r = await dhlRates(env, { country: o.country, city: o.city, postal: o.postal, weightKg: weight }); const p = r.products.find(x => x.code === 'P') || r.products[0]; if (p && (!p.currency || p.currency === 'USD')) dhlShip = sellPrice(p.price, S, c.extra); } catch (e) {} }
         if (dhlShip != null) ship = dhlShip;
-        else if (c.base == null) issues.push('this country needs a live DHL shipping price — please re-enter the city and try again');
-        else ship = c.base + (w - 1) * c.ratePerKg;
+        else issues.push('the DHL shipping price is not available right now — please re-enter the city and try again');
       }
     }
   } else if (o.type === 'delivery') {

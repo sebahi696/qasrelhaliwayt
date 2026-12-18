@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sel.innerHTML = live.map(c => `<option value="${c.code}">${c.flag} ${esc(Lx(c.name))}</option>`).join('');
     sel.value = live.some(c => c.code === cur) ? cur : (live.some(c => c.code === saved) ? saved : (live[0] || {}).code);
     const c = country();
-    if (c) document.getElementById('ishopEst').textContent = (!D.settings.dhlLive && c.base != null) ? `${money(c.base)} · ${c.days} ${daysW}` : (lang === 'ar' ? 'سعر DHL المباشر لمدينتك عند الطلب' : 'Live DHL price for your city at checkout') + (c.days ? ` · ${c.days} ${daysW}` : '');
+    if (c) document.getElementById('ishopEst').textContent = (lang === 'ar' ? 'سعر DHL المباشر لمدينتك عند الطلب' : 'Live DHL price for your city at checkout') + (c.days ? ` · ${c.days} ${daysW}` : '');
     document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); { const fe = document.getElementById('ishopFree'); if (isFinite(D.intl.freeOver)) fe.textContent = money(D.intl.freeOver); else fe.parentElement.style.display = 'none'; }
     document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
     document.getElementById('ishopGo').href = link();

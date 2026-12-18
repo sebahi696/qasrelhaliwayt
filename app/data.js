@@ -22,28 +22,28 @@ window.QASR = (function () {
   const intl = {
     carrier: 'DHL Express', minOrderUsd: 40, freeOver: 250, packagingNote: { en: 'Vacuum-sealed tins, 3–6 business days', ar: 'علب محكمة الإغلاق، ٣–٦ أيام عمل' },
     countries: [
-      { code: 'AE', name: { en: 'United Arab Emirates', ar: 'الإمارات' }, flag: '🇦🇪', ratePerKg: 14, base: 18, days: '2–3', enabled: true },
-      { code: 'SA', name: { en: 'Saudi Arabia', ar: 'السعودية' }, flag: '🇸🇦', ratePerKg: 15, base: 19, days: '3–4', enabled: true },
-      { code: 'KW', name: { en: 'Kuwait', ar: 'الكويت' }, flag: '🇰🇼', ratePerKg: 15, base: 19, days: '3–4', enabled: true },
-      { code: 'QA', name: { en: 'Qatar', ar: 'قطر' }, flag: '🇶🇦', ratePerKg: 15, base: 19, days: '3–4', enabled: true },
-      { code: 'FR', name: { en: 'France', ar: 'فرنسا' }, flag: '🇫🇷', ratePerKg: 18, base: 24, days: '3–5', enabled: true },
-      { code: 'DE', name: { en: 'Germany', ar: 'ألمانيا' }, flag: '🇩🇪', ratePerKg: 18, base: 24, days: '3–5', enabled: true },
-      { code: 'GB', name: { en: 'United Kingdom', ar: 'بريطانيا' }, flag: '🇬🇧', ratePerKg: 19, base: 25, days: '3–5', enabled: true },
-      { code: 'SE', name: { en: 'Sweden', ar: 'السويد' }, flag: '🇸🇪', ratePerKg: 19, base: 26, days: '4–6', enabled: true },
-      { code: 'US', name: { en: 'United States', ar: 'الولايات المتحدة' }, flag: '🇺🇸', ratePerKg: 24, base: 32, days: '4–6', enabled: true },
-      { code: 'CA', name: { en: 'Canada', ar: 'كندا' }, flag: '🇨🇦', ratePerKg: 24, base: 32, days: '4–6', enabled: true },
-      { code: 'AU', name: { en: 'Australia', ar: 'أستراليا' }, flag: '🇦🇺', ratePerKg: 28, base: 36, days: '5–7', enabled: true },
-      { code: 'BR', name: { en: 'Brazil', ar: 'البرازيل' }, flag: '🇧🇷', ratePerKg: 30, base: 38, days: '6–9', enabled: false },
+      { code: 'AE', name: { en: 'United Arab Emirates', ar: 'الإمارات' }, flag: '🇦🇪', days: '2–3', enabled: true },
+      { code: 'SA', name: { en: 'Saudi Arabia', ar: 'السعودية' }, flag: '🇸🇦', days: '3–4', enabled: true },
+      { code: 'KW', name: { en: 'Kuwait', ar: 'الكويت' }, flag: '🇰🇼', days: '3–4', enabled: true },
+      { code: 'QA', name: { en: 'Qatar', ar: 'قطر' }, flag: '🇶🇦', days: '3–4', enabled: true },
+      { code: 'FR', name: { en: 'France', ar: 'فرنسا' }, flag: '🇫🇷', days: '3–5', enabled: true },
+      { code: 'DE', name: { en: 'Germany', ar: 'ألمانيا' }, flag: '🇩🇪', days: '3–5', enabled: true },
+      { code: 'GB', name: { en: 'United Kingdom', ar: 'بريطانيا' }, flag: '🇬🇧', days: '3–5', enabled: true },
+      { code: 'SE', name: { en: 'Sweden', ar: 'السويد' }, flag: '🇸🇪', days: '4–6', enabled: true },
+      { code: 'US', name: { en: 'United States', ar: 'الولايات المتحدة' }, flag: '🇺🇸', days: '4–6', enabled: true },
+      { code: 'CA', name: { en: 'Canada', ar: 'كندا' }, flag: '🇨🇦', days: '4–6', enabled: true },
+      { code: 'AU', name: { en: 'Australia', ar: 'أستراليا' }, flag: '🇦🇺', days: '5–7', enabled: true },
+      { code: 'BR', name: { en: 'Brazil', ar: 'البرازيل' }, flag: '🇧🇷', days: '6–9', enabled: false },
     ],
   };
-  // Every other country DHL Express serves from Lebanon. These have no fixed price table: they show only when live DHL prices
-  // are on (Settings) or in the owner's test mode, and are charged DHL's real price + the owner's markup (+ optional extra per country).
+  // Every other country DHL Express serves from Lebanon. Like the 12 above, they are charged DHL's live price + the owner's markup
+  // (+ optional extra per country), and show only while live DHL prices are on (Settings) or in the owner's test mode.
   // Left out on purpose: Lebanon itself, Israel (Lebanese law), and countries DHL Express does not serve or that are sanctioned.
   const ALL_DHL = 'AD AF AG AI AL AM AO AR AT AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BS BT BW BZ CD CF CG CH CI CK CL CM CN CO CR CV CY CZ DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO GA GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IN IQ IS IT JM JO JP KE KG KH KM KN KR KY KZ LA LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PT PW PY RE RO RS RW SB SC SD SG SI SK SL SM SN SO SR SS ST SV SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG UY UZ VC VE VG VI VN VU WS YE ZA ZM ZW'.split(' ');
   const regionName = (code, lang) => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) || code; } catch (e) { return code; } };
   const flagOf = code => String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
   ALL_DHL.filter(code => !intl.countries.some(c => c.code === code))
-    .map(code => ({ code, name: { en: regionName(code, 'en'), ar: regionName(code, 'ar') }, flag: flagOf(code), ratePerKg: null, base: null, days: '', enabled: true, liveOnly: true }))
+    .map(code => ({ code, name: { en: regionName(code, 'en'), ar: regionName(code, 'ar') }, flag: flagOf(code), days: '', enabled: true, liveOnly: true }))
     .sort((x, y) => x.name.en.localeCompare(y.name.en)).forEach(c => intl.countries.push(c));
 
 
@@ -224,7 +224,7 @@ window.QASR = (function () {
     { id: 'r3', name: { en: '½ kg Baklawa Mix', ar: 'نص كيلو بقلاوة مشكل' }, points: 1100, itemId: 1380 },
   ];
 
-  const settings = { pointsPerUsd: 10, cashbackPct: 5, welcomeBonus: 100, currency: 'USD', lbpRate: 89500, minBuild: 13, unverifiedLimit: 2, intlLive: false, driverMode: 'staff', drivers: [], driverMsg: '', dealsOn: false, loyaltyOn: false, cardOn: false, dhlLive: false, dhlMarkupPct: 0, dhlHandling: 0 };
+  const settings = { pointsPerUsd: 10, cashbackPct: 5, welcomeBonus: 100, currency: 'USD', lbpRate: 89500, minBuild: 13, unverifiedLimit: 2, intlLive: false, driverMode: 'staff', drivers: [], driverMsg: '', dealsOn: false, loyaltyOn: false, cardOn: false, dhlLive: true, dhlMarkupPct: 0, dhlHandling: 0 };
 
   // ---- Shared order store (localStorage, shared by app + admin on the same device) ----
   const KEY = 'qasr_orders_v1';
@@ -309,9 +309,9 @@ window.QASR = (function () {
   const INTL0 = { minOrderUsd: intl.minOrderUsd, freeOver: intl.freeOver };
   function applyIntlCfg() { const c = ov('intl')._cfg || {}; intl.minOrderUsd = c.minOrderUsd != null && isFinite(+c.minOrderUsd) ? +c.minOrderUsd : INTL0.minOrderUsd; intl.freeOver = c.freeOff ? Infinity : c.freeOver != null && isFinite(+c.freeOver) ? +c.freeOver : INTL0.freeOver; intl.freeOn = !c.freeOff; }
   const setIntlCfg = patch => setOverride('intl', '_cfg', patch);
-  // Countries a customer can pick right now: switched on, and either a fixed price table or live DHL prices (or owner test mode).
+  // Countries a customer can pick right now: switched on, while live DHL prices are on (or owner test mode). Shipping is always DHL's live price.
   const intlTest = () => { try { return !!localStorage.getItem('qasr_intl_test'); } catch (e) { return false; } };
-  const shipCountries = () => liveCountries().filter(c => c.enabled && (c.base != null || settings.dhlLive || intlTest()));
+  const shipCountries = () => liveCountries().filter(c => c.enabled && (settings.dhlLive || intlTest()));
   { const ls = load(CFG_KEYS.settings, {}); delete ls.global; Object.assign(settings, ls); }
   applyIntlCfg();
   const menuOverrides = () => ov('menu');
@@ -343,9 +343,7 @@ window.QASR = (function () {
   const setPromoOverride = (code, patch) => setOverride('promo', code, patch);
   const setBannerOverride = (id, patch) => setOverride('banner', id, patch);
   const setRewardOverride = (id, patch) => setOverride('reward', id, patch);
-  // A country has a fixed backup price only when BOTH first-kg and extra-kg are numbers (the panel lets the owner set them for any country)
-  const hasTable = c => c.base != null && c.base !== '' && isFinite(+c.base) && c.ratePerKg != null && c.ratePerKg !== '' && isFinite(+c.ratePerKg);
-  const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => { const x = { ...c, ...(m[c.code] || {}) }; return hasTable(x) ? { ...x, base: +x.base, ratePerKg: +x.ratePerKg } : { ...x, base: null }; }); };
+  const liveCountries = () => { const m = ov('intl'); return intl.countries.map(c => { const x = { ...c, ...(m[c.code] || {}) }; delete x.base; delete x.ratePerKg; return x; }); };
   // Settings are ONE row (config settings/global). Merge the change into the row as it is in the database right now —
   // never write a partial or stale copy (a partial write used to wipe other switches such as cardOn / dhlLive).
   const setSettings = patch => { Object.assign(settings, patch); const local = { ...load(CFG_KEYS.settings, {}), ...patch }; delete local.global; save(CFG_KEYS.settings, local); ovCache = {}; emit();
