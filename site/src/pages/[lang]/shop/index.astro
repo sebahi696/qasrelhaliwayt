@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
     document.getElementById('ishopGo').href = link();
     const cats = D.liveCategories().filter(x => x.intl && !x.hidden);
-    const items = D.liveItems().filter(it => cats.some(x => x.id === it.cat) && !it.noIntl && !it.hidden);
+    const items = (D.menuFor ? D.menuFor('intl') : D.liveItems()).filter(it => cats.some(x => x.id === it.cat) && !it.noIntl && !it.hidden);
     document.getElementById('ishopCats').innerHTML = cats.filter(x => items.some(i => i.cat === x.id)).map(x => `<a class="catchip" href="#${esc(x.id)}">${esc(x.emoji || '')} ${esc(Lx(x.name))}</a>`).join('') + `<a class="catchip" href="${base}/${lang}/menu/">🇱🇧 ${esc(inLb)}</a>`;
     document.getElementById('ishopList').innerHTML = cats.map(x => { const its = items.filter(i => i.cat === x.id); if (!its.length) return '';
       return `<section id="${esc(x.id)}" style="padding-top:26px"><h2 class="disp" style="font-size:30px;margin:0 0 14px">${esc(x.emoji || '')} ${esc(Lx(x.name))}</h2><div class="grid c4">${its.map(i => { const so = i.available === false; const u = i.unit && U[i.unit] ? ` <small>${esc(U[i.unit])}</small>` : ''; const im = imgOf(i);

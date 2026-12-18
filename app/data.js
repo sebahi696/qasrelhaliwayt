@@ -320,6 +320,11 @@ window.QASR = (function () {
     const extra = Object.entries(m).filter(([k, v]) => v && v.name && v.cat && !items.some(it => String(it.id) === String(k))).map(([k, v]) => ({ id: +k, img: null, available: true, popular: false, desc: { en: '', ar: '' }, weightKg: 0.5, price: 0, ...v }));
     const order = {}; liveCategories().forEach((c, i) => order[c.id] = i);
     return base.concat(extra).filter(it => !it.deleted).map((it, i) => ({ ...it, _i: i })).sort((a, b) => ((order[a.cat] ?? 99) - (order[b.cat] ?? 99)) || ((a.sort ?? a._i) - (b.sort ?? b._i))); };
+  // Two menus from one catalog: the Lebanon menu and the International (shipping) menu each have their own
+  // availability and the international one may have its own price (intlPrice). lbOff = not sold in Lebanon.
+  const menuFor = mode => liveItems().map(it => mode === 'intl'
+    ? { ...it, price: it.intlPrice != null && it.intlPrice !== '' && isFinite(+it.intlPrice) ? +it.intlPrice : it.price, available: !it.intlOff, lbPrice: it.price }
+    : { ...it, available: it.available !== false && !it.lbOff });
   const liveCategories = () => { const m = ov('category'); const base = categories.map((c, i) => ({ ...c, order: i, ...(m[c.id] || {}) }));
     const extra = Object.entries(m).filter(([k, v]) => v && v.name && !categories.some(c => c.id === k)).map(([k, v]) => ({ id: k, intl: false, emoji: '🍯', order: 99, ...v }));
     return base.concat(extra).filter(c => !c.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)); };
@@ -367,6 +372,6 @@ window.QASR = (function () {
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
 
   return { branches, intl, categories, items, banners, promos, rewards, settings, STATUS, isOpen, money,
-    getOrders, getPayLinks, setOrders, addOrder, placeOrder, updateOrder, liveItems, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
+    getOrders, getPayLinks, setOrders, addOrder, placeOrder, updateOrder, liveItems, menuFor, setMenuOverride, menuOverrides, liveBranches, setBranchOverride, load, save,
     cloud, sb, intlOv: k => ov('intl')[k], driverUpdate, voidOrder, restoreOrder, voidedOrders, syncOrders, subscribeOrders, syncConfig, setIntlOverride, liveCountries, setSettings, upsertCustomer, syncCustomers, auth, livePromos, liveBanners, liveRewards, setPromoOverride, setBannerOverride, setRewardOverride, liveCategories, setCategoryOverride, setIntlCfg, shipCountries };
 })();

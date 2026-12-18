@@ -52,9 +52,13 @@ export async function priceCheck(env, row) {
   let sub = 0, weight = 0;
   const used = rewardsUsed(o, C); const freeItems = used.filter(r => r.itemId != null).map(r => String(r.itemId));
   for (const l of o.lines || []) {
-    const it = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
-    if (!it || it.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
-    if (it.available === false) { issues.push(`item ${l.id} is sold out`); continue; }
+    const raw = C.items.get(String(l.id)); const qty = Math.floor(+l.qty);
+    if (!raw || raw.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
+    // Two menus: abroad uses the international price (intlPrice, if set) and its own availability (intlOff);
+    // Lebanon uses the normal price, `available`, and lbOff (an item sold abroad only).
+    const intl = o.type === 'intl', ip = raw.intlPrice;
+    const it = intl && ip != null && ip !== '' && isFinite(+ip) ? { ...raw, price: +ip } : raw;
+    if (intl ? raw.intlOff : (raw.available === false || raw.lbOff)) { issues.push(`item ${l.id} is ${intl || !raw.lbOff ? 'sold out' : 'not sold in Lebanon'}`); continue; }
     if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
     if (o.type === 'intl') { const cg = C.categories && C.categories.get(it.cat); if (it.noIntl || (cg && !cg.intl) || (cg && cg.hidden)) { issues.push(`item ${l.id} does not ship abroad`); continue; } }
     weight += lineWeight(it, l.sel) * qty;
