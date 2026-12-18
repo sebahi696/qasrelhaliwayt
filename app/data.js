@@ -333,9 +333,13 @@ window.QASR = (function () {
   const setBranchOverride = (id, patch) => setOverride('branch', id, patch);
   const liveBranches = () => { const m = ov('branch'); return branches.map(b => ({ ...b, ...(m[b.id] || {}) })); };
   const setIntlOverride = (code, patch) => setOverride('intl', code, patch);
-  const livePromos = () => { const m = ov('promo'); return promos.map(p => ({ ...p, ...(m[p.code] || {}) })); };
-  const liveBanners = () => { const m = ov('banner'); return banners.map(b => ({ ...b, ...(m[b.id] || {}) })); };
-  const liveRewards = () => { const m = ov('reward'); return rewards.map(r => ({ ...r, ...(m[r.id] || {}) })); };
+  // Built-in list + panel edits + entries created in the panel (override-only rows), minus deleted ones, in the panel's order.
+  const mergeList = (defs, m, key, isNew) => defs.map(d => ({ ...d, ...(m[d[key]] || {}) }))
+    .concat(Object.entries(m).filter(([k, v]) => v && !defs.some(d => String(d[key]) === k) && isNew(v)).map(([k, v]) => ({ [key]: k, ...v })))
+    .filter(x => !x.deleted).map((x, i) => ({ ...x, _i: i })).sort((a, b) => (a.order ?? a._i) - (b.order ?? b._i));
+  const livePromos = () => mergeList(promos, ov('promo'), 'code', v => v.type && v.value != null);
+  const liveBanners = () => mergeList(banners, ov('banner'), 'id', v => v.title);
+  const liveRewards = () => mergeList(rewards, ov('reward'), 'id', v => v.name && v.points != null);
   const setPromoOverride = (code, patch) => setOverride('promo', code, patch);
   const setBannerOverride = (id, patch) => setOverride('banner', id, patch);
   const setRewardOverride = (id, patch) => setOverride('reward', id, patch);

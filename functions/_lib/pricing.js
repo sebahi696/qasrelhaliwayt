@@ -25,8 +25,9 @@ export async function liveCatalog(env) {
     branches: CAT.branches.map(b => ({ ...b, ...(m.branch[b.id] || {}) })),
     intl: { ...CAT.intl, ...pickIntl(m.intl._cfg), countries: CAT.intl.countries.map(c => { const x = { ...c, ...(m.intl[c.code] || {}) }; const ok = [x.base, x.ratePerKg].every(v => v != null && v !== '' && isFinite(+v)); return ok ? { ...x, base: +x.base, ratePerKg: +x.ratePerKg } : { ...x, base: null }; }) },
     categories: new Map((CAT.categories || []).map(c => [c.id, { ...c, ...(m.category[c.id] || {}) }]).concat(Object.entries(m.category).filter(([k]) => !(CAT.categories || []).some(c => c.id === k)).map(([k, v]) => [k, { id: k, intl: false, ...v }]))),
-    promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })),
-    rewards: CAT.rewards.map(x => ({ ...x, ...(m.reward[x.id] || {}) })),
+    // built-in promos/rewards + edits + ones created in the panel (same rules as the app's mergeList), minus deleted
+    promos: CAT.promos.map(p => ({ ...p, ...(m.promo[p.code] || {}) })).concat(Object.entries(m.promo).filter(([k, v]) => v && v.type && v.value != null && !CAT.promos.some(p => p.code === k)).map(([k, v]) => ({ code: k, ...v }))).filter(p => !p.deleted),
+    rewards: CAT.rewards.map(x => ({ ...x, ...(m.reward[x.id] || {}) })).concat(Object.entries(m.reward).filter(([k, v]) => v && v.name && v.points != null && !CAT.rewards.some(x => x.id === k)).map(([k, v]) => ({ id: k, ...v }))).filter(x => !x.deleted),
     settings: { ...CAT.settings, ...(m.settings.global || {}) },
   };
 }
@@ -41,7 +42,7 @@ function unitPrice(it, sel, issues) {
 function lineWeight(it, sel) { let w = it.weightKg || 0.5; const g = (it.addons || []).find(x => x.id === 'size'); const c = g && g.choices.find(x => x.id === (((sel && sel.size) || [])[0])); if (c && c.mult) w *= c.mult; return w; }
 
 // Rewards an order claims ({ rewards: ['r1', 'r2'] }) → the live reward definitions (unknown ids dropped).
-export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards : []).slice(0, 10).map(id => C.rewards.find(r => r.id === String(id))).filter(Boolean); }
+export function rewardsUsed(o, C) { return (Array.isArray(o.rewards) ? o.rewards : []).slice(0, 10).map(id => C.rewards.find(r => r.id === String(id) && r.active !== false)).filter(Boolean); }
 
 export async function priceCheck(env, row) {
   // The old website checkout (Shopify-style product handles) is retired: every order — website or app — is checked
