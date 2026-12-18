@@ -39,6 +39,12 @@ function unitPrice(it, sel, issues) {
     if (!c) { issues.push(`unknown option ${g.id}:${cid} on item ${it.id}`); return; } if (c.mult) p *= c.mult; else add += +c.price || 0; }); });
   return p + add;
 }
+// Abroad: sold by the kilo in a standard box — no ½ kg size, no gift tin. Per-½-kg prices become per-kg; intlPrice is already per kg.
+// Must match intlShape in app/data.js.
+function intlShape(it) { const own = it.intlPrice != null && it.intlPrice !== '' && isFinite(+it.intlPrice); let price = own ? +it.intlPrice : +it.price, weightKg = +it.weightKg || 0.5;
+  let addons = (it.addons || []).filter(g => g.id !== 'pack'); const sz = addons.find(g => g.id === 'size'); const kg = sz && (sz.choices || []).find(c => c.id === 'kg1' || c.id === 'kg');
+  if (kg) { const m = +kg.mult || 1; if (!own && it.unit !== 'kg') price = Math.round(price * m * 100) / 100; weightKg = Math.round(weightKg * m * 100) / 100;   /* a price already marked “per kg” is kept */ addons = addons.filter(g => g.id !== 'size'); }
+  return { ...it, price, weightKg, addons }; }
 function lineWeight(it, sel) { let w = it.weightKg || 0.5; const g = (it.addons || []).find(x => x.id === 'size'); const c = g && g.choices.find(x => x.id === (((sel && sel.size) || [])[0])); if (c && c.mult) w *= c.mult; return w; }
 
 // Rewards an order claims ({ rewards: ['r1', 'r2'] }) → the live reward definitions (unknown ids dropped).
@@ -57,8 +63,8 @@ export async function priceCheck(env, row) {
     if (!raw || raw.deleted) { issues.push(`item ${l.id} is not on the menu`); continue; }
     // Two menus: abroad uses the international price (intlPrice, if set) and its own availability (intlOff);
     // Lebanon uses the normal price, `available`, and lbOff (an item sold abroad only).
-    const intl = o.type === 'intl', ip = raw.intlPrice;
-    const it = intl && ip != null && ip !== '' && isFinite(+ip) ? { ...raw, price: +ip } : raw;
+    const intl = o.type === 'intl';
+    const it = intl ? intlShape(raw) : raw;
     if (intl ? raw.intlOff : (raw.available === false || raw.lbOff)) { issues.push(`item ${l.id} is ${intl || !raw.lbOff ? 'sold out' : 'not sold in Lebanon'}`); continue; }
     if (!(qty >= 1 && qty <= 200)) { issues.push(`bad quantity for item ${l.id}`); continue; }
     if (o.type === 'intl') { const cg = C.categories && C.categories.get(it.cat); if (it.noIntl || (cg && !cg.intl) || (cg && cg.hidden)) { issues.push(`item ${l.id} does not ship abroad`); continue; } }

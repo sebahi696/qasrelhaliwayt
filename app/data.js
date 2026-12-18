@@ -323,8 +323,14 @@ window.QASR = (function () {
   // Two menus from one catalog: the Lebanon menu and the International (shipping) menu each have their own
   // availability and the international one may have its own price (intlPrice). lbOff = not sold in Lebanon.
   const menuFor = mode => liveItems().map(it => mode === 'intl'
-    ? { ...it, price: it.intlPrice != null && it.intlPrice !== '' && isFinite(+it.intlPrice) ? +it.intlPrice : it.price, available: !it.intlOff, lbPrice: it.price }
+    ? { ...intlShape(it), available: !it.intlOff, lbPrice: it.price }
     : { ...it, available: it.available !== false && !it.lbOff });
+  // Abroad everything is sold by the kilo in a standard box: no ½ kg size and no gift tin / ribbon. A per-½-kg price (baklawa)
+  // becomes the 1 kg price. A price abroad set in the panel (intlPrice) is already the price per kg. Same rule on the server.
+  const intlShape = it => { const own = it.intlPrice != null && it.intlPrice !== '' && isFinite(+it.intlPrice); let price = own ? +it.intlPrice : +it.price, weightKg = +it.weightKg || 0.5, unit = it.unit;
+    let addons = (it.addons || []).filter(g => g.id !== 'pack'); const sz = addons.find(g => g.id === 'size'); const kg = sz && (sz.choices || []).find(c => c.id === 'kg1' || c.id === 'kg');
+    if (kg) { const m = +kg.mult || 1; if (!own && it.unit !== 'kg') price = Math.round(price * m * 100) / 100; weightKg = Math.round(weightKg * m * 100) / 100;   /* a price already marked “per kg” is kept */ unit = 'kg'; addons = addons.filter(g => g.id !== 'size'); }
+    return { ...it, price, weightKg, unit, addons }; };
   const liveCategories = () => { const m = ov('category'); const base = categories.map((c, i) => ({ ...c, order: i, ...(m[c.id] || {}) }));
     const extra = Object.entries(m).filter(([k, v]) => v && v.name && !categories.some(c => c.id === k)).map(([k, v]) => ({ id: k, intl: false, emoji: '🍯', order: 99, ...v }));
     return base.concat(extra).filter(c => !c.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)); };
