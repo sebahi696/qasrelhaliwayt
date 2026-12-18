@@ -747,7 +747,8 @@
     "ar": ""
    },
    "weightKg": 1,
-   "unit": "kg"
+   "unit": "kg",
+   "noIntl": true
   },
   {
    "id": 1376,
@@ -819,7 +820,8 @@
     "ar": "مكون من مد: قشطة / جوز / تمر / فستق / نمورة / صفوف"
    },
    "weightKg": 1,
-   "unit": "kg"
+   "unit": "kg",
+   "noIntl": true
   },
   {
    "id": 1404,

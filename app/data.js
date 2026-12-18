@@ -121,11 +121,11 @@ window.QASR = (function () {
     // Maamoul & Mad (per kg unless noted)
     I(1373, 'maamoul', 'Sfouf', 'صفوف', 11.11, true, { weightKg: 1, addons: tinBox }),
     I(1374, 'maamoul', 'Namoura', 'نمورة', 11.11, true, { weightKg: 1, addons: tinBox }),
-    I(1375, 'maamoul', 'Mad Ashta', 'مد قشطة', 15.56, true, { weightKg: 1, addons: tinBox }),
+    I(1375, 'maamoul', 'Mad Ashta', 'مد قشطة', 15.56, true, { weightKg: 1, addons: tinBox, noIntl: true }),   // ashta: not shipped abroad
     I(1376, 'maamoul', 'Mad Dates', 'مد تمر', 11.11, true, { weightKg: 1, addons: tinBox }),
     I(1377, 'maamoul', 'Mad Walnuts', 'مد جوز', 17.8, true, { weightKg: 1, addons: tinBox }),
     I(1378, 'maamoul', 'Mad Pistachio', 'مد فستق', 20, true, { weightKg: 1, addons: tinBox, popular: true }),
-    I(1379, 'maamoul', 'Mad Mix', 'مد مشكل', 14.44, true, { weightKg: 1, addons: tinBox, desc: { en: 'Ashta, walnut, dates, pistachio, namoura, sfouf', ar: 'مكون من مد: قشطة / جوز / تمر / فستق / نمورة / صفوف' } }),
+    I(1379, 'maamoul', 'Mad Mix', 'مد مشكل', 14.44, true, { weightKg: 1, addons: tinBox, noIntl: true,   /* contains ashta: not shipped abroad */ desc: { en: 'Ashta, walnut, dates, pistachio, namoura, sfouf', ar: 'مكون من مد: قشطة / جوز / تمر / فستق / نمورة / صفوف' } }),
     I(1404, 'maamoul', 'Maamoul Soirée Dates', 'معمول سواريه تمر', 15.56, true, { weightKg: 1, addons: tinBox, desc: { en: '28 pieces per kg', ar: 'الكيلو ٢٨ حبة' } }),
     I(1405, 'maamoul', 'Maamoul Soirée Walnuts', 'معمول سواريه جوز', 20, true, { weightKg: 1, addons: tinBox, desc: { en: '28 pieces per kg', ar: 'الكيلو ٢٨ حبة' } }),
     I(1406, 'maamoul', 'Maamoul Soirée Pistachio', 'معمول سواريه فستق', 22.22, true, { weightKg: 1, addons: tinBox, popular: true, desc: { en: '28 pieces per kg', ar: 'الكيلو ٢٨ حبة' } }),
