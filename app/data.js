@@ -20,7 +20,7 @@ window.QASR = (function () {
 
   // International: dry sweets only (maamoul, baklawa, boxes). DHL express, priced per kg band.
   const intl = {
-    carrier: 'DHL Express', minOrderUsd: 40, freeOver: 250, packagingNote: { en: 'Vacuum-sealed tins, 3–6 business days', ar: 'علب محكمة الإغلاق، ٣–٦ أيام عمل' },
+    carrier: 'DHL Express', minOrderUsd: 40, freeOver: 250, packagingNote: { en: 'Vacuum-sealed tins, handed to DHL within 24 hours', ar: 'علب محكمة الإغلاق، تُسلَّم لـ DHL خلال ٢٤ ساعة' },
     countries: [
       { code: 'AE', name: { en: 'United Arab Emirates', ar: 'الإمارات' }, flag: '🇦🇪', days: '2–3', enabled: true },
       { code: 'SA', name: { en: 'Saudi Arabia', ar: 'السعودية' }, flag: '🇸🇦', days: '3–4', enabled: true },

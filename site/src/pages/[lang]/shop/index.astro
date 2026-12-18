@@ -14,11 +14,11 @@ const items = (menu.items as any[]).filter(i => cats.some(c => c.id === i.cat) &
 const img = (i: any) => i.img ? `${base}${i.img}` : '';
 const first = (I.countries as any[]).find(c => c.enabled) || I.countries[0];
 const T = {
-  en: { order: 'Order', open: 'Open the Worldwide store', how: 'How it works', h1: 'Choose your sweets and your country', h2: 'Pay securely by card at checkout', h3: 'We pack in sealed tins and ship by DHL Express — track it until it arrives', min: 'Minimum order', free: 'Free shipping over', ship: 'Shipping to', from: 'from', off: 'Online ordering abroad opens very soon — you can already choose your sweets, and we confirm your order on WhatsApp.', noapp: 'Opens in your browser — no app to install.', soldout: 'Sold out' },
-  ar: { order: 'اطلب', open: 'افتح المتجر الدولي', how: 'كيف يعمل', h1: 'اختر حلوياتك وبلدك', h2: 'ادفع بأمان بالبطاقة عند إتمام الطلب', h3: 'نغلّفها في علب محكمة ونشحنها عبر DHL Express — تتبّعها حتى تصل', min: 'الحد الأدنى للطلب', free: 'شحن مجاني فوق', ship: 'الشحن إلى', from: 'من', off: 'الطلب الإلكتروني من الخارج يُفتح قريباً جداً — يمكنك اختيار حلوياتك الآن ونؤكد طلبك عبر واتساب.', noapp: 'يفتح في المتصفح — بدون تثبيت تطبيق.', soldout: 'نفد' },
+  en: { order: 'Order', open: 'Open the Worldwide store', how: 'How it works', h1: 'Choose your sweets — pick your country and city at checkout', h2: 'Pay securely by card at checkout', h3: 'We pack in sealed tins and ship by DHL Express — track it until it arrives', min: 'Minimum order', free: 'Free shipping over', ship: 'Shipping to', from: 'from', off: 'Online ordering abroad opens very soon — you can already choose your sweets, and we confirm your order on WhatsApp.', noapp: 'Opens in your browser — no app to install.', soldout: 'Sold out' },
+  ar: { order: 'اطلب', open: 'افتح المتجر الدولي', how: 'كيف يعمل', h1: 'اختر حلوياتك — واختر بلدك ومدينتك عند الدفع', h2: 'ادفع بأمان بالبطاقة عند إتمام الطلب', h3: 'نغلّفها في علب محكمة ونشحنها عبر DHL Express — تتبّعها حتى تصل', min: 'الحد الأدنى للطلب', free: 'شحن مجاني فوق', ship: 'الشحن إلى', from: 'من', off: 'الطلب الإلكتروني من الخارج يُفتح قريباً جداً — يمكنك اختيار حلوياتك الآن ونؤكد طلبك عبر واتساب.', noapp: 'يفتح في المتصفح — بدون تثبيت تطبيق.', soldout: 'نفد' },
 }[lang];
 const unitL = (u: string) => u ? t(lang, 'u_' + u) : '';
-const orderUrl = (id?: number) => `${base}/app/#ship-${lang}-${first.code}${id ? '-' + id : ''}`;
+const orderUrl = (id?: number) => `${base}/app/#ship-${lang}${id ? '-' + id : ''}`;
 ---
 <Base lang={lang} title={t(lang,'shop_title')} description={t(lang,'shop_sub') + ' ' + t(lang,'ship_note')} path="shop">
 <style>
@@ -41,8 +41,6 @@ const orderUrl = (id?: number) => `${base}/app/#ship-${lang}-${first.code}${id ?
   </div>
   <div id="ishopOff">⏳ {T.off}</div>
   <div class="card ishop-bar">
-    <label for="ishopCountry" class="k">{T.ship}</label>
-    <select id="ishopCountry">{(I.countries as any[]).filter(c => c.enabled).map(c => <option value={c.code} selected={c.code === first.code}>{c.flag} {L(c.name,lang)}</option>)}</select>
     <div style="flex:1;min-width:200px;display:flex;gap:18px;flex-wrap:wrap">
       <div><div class="k">DHL Express</div><div class="v" id="ishopEst">{lang === 'ar' ? 'سعر DHL المباشر عند الطلب' : 'Live DHL price at checkout'}</div></div>
       <div><div class="k">{T.min}</div><div class="v money" id="ishopMin">{money(I.minOrderUsd)}</div></div>
@@ -65,15 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const imgOf = it => { const s = it.img || ''; if (!s) return ''; if (/^(https?:|data:)/.test(s)) return s; const m = s.match(/item_(\d+)\.webp$/); return m ? `${base}/img/menu/item_${m[1]}.webp` : `${base}/app/${s.replace(/^\//, '')}`; };
-  const sel = document.getElementById('ishopCountry');
-  const country = () => { const live = D.shipCountries(); return live.find(c => c.code === sel.value) || live[0]; };
-  const link = id => { const c = country(); return `${base}/app/#ship-${lang}-${c ? c.code : ''}${id ? '-' + id : ''}`; };
+  const link = id => `${base}/app/#ship-${lang}${id ? '-' + id : ''}`;   // no country here: the customer picks it at checkout
   function render() {
-    const live = D.shipCountries(); const saved = D.load('qasr_country', null); const cur = sel.value || saved;
-    sel.innerHTML = live.map(c => `<option value="${c.code}">${c.flag} ${esc(Lx(c.name))}</option>`).join('');
-    sel.value = live.some(c => c.code === cur) ? cur : (live.some(c => c.code === saved) ? saved : (live[0] || {}).code);
-    const c = country();
-    if (c) document.getElementById('ishopEst').textContent = (lang === 'ar' ? 'سعر DHL المباشر لمدينتك عند الطلب' : 'Live DHL price for your city at checkout') + (c.days ? ` · ${c.days} ${daysW}` : '');
+    document.getElementById('ishopEst').textContent = (lang === 'ar' ? 'سعر DHL المباشر لبلدك ومدينتك عند الدفع' : 'Live DHL price for your country and city at checkout') + ' · ' + D.shipCountries().length + (lang === 'ar' ? ' دولة' : ' countries');
     document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); { const fe = document.getElementById('ishopFree'); if (isFinite(D.intl.freeOver)) fe.textContent = money(D.intl.freeOver); else fe.parentElement.style.display = 'none'; }
     document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
     document.getElementById('ishopGo').href = link();
@@ -84,7 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return `<section id="${esc(x.id)}" style="padding-top:26px"><h2 class="disp" style="font-size:30px;margin:0 0 14px">${esc(x.emoji || '')} ${esc(Lx(x.name))}</h2><div class="grid c4">${its.map(i => { const so = i.available === false; const u = i.unit && U[i.unit] ? ` <small>${esc(U[i.unit])}</small>` : ''; const im = imgOf(i);
         return `<div class="card pcard ${so ? 'so' : ''}"><a href="${so ? '#' : link(i.id)}" class="ph" style="display:block">${im ? `<img src="${esc(im)}" alt="${esc(Lx(i.name))}" loading="lazy" width="400" height="400">` : '<div class="e">🍯</div>'}</a><div class="b"><span class="n">${esc(Lx(i.name))}</span><div class="row" style="justify-content:space-between;margin-top:6px"><div class="pr money" style="margin:0">${money(i.price)}${u}</div>${so ? `<span class="chip" style="font-size:12px">${esc(T.soldout)}</span>` : `<a class="btn p sm" href="${link(i.id)}">${esc(T.order)} →</a>`}</div></div></div>`; }).join('')}</div></section>`; }).join('');
   }
-  sel.onchange = () => { D.save('qasr_country', sel.value); render(); };
   try { render(); } catch (e) { console.warn(e); }
   D.syncConfig().then(() => { try { render(); } catch (e) { console.warn(e); } });
 });
