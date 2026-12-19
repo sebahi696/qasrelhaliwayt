@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PCard from '../../components/PCard.astro';
 import { langs, t, type Lang } from '../../i18n';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -8,8 +10,8 @@ const ar = { d: 'منذ عام ١٩٨٠، يصنع بلال وعبدالله ا�
 const c = lang === 'ar' ? ar : en;
 ---
 <Base lang={lang} title={t(lang,'about_title')} description={c.d} path="about" image={`${base}/img/menu/banner.webp`}>
-<div class="wrap" style="padding-top:36px"><div class="eyebrow">1980 · Beirut</div><h1 class="disp" style="font-size:46px;margin:6px 0 18px">{t(lang,'about_title')}</h1>
-<img src={`${base}/img/menu/banner.webp`} alt="" style="border-radius:24px;aspect-ratio:21/9;object-fit:cover;width:100%;margin-bottom:26px" width="1200" height="514">
+<PageHead big="قصتنا" eyebrow={lang==='ar'?'منذ ١٩٨٠ · بيروت':'Since 1980 · Beirut'} title={t(lang,'about_title')} sub={c.d} img="/img/menu/gallery2.webp" />
+<div class="wrap" style="padding-top:50px"><img src={`${base}/img/menu/banner-gold.webp`} alt="Qasr Al Halaweyat" style="border-radius:24px;aspect-ratio:16/5;object-fit:cover;width:100%;margin-bottom:34px;border:1px solid var(--line)" width="1600" height="500">
 <div class="prose"><p>{c.p1}</p><p>{c.p2}</p><p>{c.p3}</p><h2 class="disp">{t(lang,'mission')}</h2><p>{c.m}</p><h2 class="disp">{t(lang,'vision')}</h2><p>{c.v}</p></div>
 <div class="row" style="margin-top:26px"><a class="btn p" href={`${base}/${lang}/menu/`}>{t(lang,'cta_menu')}</a><a class="btn o" href={`${base}/${lang}/branches/`}>{t(lang,'nav_branches')}</a></div></div>
 </Base>

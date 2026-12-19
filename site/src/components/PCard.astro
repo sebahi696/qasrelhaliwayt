@@ -1,0 +1,10 @@
+---
+import { t, L, money, type Lang } from '../i18n';
+import wb from '../data/whitebg.json';
+interface Props { i: any; lang: Lang; href: string; desc?: boolean; go?: string }
+const { i, lang, href, desc = true, go } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const id = String(i.img || '').match(/item_(\d+)/)?.[1];
+const white = id ? (wb as string[]).includes(id) : false;
+---
+<a class="pcard" href={href}><div class="ph">{i.img ? <img class={white ? 'wb' : ''} src={`${base}${i.img}`} alt={L(i.name,lang)} loading="lazy" width="400" height="400"/> : <div class="e">{i.emoji || '🍯'}</div>}</div><div class="b"><div class="n">{L(i.name,lang)}</div>{desc && L(i.desc,lang) && <div class="d">{L(i.desc,lang)}</div>}<div class="ft"><div class="pr money">{money(i.price)} {i.unit && <small>{t(lang,'u_'+i.unit)}</small>}</div><span class="go">{go || (lang==='ar'?'اطلب ‹':'Order ›')}</span></div></div></a>

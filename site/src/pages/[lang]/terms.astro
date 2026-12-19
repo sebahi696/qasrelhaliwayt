@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
 import { langs, type Lang } from '../../i18n';
 import { terms as doc, seller, updated } from '../../data/policies';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
@@ -11,9 +12,8 @@ const fill = (s: string) => s === '{seller}' ? seller[lang] : s;
 const intro = secs[0].p.map(fill).join(' ');
 ---
 <Base lang={lang} title={title} description={intro.slice(0, 155)} path="terms">
-<div class="wrap" style="padding-top:36px;max-width:820px">
-  <h1 class="disp" style="font-size:44px;margin:0 0 6px">{title}</h1>
-  <p style="color:var(--muted,#7A6A6E);margin:0 0 22px;font-size:14px">{updated[lang]}</p>
+<PageHead big="الشروط" title={title} sub={updated[lang]} small />
+<div class="wrap" style="padding-top:44px;max-width:820px">
   <div class="prose">
     {secs.map(s => <section style="margin-bottom:18px"><h2 style="font-size:21px;margin:0 0 6px">{s.h}</h2>{s.p.map(p => <p style={p === '{seller}' ? 'font-size:14px;opacity:.85' : ''}>{fill(p)}</p>)}</section>)}
   </div>
