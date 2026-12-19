@@ -13,7 +13,7 @@ const u = (p: string) => `${base}/${lang}/${p}/`;
 
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'Menu', name: 'Qasr Al Halaweyat menu', hasMenuSection: menu.categories.map((c: any) => ({ '@type': 'MenuSection', name: c.name.en, hasMenuItem: menu.items.filter((i: any) => i.cat === c.id).map((i: any) => ({ '@type': 'MenuItem', name: i.name.en, offers: { '@type': 'Offer', price: i.price, priceCurrency: 'USD' } })) })) }];
 ---
-<Base lang={lang} title={t(lang,'menu_title')} description={t(lang,'menu_sub')} path="menu" jsonld={jsonld}>
+<Base lang={lang} title={t(lang,'menu_title')} description={t(lang,'menu_sub')} path="menu" jsonld={jsonld} store="lb">
 <PageHead big="المنيو" eyebrow={t(lang,'brand')} title={t(lang,'menu_title')} sub={t(lang,'menu_sub')} img="/img/menu/gallery3.webp" />
 <nav class="tabs-bar" aria-label={t(lang,'menu_title')}><div class="wrap tabs">{menu.categories.map((c: any) => <a href={`#${c.id}`}>{L(c.name,lang)}</a>)}</div></nav>
 <div class="wrap">

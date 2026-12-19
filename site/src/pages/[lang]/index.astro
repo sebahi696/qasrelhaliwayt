@@ -12,7 +12,7 @@ const shipCats = (menu.categories as any[]).filter(c => c.intl).map(c => c.id); 
 const wa = (b: any) => `https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`;
 const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org', '@type': 'Bakery', name: `Qasr Al Halaweyat – ${b.name.en}`, image: `${Astro.site}img/menu/gallery2.webp`, telephone: '+961 ' + b.phone.replace(/^0/, ''), address: { '@type': 'PostalAddress', streetAddress: b.area.en, addressLocality: 'Beirut', addressCountry: 'LB' }, geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng }, servesCuisine: 'Lebanese sweets', priceRange: '$', url: Astro.site }));
 ---
-<Base lang={lang} title={t(lang,'brand')} description={t(lang,'hero_sub')} path="" jsonld={jsonld} bare>
+<Base lang={lang} title={t(lang,'brand')} description={t(lang,'hero_sub')} path="" jsonld={jsonld} bare store="none">
 <section class="E" aria-label={lang==='ar'?'اختر متجرك':'Choose your store'}>
   <div class="top"><small>{lang==='ar'?'اختر متجرك':'CHOOSE YOUR STORE'}</small></div>
   <a class="band" href={u('lebanon')}><img src={`${base}/app/img/store-lb.webp`} alt="" fetchpriority="high" width="800" height="800"><div class="t"><div class="n">01 — {lang==='ar'?'لبنان':'LEBANON'}</div><div class="ar">لبنان</div><div class="tx"><b>{lang==='ar'?'متجر لبنان':'Lebanon store'}</b><span>{lang==='ar'?'توصيل واستلام · طازج كل صباح':'Delivery & pickup · fresh every morning'}</span></div><i class="en"><em>{lang==='ar'?'ادخل':'ENTER'}</em><u>→</u></i></div></a>

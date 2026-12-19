@@ -14,7 +14,7 @@ const descFallback = (lang === 'ar' ? `${L(i.name,lang)} من ${L(c.name,lang)} 
 const desc = (L(i.desc,lang)||'').trim().length >= 50 ? L(i.desc,lang) : [L(i.desc,lang), descFallback].filter(Boolean).join(' — ');
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'Product', name: i.name.en, image: i.img ? `${Astro.site}${i.img.replace(/^\//,'')}` : undefined, description: i.desc.en || desc, brand: { '@type': 'Brand', name: 'Qasr Al Halaweyat' }, offers: { '@type': 'Offer', price: i.price, priceCurrency: 'USD', availability: i.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', areaServed: c.intl ? undefined : 'LB' } }];
 ---
-<Base lang={lang} title={L(i.name,lang)} description={desc} path={`menu/${c.id}/${i.id}`} image={i.img ? `${base}${i.img}` : undefined} jsonld={jsonld}>
+<Base lang={lang} title={L(i.name,lang)} description={desc} path={`menu/${c.id}/${i.id}`} image={i.img ? `${base}${i.img}` : undefined} jsonld={jsonld} store="lb">
 <div class="wrap ipage">
 <nav class="bc-trail"><a href={`${base}/${lang}/menu/`}>{t(lang,'menu_title')}</a><span>/</span><a href={`${base}/${lang}/menu/${c.id}/`}>{L(c.name,lang)}</a><span>/</span><b>{L(i.name,lang)}</b></nav>
 <div class="igrid">

@@ -10,7 +10,7 @@ const lang = Astro.params.lang as Lang; const { c } = Astro.props as any; const 
 const items = menu.items.filter((i: any) => i.cat === c.id);
 const desc = lang === 'ar' ? `${L(c.name,lang)} من قصر الحلويات العربية في بيروت — ${items.length} صنف مع الأسعار.` : `${L(c.name,lang)} from Qasr Al Halaweyat, Beirut — ${items.length} items with prices. ${c.intl ? 'Ships worldwide by DHL.' : 'Delivery and pickup in Lebanon.'}`;
 ---
-<Base lang={lang} title={L(c.name,lang)} description={desc} path={`menu/${c.id}`} image={items.find((i:any)=>i.img)?.img ? `${base}${items.find((i:any)=>i.img).img}` : undefined}>
+<Base lang={lang} title={L(c.name,lang)} description={desc} path={`menu/${c.id}`} image={items.find((i:any)=>i.img)?.img ? `${base}${items.find((i:any)=>i.img).img}` : undefined} store="lb">
 <PageHead big={c.name.ar} crumb={{href:`${base}/${lang}/menu/`,label:t(lang,'menu_title')}} eyebrow={c.intl ? t(lang,'ships') : t(lang,'in_lebanon')} title={L(c.name,lang)} sub={`${items.length} ${lang==='ar'?'صنف':'items'}`} img={items.find((i:any)=>i.img)?.img} small />
 <nav class="tabs-bar"><div class="wrap tabs">{menu.categories.map((x: any) => <a href={`${base}/${lang}/menu/${x.id}/`} aria-current={x.id===c.id?"page":undefined}>{L(x.name,lang)}</a>)}</div></nav>
 <div class="wrap" style="padding-top:56px">

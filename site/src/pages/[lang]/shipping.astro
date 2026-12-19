@@ -16,7 +16,7 @@ const T = {
     min: 'الحد الأدنى للطلب الدولي', free: 'شحن مجاني للطلبات فوق', count: 'دولة', where: 'نشحن إلى', rest: ['الرسوم الجمركية أو ضرائب الاستيراد، إن وُجدت، يدفعها المستلم.', 'تصلك رقم تتبع DHL عبر البريد وواتساب. يستغرق التوصيل عادة ٢–٧ أيام عمل حسب الوجهة.', 'لأن حلوياتنا قابلة للتلف، لا يمكن إرجاع الطلبات بعد الشحن. إذا وصل الطرد متضرراً، أرسل لنا الصور خلال ٢٤ ساعة ونستبدله أو نعيد المبلغ.'], find: 'ابحث عن بلدك', calc: 'تسوّق واطّلع على سعر الشحن' },
 }[lang];
 ---
-<Base lang={lang} title={t(lang,'shipping_title')} description={T.p[0] + ' ' + T.price[0]} path="shipping">
+<Base lang={lang} title={t(lang,'shipping_title')} description={T.p[0] + ' ' + T.price[0]} path="shipping" store="ww">
 <style>
 .shp-facts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}.shp-facts .card{padding:14px 18px}.shp-facts .k{font-size:13px;color:var(--muted)}.shp-facts .v{font-weight:800;font-size:20px}
 #shpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:12px;font-size:14px}

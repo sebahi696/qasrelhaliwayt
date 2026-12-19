@@ -2,8 +2,9 @@
 import { t, otherLang, type Lang } from '../i18n';
 import menu from '../data/menu.json';
 import Icon from '../components/Icon.astro';
-interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean; bare?: boolean }
-const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false, bare = false } = Astro.props;
+import StoreBar from '../components/StoreBar.astro';
+interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean; bare?: boolean; store?: 'lb'|'ww'|'none'|'auto' }
+const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false, bare = false, store = 'auto' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const site = (Astro.site?.toString() || 'https://qasralhalaweyat.com').replace(/\/$/, '');
 const url = (l: Lang, p = path) => `${base}/${l}/${p}`.replace(/\/+/g, '/').replace(/\/?$/, '/');
@@ -15,11 +16,15 @@ const ogImage = abs(image || `${base}/img/menu/gallery3.webp`);
 const wa = '9613215616';
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Qasr Al Halaweyat', alternateName: 'قصر الحلويات العربية', url: site, logo: abs(`${base}/img/menu/logo.png`), sameAs: ['https://www.instagram.com/qasralhalaweyat/', 'https://www.facebook.com/QasrAlHalaweyat/', 'https://www.tiktok.com/@qasralhalaweyat'], contactPoint: [{ '@type': 'ContactPoint', telephone: '+961-1-745752', contactType: 'customer service', areaServed: 'LB', availableLanguage: ['ar', 'en'] }] };
 const nav = [['menu', 'nav_menu'], ['shop', 'nav_shop'], ['branches', 'nav_branches'], ['about', 'nav_about'], ['contact', 'nav_contact']] as const;
+const AR = lang === 'ar'; const top = path.split('/')[0];
+const lbNav: [string,string,boolean][] = [[url(lang,'lebanon'), AR?'الرئيسية':'Home', top==='lebanon'], [url(lang,'menu'), t(lang,'nav_menu'), top==='menu'], [url(lang,'branches'), t(lang,'nav_branches'), top==='branches'], [url(lang,'about'), t(lang,'nav_about'), top==='about'], [url(lang,'contact'), t(lang,'nav_contact'), top==='contact']];
+const wwNav: [string,string,boolean][] = [[url(lang,'shop'), AR?'المتجر':'Shop', top==='shop'], [url(lang,'shop')+'#c-maamoul', AR?'معمول ومد':'Maamoul', false], [url(lang,'shop')+'#c-baklawa', AR?'بقلاوة':'Baklawa', false], [url(lang,'shop')+'#c-boxes', AR?'علب هدايا':'Gift boxes', false], [url(lang,'shipping'), AR?'الشحن':'Shipping', top==='shipping'], [url(lang,'contact'), t(lang,'nav_contact'), top==='contact']];
 ---
 <!doctype html>
-<html lang={lang} dir={dir}>
+<html lang={lang} dir={dir} data-store={store}>
 <head>
 <meta charset="utf-8">
+<script is:inline>(function(){var h=document.documentElement,s=h.getAttribute("data-store");try{if(s==="auto"){s=localStorage.getItem("qasr_site_store")||"lb";h.setAttribute("data-store",s);}else if(s==="lb"||s==="ww"){localStorage.setItem("qasr_site_store",s);}}catch(e){if(s==="auto")h.setAttribute("data-store","lb");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{fullTitle}</title>
 <meta name="description" content={description}>
@@ -66,7 +71,7 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
 .burger.x .ic{transform:rotate(90deg)} .burger .ic{transition:transform .3s} .burger{display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(251,246,236,.85);place-items:center;color:var(--indigo);font-size:18px}
 .mnav{display:none}
 @media (max-width:1060px){.hb{--hh:76px} header.top.sc{--hh:60px} .hrow{grid-template-columns:auto 1fr auto;gap:10px} nav.main.nl,nav.main.nr{display:none} .hlogo{grid-column:2} .hlogo span{display:none} .hlogo img{height:calc(var(--hh,76px) - 16px)} header.top.sc .hlogo img{height:44px} .burger{display:grid} .hdr-order .t{display:none} .hdr-order{width:40px;padding:0;justify-content:center}
- .mnav{display:block;position:absolute;top:100%;left:0;right:0;background:var(--indigo-deep);max-height:0;overflow:hidden;transition:max-height .35s} .mnav.open{max-height:520px} .mnav a{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;color:var(--ivory);text-decoration:none;font-family:var(--display);font-size:24px;font-weight:600;border-bottom:1px solid rgba(243,220,154,.15)} [dir=rtl] .mnav a{font-family:var(--ar);font-size:20px} .mnav a::after{content:"›";color:var(--gold2);font-family:var(--body);font-size:22px} [dir=rtl] .mnav a::after{content:"‹"} .mnav a.cta{background:var(--gold2);color:var(--indigo-deep);font-family:var(--body);font-size:16px;font-weight:800}}
+ .mnav{display:block;position:absolute;top:100%;left:0;right:0;background:var(--indigo-deep);max-height:0;overflow:hidden;transition:max-height .35s} .mnav.open{max-height:80vh;overflow:auto} .mnav a{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;color:var(--ivory);text-decoration:none;font-family:var(--display);font-size:24px;font-weight:600;border-bottom:1px solid rgba(243,220,154,.15)} [dir=rtl] .mnav a{font-family:var(--ar);font-size:20px} .mnav a::after{content:"›";color:var(--gold2);font-family:var(--body);font-size:22px} [dir=rtl] .mnav a::after{content:"‹"} .mnav a.cta{background:var(--gold2);color:var(--indigo-deep);font-family:var(--body);font-size:16px;font-weight:800}}
 @media (max-width:1060px){.hb .mz{width:96px;background-size:auto 200%}}
 .drawer-bg{position:fixed;inset:0;background:rgba(20,24,40,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s} .drawer-bg.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--ivory);z-index:41;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column} [dir=rtl] .drawer{transform:translateX(-100%)} .drawer.on{transform:none}
@@ -209,19 +214,44 @@ footer .pay{display:flex;gap:8px;align-items:center} footer .pay span{border:1px
 
 body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column} body.bare>header.top{flex:none}
 .sbar{background:#fff;border-bottom:1px solid var(--line)} .sbar .wrap{display:flex;align-items:center;gap:14px;height:58px} .sbar .bk{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--indigo);font-weight:700;font-size:13.5px} .sbar .bk .ibtn{width:36px;height:36px} .sbar .bk:hover .ibtn{background:var(--indigo);color:var(--gold2);border-color:var(--indigo)} .sbar .cur{margin-inline:auto;font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:10px} [dir=rtl] .sbar .cur{font-family:var(--ar);font-size:17px} .sbar .cur i{font-style:normal;font-family:var(--ar);color:var(--gold);font-size:18px} .sbar .sw{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:13px;color:var(--gold-deep);white-space:nowrap} .sbar .sw:hover{color:var(--indigo)} [dir=rtl] .sbar .bk,[dir=rtl] .sbar .sw{font-family:var(--arb)} @media (max-width:640px){.sbar .bk span.t,.sbar .sw span.t{display:none} .sbar .cur{font-size:18px}}
+
+/* section headers: Lebanon (ivory) · Worldwide (burgundy) · chooser (logo only) */
+.h-ww,.h-none{display:none}
+[data-store=ww] .h-lb,[data-store=none] .h-lb{display:none} [data-store=ww] .h-ww{display:grid} [data-store=none] .h-none{display:grid}
+.mnav.m-ww{display:none!important} [data-store=ww] .mnav.m-lb{display:none!important} @media (max-width:1060px){[data-store=ww] .mnav.m-ww{display:block!important}}
+[data-store=ww] header.top{background:var(--indigo-deep)}
+[data-store=ww] header.top .mz{opacity:.28}
+[data-store=ww] nav.main a{color:rgba(251,246,236,.86)} [data-store=ww] nav.main a[aria-current]{color:var(--gold2)} [data-store=ww] nav.main a::after{background:var(--gold2)}
+[data-store=ww] .hlogo{color:var(--gold2)}
+[data-store=ww] .langsw,[data-store=ww] .burger{background:transparent;border-color:rgba(243,220,154,.5);color:var(--gold2)}
+[data-store=ww] .hdr-order{background:var(--gold2);color:var(--indigo-deep);box-shadow:none} [data-store=ww] .hdr-order:hover{background:#EBCD7E}
+.hdr-cart .hc-n{min-width:22px;height:22px;border-radius:11px;background:var(--indigo-deep);color:var(--gold2);display:grid;place-items:center;font-size:11.5px;padding:0 6px;margin-inline-start:2px} .hdr-cart .hc-n[hidden]{display:none}
+@media (max-width:1060px){.hdr-cart{width:auto!important;padding:0 10px!important;gap:6px}}
+[data-store=none] .h-none{grid-template-columns:1fr auto 1fr}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body data-lang={lang} data-base={base} data-wa={wa} class={bare ? "bare" : undefined}>
 <header class="top" id="top"><div class="hb">
   <i class="mz l" aria-hidden="true"></i><i class="mz r" aria-hidden="true"></i>
-  <div class="wrap hrow">
-    <div class="hside l"><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><Icon n="menu" s={20} /></button><nav class="main nl">{nav.slice(0,3).map(([p,k]) => <a href={url(lang,p)} aria-current={path.split('/')[0]===p?'page':undefined}>{t(lang,k as any)}</a>)}</nav></div>
-    <a class="hlogo" href={url(lang, '')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>qasr al halaweyat</span></a>
-    <div class="hside r"><nav class="main nr">{nav.slice(3).map(([p,k]) => <a href={url(lang,p)} aria-current={path.split('/')[0]===p?'page':undefined}>{t(lang,k as any)}</a>)}</nav><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a><a class="hdr-order" href={`${base}/app/`} aria-label={t(lang,'nav_app')}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="t">{lang==='ar'?'اطلب الآن':'Order now'}</span></a></div>
+  <div class="wrap hrow h-lb">
+    <div class="hside l"><button class="burger" data-burger aria-label="Menu" aria-expanded="false"><Icon n="menu" s={20} /></button><nav class="main nl">{lbNav.slice(0,3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav></div>
+    <a class="hlogo" href={url(lang,'lebanon')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>{AR?'متجر لبنان':'lebanon store'}</span></a>
+    <div class="hside r"><nav class="main nr">{lbNav.slice(3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a><a class="hdr-order" href={`${base}/app/#lb-${lang}`} aria-label={t(lang,'nav_app')}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="t">{AR?'اطلب الآن':'Order now'}</span></a></div>
+  </div>
+  <div class="wrap hrow h-ww">
+    <div class="hside l"><button class="burger" data-burger aria-label="Menu" aria-expanded="false"><Icon n="menu" s={20} /></button><nav class="main nl">{wwNav.slice(0,3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav></div>
+    <a class="hlogo" href={url(lang,'shop')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>{AR?'إلى كل العالم':'worldwide'}</span></a>
+    <div class="hside r"><nav class="main nr">{wwNav.slice(3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a><a class="hdr-order hdr-cart" href={url(lang,'shop')+'?cart=1'} aria-label={AR?'السلة':'Cart'}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="t">{AR?'السلة':'Cart'}</span><b class="hc-n" hidden>0</b></a></div>
+  </div>
+  <div class="wrap hrow h-none">
+    <div></div><a class="hlogo" href={url(lang,'')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>qasr al halaweyat</span></a><div class="hside r"><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a></div>
   </div></div>
-  <nav class="mnav" id="mainNav">{nav.map(([p,k]) => <a href={url(lang,p)}>{t(lang,k as any)}</a>)}<a class="cta" href={`${base}/app/`}>{t(lang,'nav_app')}</a></nav>
+  <nav class="mnav m-lb" id="mainNav">{lbNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={`${base}/app/#lb-${lang}`}>{t(lang,'nav_app')}</a></nav>
+  <nav class="mnav m-ww">{wwNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={url(lang,'shop')+'?cart=1'}>{AR?'السلة':'Cart'}</a></nav>
 </header>
+{(store === 'lb' || store === 'ww') && path !== 'lebanon' && path !== 'shop' ? <StoreBar lang={lang} store={store} /> : null}
 
 <slot />
 
@@ -240,7 +270,7 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
 <div class="toast" id="toast"></div>
 
 <script is:inline>
-(()=>{const b=document.getElementById('burger'),n=document.getElementById('mainNav'),h=document.getElementById('top');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);};})();
+(()=>{const h=document.getElementById('top');document.querySelectorAll('[data-burger]').forEach(b=>b.onclick=()=>{const st=document.documentElement.getAttribute('data-store');const n=document.querySelector(st==='ww'?'.mnav.m-ww':'.mnav.m-lb');const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);});try{const c=JSON.parse(localStorage.getItem('qasr_cart')||'null');if(c&&c.mode==='intl'&&Date.now()-c.at<864e5){const n=c.cart.reduce((a,l)=>a+l.qty,0);document.querySelectorAll('.hc-n').forEach(e=>{e.textContent=n;e.hidden=!n;});}}catch(e){}})();
 </script>
 </body>
 </html>

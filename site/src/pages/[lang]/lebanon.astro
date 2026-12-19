@@ -14,7 +14,7 @@ const shipCats = (menu.categories as any[]).filter(c => c.intl).map(c => c.id); 
 const wa = (b: any) => `https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`;
 const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org', '@type': 'Bakery', name: `Qasr Al Halaweyat – ${b.name.en}`, image: `${Astro.site}img/menu/gallery2.webp`, telephone: '+961 ' + b.phone.replace(/^0/, ''), address: { '@type': 'PostalAddress', streetAddress: b.area.en, addressLocality: 'Beirut', addressCountry: 'LB' }, geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng }, servesCuisine: 'Lebanese sweets', priceRange: '$', url: Astro.site }));
 ---
-<Base lang={lang} title={lang==='ar'?'متجر لبنان':'Lebanon store'} description={t(lang,'hero_sub')} path="lebanon" jsonld={jsonld}>
+<Base lang={lang} title={lang==='ar'?'متجر لبنان':'Lebanon store'} description={t(lang,'hero_sub')} path="lebanon" jsonld={jsonld} store="lb">
 <StoreBar lang={lang} store="lb" />
 <PageHead big="لبنان" eyebrow={lang==='ar'?'منذ ١٩٨٠ · بيروت':'Since 1980 · Beirut'} title={lang==='ar'?'متجر لبنان':'Lebanon store'} sub={lang==='ar'?'كنافة الصبح، بقلاوة السفرة ومعمول كل عيد — توصيل واستلام من أقرب فرع.':'Knefeh at dawn, baklawa for the table, maamoul for every Eid — delivery and pickup from the branch nearest you.'} img="/app/img/store-lb.webp"><div class="row" style="margin-top:22px"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a><a class="btn lt" href={wa(menu.branches[0])} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></PageHead>
 

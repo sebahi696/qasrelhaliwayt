@@ -44,7 +44,7 @@ const T = {
 }[lang];
 const U = Object.fromEntries(['kg','half','plate','piece','tray','box','cup','pcs12','pcs6'].map(u => [u, t(lang,'u_'+u)]));
 ---
-<Base lang={lang} title={t(lang,'shop_title')} description={T.sub} path="shop">
+<Base lang={lang} title={t(lang,'shop_title')} description={T.sub} path="shop" store="ww">
 <StoreBar lang={lang} store="ww" />
 
 <section class="wh"><div class="wrap wh-in">
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderActs() { $$('.wp').forEach(a => { const it = itemOf(+a.dataset.id); const box = a.querySelector('.wp-act'); if (it && box) box.innerHTML = actions(it); }); }
   function renderCart() {
     C.cart = C.cart.filter(l => itemOf(l.id)); const n = count(), s = sub();
-    $('#cartN').textContent = n; $('#fCartN').textContent = n; $('#fCartT').textContent = money(s); $('#fCart').hidden = !n;
+    $('#cartN').textContent = n; $('#fCartN').textContent = n; $$('.hc-n').forEach(e => { e.textContent = n; e.hidden = !n; }); $('#fCartT').textContent = money(s); $('#fCart').hidden = !n;
     $('#cdL').innerHTML = n ? C.cart.map(l => { const it = itemOf(l.id); const im = imgOf(it); return `<div class="cl2"><div class="im">${im ? `<img class="${wbc(it)}" src="${esc(im)}" alt="">` : ''}</div><div><b>${esc(Lx(it.name))}</b><small>${money(l.unit)}${it.unit && U[it.unit] ? ' ' + esc(U[it.unit]) : ''}${it.weightKg ? ' · ' + esc(meta(it)) : ''}</small><div class="qs"><button data-dec="${it.id}">−</button><span>${l.qty}</span><button data-inc="${it.id}">+</button></div></div><div class="rt"><span class="money">${money(l.unit * l.qty)}</span><button class="rm" data-rm="${it.id}">${esc(T.remove)}</button></div></div>`; }).join('') : `<div class="cd-e"><b>${esc(T.empty)}</b>${esc(T.emptyS)}</div>`;
     const min = +D.intl.minOrderUsd || 0, ok = s >= min;
     $('#cdMin').innerHTML = n && !ok ? `<div class="cmin">${esc(T.min)} <b>${money(min)}</b> · ${esc(T.more)} <b>${money(min - s)}</b> ${esc(T.toReach)}<div class="tr"><i style="width:${Math.min(100, s / min * 100)}%"></i></div></div>` : '';
@@ -278,6 +278,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function spy() { const secs = $$('.wcat'); const pills = $$('#sbCats a'); const on = () => { let cur = ''; secs.forEach(s => { if (s.getBoundingClientRect().top < 200) cur = s.id.slice(2); }); pills.forEach(p => p.classList.toggle('on', p.dataset.c === cur)); }; addEventListener('scroll', on, { passive: true }); on(); }
   function boot() { CATS = D.liveCategories().filter(x => x.intl && !x.hidden); ITEMS = (D.menuFor ? D.menuFor('intl') : D.liveItems()).filter(it => CATS.some(x => x.id === it.cat) && !it.noIntl && !it.hidden); renderList(); renderCart(); }
   try { boot(); } catch (e) { console.warn(e); }
+  $$('.hdr-cart, .mnav.m-ww a.cta').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelectorAll('.mnav.open').forEach(n => n.classList.remove('open')); openCd(); }));
+  if (/[?&]cart=1/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(openCd, 300); }
   D.syncConfig().then(() => { try { boot(); } catch (e) { console.warn(e); } });
   addEventListener('storage', e => { if (e.key === 'qasr_cart') { C = load() || { mode: 'intl', cart: [] }; sync(); } });
 });
