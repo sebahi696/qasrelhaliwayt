@@ -23,5 +23,5 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'Product', name: i.
 </div>
 {related.length > 0 && <section class="sec"><div class="sec-h"><h2 class="disp" style="font-size:28px">{t(lang,'related')}</h2></div><div class="grid c4">{related.map((r: any) => <PCard i={r} lang={lang} href={`${base}/${lang}/menu/${c.id}/${r.id}/`} />)}</div></section>}
 </div>
-<style>.iph{position:relative;aspect-ratio:1;border-radius:999px 999px 26px 26px;overflow:hidden;background:#fff;box-shadow:0 0 0 1.5px var(--gold),0 0 0 10px var(--ivory),0 0 0 11.5px rgba(176,140,46,.45),0 30px 60px rgba(90,30,34,.14)} .iar{font-family:var(--ar);color:var(--gold);font-size:30px;margin-top:16px} [dir=rtl] .iar{display:none}</style>
+<style is:global>.iph{position:relative;aspect-ratio:1;border-radius:999px 999px 26px 26px;overflow:hidden;background:#fff;box-shadow:0 0 0 1.5px var(--gold),0 0 0 10px var(--ivory),0 0 0 11.5px rgba(176,140,46,.45),0 30px 60px rgba(90,30,34,.14)} .iar{font-family:var(--ar);color:var(--gold);font-size:30px;margin-top:16px} [dir=rtl] .iar{display:none}</style>
 </Base>

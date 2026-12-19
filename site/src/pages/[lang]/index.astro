@@ -18,7 +18,7 @@ const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org'
   <a class="band" href={`${base}/app/#ship-${lang}`}><img src={`${base}/app/img/store-ww.webp`} alt="" width="1000" height="1000"><div class="t"><div class="n">02 — {lang==='ar'?'العالم':'WORLDWIDE'}</div><div class="ar">العالم</div><div class="tx"><b>{lang==='ar'?'إلى كل العالم':'Worldwide'}</b><span>{lang==='ar'?'علب هدايا · DHL Express إلى أي باب':'Gift tins · DHL Express to any door'}</span></div><i class="en"><em>{lang==='ar'?'ادخل':'ENTER'}</em><u>→</u></i></div></a>
   <div class="seam" aria-hidden="true"></div>
 </section>
-<style>
+<style is:global>
 .E{height:clamp(520px,calc(100svh - 113px),880px);display:flex;flex-direction:column;background:var(--indigo-deep);position:relative}
 .E .band{position:relative;flex:1;overflow:hidden;color:#fff;text-decoration:none;transition:flex .6s cubic-bezier(.2,.7,.2,1);display:flex;align-items:center}
 @media (hover:hover){.E .band:hover{flex:1.7}}
@@ -56,7 +56,7 @@ const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org'
 <div class="brows">{menu.branches.map((b: any, n: number) => <div class={`br ${b.open?'':'soon'}`}><div class="num">0{n+1}</div><div class="nm"><h3>{L(b.name,lang)}</h3><div class="kv">{L(b.area,lang)}</div></div><div class="hr">{b.open ? L(b.hours,lang) : <span class="pill-soon">⏳ {L(b.note,lang) || (lang==='ar'?'قريباً':'Coming soon')}</span>}</div><div class="acts">{b.open && <><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}>📞 {b.phone}</a><a class="btn sm wa" href={wa(b)} target="_blank" rel="noopener">WhatsApp</a></>}</div></div>)}</div></div></section>
 
 <section class="sec"><div class="wrap"><div class="story"><div class="ph"><img src={`${base}/img/menu/gallery2.webp`} alt="" loading="lazy" width="640" height="640"><span class="yr">1980</span></div><div class="tx"><div class="eyebrow"><b>04</b>{lang==='ar'?'منذ ١٩٨٠':'Since 1980'}</div><h2 class="disp">{t(lang,'sec_story')}</h2><p>{lang==='ar'?'في عام ١٩٨٠ افتتح بلال المصري وعائلته من طرابلس محلّهم الأول في شارع الملا في بيروت، جامعين أصالة طرابلس بنكهة بيروت تحت اسم قصر الحلويات العربية.':'In 1980, Bilal Al Masri and his family from Tripoli opened their first modest shop on Mallah Street in Beirut, bringing Tripoli’s sweet heritage together with a twist of Beirut’s flavor under the name Qasr El Halaweyat El Arabiye.'}</p><a class="arr" href={u('about')}>{t(lang,'story_more')} <i>→</i></a></div></div></div></section>
-<style>
+<style is:global>
 .cta-band{position:relative;display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:34px clamp(22px,4vw,48px);border-radius:26px;background:var(--indigo);color:#fff;overflow:hidden}
 .cta-band::before{content:"";position:absolute;inset:0;background:url(/img/menu/hdr-r.webp) right center/auto 260% no-repeat;opacity:.16;pointer-events:none;-webkit-mask-image:linear-gradient(270deg,#000,transparent 55%);mask-image:linear-gradient(270deg,#000,transparent 55%)} [dir=rtl] .cta-band::before{background-image:url(/img/menu/hdr-l.webp);background-position:left center;-webkit-mask-image:linear-gradient(90deg,#000,transparent 55%);mask-image:linear-gradient(90deg,#000,transparent 55%)}
 .cta-band .ar{position:relative;font-family:var(--ar);font-size:64px;line-height:.9;color:var(--gold2)}
