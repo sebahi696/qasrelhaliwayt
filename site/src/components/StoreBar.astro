@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+interface Props { lang: 'en'|'ar'; store: 'lb'|'ww' }
+const { lang, store } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ar = lang === 'ar';
+const other = store === 'lb' ? { href: `${base}/${lang}/shop/`, label: ar ? 'إلى كل العالم' : 'Worldwide' } : { href: `${base}/${lang}/lebanon/`, label: ar ? 'متجر لبنان' : 'Lebanon store' };
+---
+<div class="sbar"><div class="wrap"><a class="bk" href={`${base}/${lang}/`}><span class="ibtn"><Icon n="back" s={16} class="flip" /></span><span class="t">{ar ? 'رجوع' : 'Back'}</span></a><div class="cur">{store === 'lb' ? <>{ar ? 'متجر لبنان' : 'Lebanon store'}{!ar && <i>لبنان</i>}</> : <>{ar ? 'إلى كل العالم' : 'Worldwide'}{!ar && <i>العالم</i>}</>}</div><a class="sw" href={other.href}><span class="t">{ar ? 'انتقل إلى' : 'Switch to'}</span> {other.label}<Icon n="arrow" s={15} class="flip" /></a></div></div>

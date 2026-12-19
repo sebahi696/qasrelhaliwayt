@@ -2,8 +2,8 @@
 import { t, otherLang, type Lang } from '../i18n';
 import menu from '../data/menu.json';
 import Icon from '../components/Icon.astro';
-interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean }
-const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false } = Astro.props;
+interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean; bare?: boolean }
+const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false, bare = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const site = (Astro.site?.toString() || 'https://qasralhalaweyat.com').replace(/\/$/, '');
 const url = (l: Lang, p = path) => `${base}/${l}/${p}`.replace(/\/+/g, '/').replace(/\/?$/, '/');
@@ -47,7 +47,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .wrap{max-width:var(--w);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 header.top{position:sticky;top:0;z-index:20;background:var(--ivory);box-shadow:0 1px 0 rgba(176,140,46,.35)}
 header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold2) 50%,var(--gold) 82%,transparent);pointer-events:none}
-.hb{position:relative;height:var(--hh,112px);transition:height .35s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+.hb{position:relative;height:var(--hh,112px);overflow:hidden}
 .hb .mz{position:absolute;top:0;bottom:0;width:clamp(90px,11vw,170px);background-repeat:no-repeat;background-size:auto 165%;pointer-events:none;transition:opacity .35s}
 .hb .mz.l{left:0;background-image:url(/img/menu/hdr-l.webp);background-position:right 45%;-webkit-mask-image:linear-gradient(90deg,#000 35%,transparent);mask-image:linear-gradient(90deg,#000 20%,transparent)}
 .hb .mz.r{right:0;background-image:url(/img/menu/hdr-r.webp);background-position:left 45%;-webkit-mask-image:linear-gradient(270deg,#000 35%,transparent);mask-image:linear-gradient(270deg,#000 20%,transparent)}
@@ -207,10 +207,12 @@ footer .pay{display:flex;gap:8px;align-items:center} footer .pay span{border:1px
 .bc.soon{background:transparent;border-style:dashed} .bc.soon h3{color:var(--muted)}
 @media (max-width:960px){.bgrid{grid-template-columns:1fr}}
 
+body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column} body.bare>header.top{flex:none}
+.sbar{background:#fff;border-bottom:1px solid var(--line)} .sbar .wrap{display:flex;align-items:center;gap:14px;height:58px} .sbar .bk{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--indigo);font-weight:700;font-size:13.5px} .sbar .bk .ibtn{width:36px;height:36px} .sbar .bk:hover .ibtn{background:var(--indigo);color:var(--gold2);border-color:var(--indigo)} .sbar .cur{margin-inline:auto;font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:10px} [dir=rtl] .sbar .cur{font-family:var(--ar);font-size:17px} .sbar .cur i{font-style:normal;font-family:var(--ar);color:var(--gold);font-size:18px} .sbar .sw{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:13px;color:var(--gold-deep);white-space:nowrap} .sbar .sw:hover{color:var(--indigo)} [dir=rtl] .sbar .bk,[dir=rtl] .sbar .sw{font-family:var(--arb)} @media (max-width:640px){.sbar .bk span.t,.sbar .sw span.t{display:none} .sbar .cur{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body data-lang={lang} data-base={base} data-wa={wa}>
+<body data-lang={lang} data-base={base} data-wa={wa} class={bare ? "bare" : undefined}>
 <header class="top" id="top"><div class="hb">
   <i class="mz l" aria-hidden="true"></i><i class="mz r" aria-hidden="true"></i>
   <div class="wrap hrow">
@@ -223,7 +225,7 @@ footer .pay{display:flex;gap:8px;align-items:center} footer .pay span{border:1px
 
 <slot />
 
-<footer><i class="fz" aria-hidden="true"></i>
+{!bare && <footer><i class="fz" aria-hidden="true"></i>
   <div class="wrap ftop">
     <div><a class="flogo" href={url(lang,'')}><img src={`${base}/img/menu/mark_white-sm.webp`} alt="" width="54" height="64"><span><b>Qasr Al Halaweyat</b><small>قصر الحلويات العربية</small></span></a>
       <p class="about">{lang==='ar'?'حلويات عربية على الطريقة الطرابلسية، تُصنع كل صباح في بيروت منذ ١٩٨٠ — توصيل في لبنان وشحن إلى كل العالم.':'Tripoli-style Arabic sweets, made every morning in Beirut since 1980 — delivered across Lebanon and shipped worldwide.'}</p>
@@ -233,12 +235,12 @@ footer .pay{display:flex;gap:8px;align-items:center} footer .pay span{border:1px
     <div><h4>{t(lang,'nav_contact')}</h4><a class="ct" href="tel:+9611745752"><Icon n="phone" s={16} /> <span dir="ltr">01 745 752</span></a><a class="ct" href={`https://wa.me/${wa}`} target="_blank" rel="noopener"><Icon n="wa" s={16} /> <span dir="ltr">+961 3 215 616</span></a><a class="ct" href="mailto:info@qasralhalaweyat.com"><Icon n="mail" s={16} /> info@qasralhalaweyat.com</a><a class="ct" href={url(lang,'branches')}><Icon n="pin" s={16} /> {lang==='ar'?'الملا · قصقص · عرمون':'Malla · Kaskas · Aramoun'}</a></div>
   </div>
   <div class="wrap fine"><span>© {new Date().getFullYear()} Qasr Al Halaweyat · {t(lang,'rights')}</span><span class="pay"><span>VISA</span><span>MASTERCARD</span><span>DHL EXPRESS</span></span><span><a href={url(lang,'terms')}>{lang==='ar'?'شروط البيع':'Terms of sale'}</a> · <a href={url(lang,'refunds')}>{lang==='ar'?'الاسترداد والإلغاء':'Refunds'}</a> · <a href={url(lang,'privacy')}>{t(lang,'privacy')}</a> · <a href={`${base}/staff/`}>Staff</a></span></div>
-</footer>
+</footer>}
 
 <div class="toast" id="toast"></div>
 
 <script is:inline>
-(()=>{const b=document.getElementById('burger'),n=document.getElementById('mainNav'),h=document.getElementById('top');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);};let t=0;const f=()=>{const y=scrollY>40;if(y!==t){t=y;h.classList.toggle('sc',y);}};addEventListener('scroll',f,{passive:true});f();})();
+(()=>{const b=document.getElementById('burger'),n=document.getElementById('mainNav'),h=document.getElementById('top');b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);};})();
 </script>
 </body>
 </html>

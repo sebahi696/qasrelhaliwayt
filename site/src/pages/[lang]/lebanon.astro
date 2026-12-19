@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, t, L, money, type Lang } from '../../i18n';
+import menu from '../../data/menu.json';
+import PCard from '../../components/PCard.astro';
+import Icon from '../../components/Icon.astro';
+import PageHead from '../../components/PageHead.astro';
+import StoreBar from '../../components/StoreBar.astro';
+export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const u = (p: string) => `${base}/${lang}/${p}/`.replace(/\/+/g,'/');
+const seen = new Set<string>(); const popular = menu.items.filter((i: any) => i.popular && i.img && !seen.has(i.name.en) && seen.add(i.name.en)).slice(0, 8);
+const shipCats = (menu.categories as any[]).filter(c => c.intl).map(c => c.id); const seenS = new Set<string>(); const ship = (menu.items as any[]).filter(i => shipCats.includes(i.cat) && !i.noIntl && i.img && !seenS.has(i.name.en) && seenS.add(i.name.en)).slice(0, 8);
+const wa = (b: any) => `https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`;
+const jsonld = menu.branches.map((b: any) => ({ '@context': 'https://schema.org', '@type': 'Bakery', name: `Qasr Al Halaweyat – ${b.name.en}`, image: `${Astro.site}img/menu/gallery2.webp`, telephone: '+961 ' + b.phone.replace(/^0/, ''), address: { '@type': 'PostalAddress', streetAddress: b.area.en, addressLocality: 'Beirut', addressCountry: 'LB' }, geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng }, servesCuisine: 'Lebanese sweets', priceRange: '$', url: Astro.site }));
+---
+<Base lang={lang} title={lang==='ar'?'متجر لبنان':'Lebanon store'} description={t(lang,'hero_sub')} path="lebanon" jsonld={jsonld}>
+<StoreBar lang={lang} store="lb" />
+<PageHead big="لبنان" eyebrow={lang==='ar'?'منذ ١٩٨٠ · بيروت':'Since 1980 · Beirut'} title={lang==='ar'?'متجر لبنان':'Lebanon store'} sub={lang==='ar'?'كنافة الصبح، بقلاوة السفرة ومعمول كل عيد — توصيل واستلام من أقرب فرع.':'Knefeh at dawn, baklawa for the table, maamoul for every Eid — delivery and pickup from the branch nearest you.'} img="/app/img/store-lb.webp"><div class="row" style="margin-top:22px"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a><a class="btn lt" href={wa(menu.branches[0])} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></PageHead>
+
+
+<section class="ticker" aria-label={lang==='ar'?'قصر الحلويات':'Qasr Al Halaweyat'}><div class="tk-track">{[0,1].map(k => <ul aria-hidden={k===1?'true':undefined}>{(lang==='ar'?['منذ ١٩٨٠','طازج كل صباح','وصفات طرابلس الأصيلة','توصيل واستلام في لبنان','شحن إلى كل العالم عبر DHL Express','بقلاوة · معمول · كنافة']:['Since 1980','Fresh every morning','Original Tripoli recipes','Delivery & pickup across Lebanon','Shipped worldwide by DHL Express','Baklawa · Maamoul · Knefeh']).map(x => <li><span>{x}</span><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg></li>)}</ul>)}</div></section>
+<section class="sec" style="padding-top:70px"><div class="wrap"><div class="sec-h" style="margin-bottom:22px"><div><span class="lbl">{lang==='ar'?'المنيو':'The menu'}</span><h2 class="disp">{lang==='ar'?'تصفّح حسب الصنف':'Browse by category'}</h2></div></div>
+<div class="lbcats">{(menu.categories as any[]).filter(c => !c.intl).map(c => { const im=(menu.items as any[]).find(i => i.cat===c.id && i.img); return <a href={u(`menu/${c.id}`)}>{im && <img src={`${base}${im.img}`} alt="" loading="lazy" width="300" height="300"/>}<span>{L(c.name,lang)}</span></a>; })}</div></div></section>
+<style is:global>.lbcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.lbcats a{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;display:flex;align-items:flex-end;padding:16px;text-decoration:none;color:#fff;background:var(--indigo)}.lbcats img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s cubic-bezier(.25,.6,.3,1)}.lbcats a:hover img{transform:scale(1.04)}.lbcats a::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(51,16,22,.85),rgba(51,16,22,.05) 65%)}.lbcats span{position:relative;z-index:1;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.1}[dir=rtl] .lbcats span{font-family:var(--ar);font-size:17px}</style>
+
+
+<section class="sec"><div class="wrap"><div class="sec-h"><div><span class="lbl"><b>01</b>{t(lang,'in_lebanon')}</span><h2 class="disp">{t(lang,'sec_fresh')}</h2><p>{t(lang,'sec_fresh_sub')}</p></div><a class="more" href={u('menu')}>{t(lang,'cta_menu')}<span class="ibtn"><Icon n="arrow" class="flip" /></span></a></div>
+<div class="grid c4">{popular.map((i: any) => <PCard i={i} lang={lang} href={u(`menu/${i.cat}/${i.id}`)} badge={false} />)}</div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="cta-band"><div class="tx"><span class="lbl">{lang==='ar'?'اطلب الآن':'Order now'}</span><b>{t(lang,'lb_title')}</b><span class="s">{t(lang,'lb_sub')}</span></div><div class="acts"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a><a class="btn lt" href={wa(menu.branches[0])} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></div></div></section>
+
+
+<section class="sec"><div class="wrap"><div class="sec-h"><div><span class="lbl"><b>03</b>{lang==='ar'?'لبنان':'Lebanon'}</span><h2 class="disp">{t(lang,'sec_branches')}</h2></div><a class="more" href={u('branches')}>{lang==='ar'?'كل الفروع':'All branches'}<span class="ibtn"><Icon n="arrow" class="flip" /></span></a></div>
+<div class="bgrid">{menu.branches.map((b: any, n: number) => <article class={`bc ${b.open?'':'soon'}`}><div class="num">0{n+1}</div><h3>{L(b.name,lang)}</h3><div class="info"><Icon n="pin" s={17} /><span>{L(b.area,lang)}</span></div>{b.open ? <div class="info"><Icon n="clock" s={17} /><span>{L(b.hours,lang)}</span></div> : <div><span class="pill-soon"><Icon n="hourglass" />{L(b.note,lang) || (lang==='ar'?'قريباً':'Coming soon')}</span></div>}{b.open && <div class="acts"><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}><Icon n="phone" /><span dir="ltr">{b.phone}</span></a><a class="btn sm wa" href={wa(b)} target="_blank" rel="noopener"><Icon n="wa" />WhatsApp</a><a class="btn sm o" href={`https://www.google.com/maps?q=${b.lat},${b.lng}`} target="_blank" rel="noopener" aria-label="Map"><Icon n="map" /></a></div>}</article>)}</div></div></section>
+
+<section class="sec"><div class="wrap"><div class="story"><div class="ph"><img src={`${base}/img/menu/gallery2.webp`} alt="" loading="lazy" width="640" height="640"></div><div class="tx"><span class="lbl"><b>04</b>{lang==='ar'?'قصتنا':'Our story'}</span><h2 class="disp">{lang==='ar'?'من طرابلس إلى بيروت، منذ ١٩٨٠':'From Tripoli to Beirut, since 1980'}</h2><p>{lang==='ar'?'في عام ١٩٨٠ افتتح بلال المصري وعائلته من طرابلس محلّهم الأول في شارع الملا في بيروت، جامعين أصالة طرابلس بنكهة بيروت تحت اسم قصر الحلويات العربية.':'In 1980, Bilal Al Masri and his family from Tripoli opened their first modest shop on Mallah Street in Beirut, bringing Tripoli’s sweet heritage together with a twist of Beirut’s flavor under the name Qasr El Halaweyat El Arabiye.'}</p>
+<div class="stats"><div><b>1980</b><span>{lang==='ar'?'سنة التأسيس':'Founded'}</span></div><div><b>3</b><span>{lang==='ar'?'فروع في لبنان':'Branches in Lebanon'}</span></div><div><b>{new Set(menu.items.map((i: any) => i.name.en)).size}+</b><span>{lang==='ar'?'صنف حلويات':'Sweets on the menu'}</span></div></div>
+<a class="more" href={u('about')}>{t(lang,'story_more')}<span class="ibtn"><Icon n="arrow" class="flip" /></span></a></div></div></div></section>
+<style is:global>
+.ticker{position:relative;background:var(--indigo-deep);color:var(--gold2);overflow:hidden;border-bottom:1px solid rgba(243,220,154,.18)}
+.ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:80px;z-index:1;pointer-events:none}.ticker::before{left:0;background:linear-gradient(90deg,var(--indigo-deep),transparent)}.ticker::after{right:0;background:linear-gradient(270deg,var(--indigo-deep),transparent)}
+.tk-track{display:flex;width:max-content;animation:tk 48s linear infinite}
+.ticker:hover .tk-track{animation-play-state:paused}
+.ticker ul{display:flex;align-items:center;margin:0;padding:0;list-style:none}
+.ticker li{display:flex;align-items:center;gap:34px;padding-inline-end:34px;height:66px;white-space:nowrap}
+.ticker li span{font-family:var(--display);font-style:italic;font-weight:500;font-size:25px;letter-spacing:.01em;color:#F6E7BF}
+[dir=rtl] .ticker li span{font-family:var(--ar);font-style:normal;font-size:20px}
+.ticker li svg{color:var(--gold);flex:none}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir=rtl] .tk-track{animation-name:tkr} @keyframes tkr{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (max-width:760px){.ticker li{height:54px;gap:24px;padding-inline-end:24px}.ticker li span{font-size:20px}.tk-track{animation-duration:36s}}
+@media (prefers-reduced-motion:reduce){.tk-track{animation:none!important}}
+.story{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(30px,6vw,90px);align-items:center}
+.story .ph{position:relative;border-radius:999px 999px 26px 26px;overflow:hidden;aspect-ratio:4/5;box-shadow:0 0 0 1px var(--gold),0 0 0 12px var(--ivory),0 0 0 13px rgba(176,140,46,.4),0 40px 80px rgba(90,30,34,.16)}
+.story .ph img{width:100%;height:100%;object-fit:cover}
+.story h2{font-size:clamp(36px,4.2vw,54px);margin:16px 0 18px}
+.story p{font-size:17px;line-height:1.8;color:var(--muted);margin:0 0 28px;max-width:52ch}
+.stats{display:flex;gap:clamp(20px,4vw,48px);margin:0 0 34px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats b{display:block;font-family:var(--display);font-weight:600;font-size:40px;line-height:1;color:var(--indigo)} .stats span{font-size:13px;color:var(--muted)}
+@media (max-width:860px){.story{grid-template-columns:1fr}.story .ph{max-width:340px;margin:0 auto;width:100%}}
+</style>
+
+
+</Base>
