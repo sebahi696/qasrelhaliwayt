@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+interface Props { big: string; eyebrow?: string; title: string; sub?: string; img?: string; crumb?: { href: string; label: string }; small?: boolean }
+const { big, eyebrow, title, sub, img, crumb, small = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<header class={`phead ${img ? '' : 'plain'} ${small ? 'sm' : ''}`}>{img && <img src={`${base}${img}`} alt="" fetchpriority="high" width="1000" height="1000"/>}<div class="wrap"><div class="big" aria-hidden="true">{big}</div><div>{crumb && <a class="crumb" href={crumb.href}><Icon n="back" s={15} class="flip" />{crumb.label}</a>}{eyebrow && <div><span class="lbl">{eyebrow}</span></div>}<h1>{title}</h1>{sub && <p>{sub}</p>}</div></div></header>

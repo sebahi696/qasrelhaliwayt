@@ -1,6 +1,8 @@
 ---
 // International shipping — rules are read live from the staff panel (minimum, free shipping, countries); prices come from DHL at checkout.
 import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PCard from '../../components/PCard.astro';
 import { langs, t, money, type Lang } from '../../i18n';
 import menu from '../../data/menu.json';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
@@ -20,7 +22,8 @@ const T = {
 #shpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:12px;font-size:14px}
 #shpFind{height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;font-size:16px;background:var(--paper);width:100%;max-width:360px}
 </style>
-<div class="wrap" style="padding-top:36px"><div class="eyebrow">DHL Express</div><h1 class="disp" style="font-size:44px;margin:6px 0 18px">{t(lang,'shipping_title')}</h1>
+<PageHead big="الشحن" eyebrow="DHL Express" title={t(lang,'shipping_title')} img="/app/img/store-ww.webp" small />
+<div class="wrap" style="padding-top:44px">
 <div class="prose">{T.p.map(p => <p>{p}</p>)}</div>
 <div class="shp-facts">
   <div class="card"><div class="k">{T.min}</div><div class="v money" id="shpMin">{money(I.minOrderUsd)}</div></div>
@@ -31,7 +34,7 @@ const T = {
 <div class="prose">{T.price.map(p => <p>{p}</p>)}{T.rest.map(p => <p>{p}</p>)}</div>
 <div class="row" style="margin-top:10px"><a class="btn g" href={`${base}/${lang}/shop/`}>{T.calc} →</a></div>
 <h2 class="disp" style="font-size:28px;margin:30px 0 10px">{t(lang,'ship_to')}</h2>
-<input id="shpFind" placeholder={'🔍 ' + T.find}>
+<input id="shpFind" placeholder={T.find}>
 <div id="shpList"></div>
 </div>
 <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>

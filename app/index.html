@@ -656,7 +656,7 @@ function loadCart(){ try{ const c=JSON.parse(localStorage.getItem('qasr_cart')||
 window.addEventListener('pagehide',()=>{ saveCart(); saveResume(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ saveCart(); saveResume(); } });
 const HIST=[]; let BACKING=false; const NO_RETURN=['payScreen','success','splash'];
-function show(id){ const cur=(document.querySelector('.screen.on')||{}).id; if(id==='payScreen'||id==='success') HIST.length=0; else if(!BACKING&&cur&&cur!==id&&!NO_RETURN.includes(cur)){ HIST.push(cur); if(HIST.length>40) HIST.shift(); try{ history.pushState({qasr:1},''); }catch(e){} }
+function show(id){ if(id==='mode'&&window.__wantLb){ window.__wantLb=false; setTimeout(()=>{ if($('#mode').classList.contains('on')) $('#modeLb').click(); },350); } const cur=(document.querySelector('.screen.on')||{}).id; if(id==='payScreen'||id==='success') HIST.length=0; else if(!BACKING&&cur&&cur!==id&&!NO_RETURN.includes(cur)){ HIST.push(cur); if(HIST.length>40) HIST.shift(); try{ history.pushState({qasr:1},''); }catch(e){} }
   $('#phone').classList.toggle('nonav',!document.querySelector('#'+id+' .nav'));
   saveResume(id);
   if(id==='auth'){ $$('#auth .field.err').forEach(f=>f.classList.remove('err')); const why=$('#authWhy'); if(why){ why.hidden=S.afterAuth!=='checkout'; $('#authWhyTx').textContent=t('signInFirst'); } setTimeout(restoreAuthDraft,0); } tint(id); try{ $('#phone').scrollTop=0; }catch(e){} try{ if($('#toast .act')){ clearTimeout(toastT); $('#toast').classList.remove('show'); } }catch(e){} $$('.screen').forEach(s=>s.classList.remove('on')); $('#'+id).classList.add('on'); const tab={home:'home',menuScreen:'menu',cart:'cart',deals:'deals',account:'account',orders:'account'}[id]; if(tab){S.tab=tab;renderNav();} }
@@ -1070,6 +1070,8 @@ document.addEventListener('qasr:sync',()=>{ if($('#orders').classList.contains('
 // boot
 // Deep link from the website shop: /app/#ship[-en|-ar][-AE][-1404] → opens the Worldwide store (country, item) directly
 const SHIP=location.hash.match(/^#ship(?:-(en|ar))?(?:-([A-Z]{2}))?(?:-(\d+))?$/);
+/* #lb / #lb-ar: the website's “Lebanon store” door → straight to the branch picker */
+const LBL=location.hash.match(/^#lb(?:-(en|ar))?$/); if(LBL){ try{ D.save('qasr_lang',LBL[1]||D.load('qasr_lang',null)||'en'); }catch(e){} }
 if(SHIP){ try{ if(SHIP[1]) D.save('qasr_lang',SHIP[1]); else if(!D.load('qasr_lang',null)) D.save('qasr_lang','en'); const live=D.shipCountries(); const cc=SHIP[2]&&live.some(c=>c.code===SHIP[2])?SHIP[2]:null; /* the country is optional: the customer picks it at checkout */ D.save('qasr_mode','intl'); if(cc) D.save('qasr_country',cc); sessionStorage.removeItem('qasr_resume'); S.openAfter=SHIP[3]?+SHIP[3]:null; history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 const savedLang=D.load('qasr_lang',null); if(savedLang) S.lang=savedLang; applyLang();
 // Viewport: measure the real visible height (Android URL bar, in-app browsers, PWA) instead of trusting 100vh
@@ -1093,7 +1095,7 @@ const savedBranch=D.load('qasr_branch',null), savedMode=D.load('qasr_mode',null)
 const RESUME=(()=>{ try{ return JSON.parse(sessionStorage.getItem('qasr_resume')||'null'); }catch(e){ return null; } })();
 const storeOk=(savedMode==='lb'&&savedBranch&&D.liveBranches().some(b=>b.id===savedBranch))||savedMode==='intl';
 if(storeOk){ S.mode=savedMode; S.branch=savedMode==='lb'?savedBranch:null; if(savedCountry&&D.shipCountries().some(c=>c.code===savedCountry)) S.country=savedCountry; loadCart(); }
-if(RESUME&&RESUME.screen&&RESUME.screen!=='splash'&&savedLang&&!payHash&&location.hash!=='#fresh'&&Date.now()-RESUME.at<12*3600e3){
+if(RESUME&&RESUME.screen&&RESUME.screen!=='splash'&&savedLang&&!payHash&&!LBL&&!SHIP&&location.hash!=='#fresh'&&Date.now()-RESUME.at<12*3600e3){
   $('#splash').classList.add('quick'); $$('.door,#splash .glow').forEach(d=>d.classList.add('off'));
   if(Array.isArray(RESUME.hist)) RESUME.hist.forEach(h=>HIST.push(h)); if(RESUME.afterAuth) S.afterAuth=RESUME.afterAuth; if(RESUME.addrReturn) S.addrReturn=RESUME.addrReturn;
   const sc=RESUME.screen, needStore=['home','menuScreen','cart','checkout','deals','account','orders','track','addrList','addrMap','payScreen','success'];
@@ -1107,7 +1109,7 @@ if(RESUME&&RESUME.screen&&RESUME.screen!=='splash'&&savedLang&&!payHash&&locatio
     else { const k={home:'home',menuScreen:'menu',cart:'cart',deals:'deals',account:'account',orders:'orders'}[sc]; if(k) go(k); else go('home'); }
     renderCartbar(); renderNav();
   } finally{ BACKING=false; } },30);
-} else if(savedLang&&location.hash!=='#fresh'&&storeOk){ if(payHash||SHIP){ $('#splash').classList.add('quick'); $$('.door,#splash .glow').forEach(d=>d.classList.add('off')); } const goOn=()=>{ if(S.needPhone||needPhone()) return; if(!payHash&&!SHIP){ afterLang(); return; } enterHome(); if(location.hash==='#orders') go('orders'); if(S.openAfter){ const id=S.openAfter; S.openAfter=null; const it=D.menuFor(S.mode).find(x=>x.id===id); if(it&&S.mode==='intl'&&catOf(it).intl&&!it.noIntl&&!it.hidden) setTimeout(()=>{ try{ openItem(id); }catch(e){} },250); else if(it) toast(L({en:'This item can’t be shipped abroad right now',ar:'هذا الصنف لا يُشحن للخارج حالياً'})); } }; if(payHash||SHIP) setTimeout(goOn,50); else (function wait(){ const sp=$('#splash'); if(!sp.classList.contains('go')) return setTimeout(wait,100); setTimeout(goOn,Math.max(0,5000-(Date.now()-DOORS_T0))); })(); }
+} else if(savedLang&&location.hash!=='#fresh'&&(storeOk||LBL)){ if(payHash||SHIP||LBL){ $('#splash').classList.add('quick'); $$('.door,#splash .glow').forEach(d=>d.classList.add('off')); } const goOn=()=>{ if(S.needPhone||needPhone()) return; if(!payHash&&!SHIP){ if(LBL) window.__wantLb=true; afterLang(); return; } enterHome(); if(location.hash==='#orders') go('orders'); if(S.openAfter){ const id=S.openAfter; S.openAfter=null; const it=D.menuFor(S.mode).find(x=>x.id===id); if(it&&S.mode==='intl'&&catOf(it).intl&&!it.noIntl&&!it.hidden) setTimeout(()=>{ try{ openItem(id); }catch(e){} },250); else if(it) toast(L({en:'This item can’t be shipped abroad right now',ar:'هذا الصنف لا يُشحن للخارج حالياً'})); } }; if(payHash||SHIP||LBL) setTimeout(goOn,50); else (function wait(){ const sp=$('#splash'); if(!sp.classList.contains('go')) return setTimeout(wait,100); setTimeout(goOn,Math.max(0,5000-(Date.now()-DOORS_T0))); })(); }
 })();
 </script>
 </html>
