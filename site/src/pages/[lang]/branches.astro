@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import PageHead from '../../components/PageHead.astro';
 import PCard from '../../components/PCard.astro';
 import { langs, t, L, money, type Lang } from '../../i18n';
@@ -11,7 +12,12 @@ const desc = lang==='ar' ? 'فروع قصر الحلويات العربية في
 <Base lang={lang} title={t(lang,'sec_branches')} description={desc} path="branches">
 <PageHead big="فروعنا" eyebrow={lang==='ar'?'لبنان':'Lebanon'} title={t(lang,'sec_branches')} sub={lang==='ar'?'ثلاثة فروع للتوصيل والاستلام':'Three branches for delivery and pickup'} img="/app/img/store-lb.webp" />
 <div class="wrap" style="padding-top:44px">
-<div class="grid c3">{menu.branches.map((b: any) => <div class="card bcard" style={b.open?"":"opacity:.75"}><h2 class="disp" style="font-size:24px;margin:0">{L(b.name,lang)}</h2><div class="kv">📍 {L(b.area,lang)}</div>{b.open ? <div class="kv">🕒 {L(b.hours,lang)}</div> : <div><span class="pill-soon">⏳ {L(b.note,lang)}</span></div>}{b.open && <div class="kv">🛵 {t(lang,'delivery')} {money(b.deliveryFee)} · {t(lang,'eta')} {b.eta}</div>}<div class="kv" style="font-size:12.5px">{b.zones.join(' · ')}</div>{b.open && <div class="acts"><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}>📞 {b.phone}</a><a class="btn sm wa" href={`https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`} target="_blank" rel="noopener">WhatsApp</a><a class="btn sm o" href={`https://www.google.com/maps?q=${b.lat},${b.lng}`} target="_blank" rel="noopener">🗺 Maps</a></div>}</div>)}</div>
-<div class="card" style="margin-top:36px;padding:26px;border-radius:26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--indigo);color:#fff;border:0"><div style="flex:1;min-width:240px"><b style="font-size:19px;display:block">{t(lang,'lb_title')}</b><span style="opacity:.9">{t(lang,'lb_sub')}</span></div><a class="btn g" href={`${base}/app/`}>{t(lang,'cta_app')}</a></div>
+<div class="bgrid">{menu.branches.map((b: any, n: number) => <article class={`bc ${b.open?'':'soon'}`}><div class="num">0{n+1}</div><h2 class="h3">{L(b.name,lang)}</h2>
+  <div class="info"><Icon n="pin" s={17} /><span>{L(b.area,lang)}</span></div>
+  {b.open ? <><div class="info"><Icon n="clock" s={17} /><span>{L(b.hours,lang)}</span></div><div class="info"><Icon n="truck" s={17} /><span>{t(lang,'delivery')} {money(b.deliveryFee)} · {b.eta} {lang==='ar'?'':''}</span></div><div class="zones">{b.zones.map((z: string) => <span>{z}</span>)}</div>
+  <div class="acts"><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}><Icon n="phone" /><span dir="ltr">{b.phone}</span></a><a class="btn sm wa" href={`https://wa.me/${b.wa}?text=${encodeURIComponent(t(lang,'whatsapp_msg'))}`} target="_blank" rel="noopener"><Icon n="wa" />WhatsApp</a><a class="btn sm o" href={`https://www.google.com/maps?q=${b.lat},${b.lng}`} target="_blank" rel="noopener"><Icon n="map" />{lang==='ar'?'الخريطة':'Directions'}</a></div></> : <div><span class="pill-soon"><Icon n="hourglass" />{L(b.note,lang)}</span></div>}
+</article>)}</div>
+<div class="cta-band" style="margin-top:70px"><div class="tx"><span class="lbl">{lang==='ar'?'اطلب الآن':'Order now'}</span><b>{t(lang,'lb_title')}</b><span class="s">{t(lang,'lb_sub')}</span></div><div class="acts"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a></div></div>
+<style is:global>.bc .h3{margin:0 0 4px;font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1} [dir=rtl] .bc .h3{font-family:var(--ar);font-size:22px} .zones{display:flex;flex-wrap:wrap;gap:6px} .zones span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--ivory);color:var(--muted)}</style>
 </div>
 </Base>

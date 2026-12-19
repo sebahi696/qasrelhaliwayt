@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import PageHead from '../../components/PageHead.astro';
 import PCard from '../../components/PCard.astro';
 import { langs, t, L, type Lang } from '../../i18n';
@@ -10,10 +11,28 @@ const lang = Astro.params.lang as Lang; const base = import.meta.env.BASE_URL.re
 <Base lang={lang} title={t(lang,'contact_title')} description={t(lang,'contact_sub')} path="contact">
 <PageHead big="تواصل" eyebrow={lang==='ar'?'نحن هنا':'We are here'} title={t(lang,'contact_title')} sub={t(lang,'contact_sub')} small />
 <div class="wrap" style="padding-top:44px">
-<div class="grid c2" style="align-items:start">
-  <div class="card" style="padding:22px"><div class="eyebrow" style="margin-bottom:10px">{t(lang,'sec_branches')}</div>{menu.branches.map((b: any) => <div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>{L(b.name,lang)}</b><div class="muted" style="font-size:13.5px">{L(b.area,lang)} · {L(b.hours,lang)}</div>{b.open && <div class="row" style="margin-top:6px"><a class="btn sm o" href={`tel:+961${b.phone.replace(/\D/g,'').replace(/^0/,'')}`}>📞 {b.phone}</a><a class="btn sm wa" href={`https://wa.me/${b.wa}`} target="_blank" rel="noopener">WhatsApp</a></div>}</div>)}
-  <div style="padding:12px 0 0"><b>Email</b><div class="muted" style="font-size:14px"><a href="mailto:info@qasralhalaweyat.com">info@qasralhalaweyat.com</a> · <a href="mailto:sales@qasralhalaweyat.com">sales@qasralhalaweyat.com</a></div></div></div>
-  <form class="card" style="padding:22px;display:grid;gap:12px" id="cf"><div class="eyebrow">{lang==='ar'?'أرسل رسالة':'Send a message'}</div><div class="field"><label>{t(lang,'name')}</label><input id="cfName" required></div><div class="field"><label>{t(lang,'phone')} / Email</label><input id="cfContact" required></div><div class="field"><label>{lang==='ar'?'الرسالة':'Message'}</label><textarea id="cfMsg" rows="4" required></textarea></div><button class="btn p" type="submit">💬 {lang==='ar'?'إرسال عبر واتساب':'Send via WhatsApp'}</button><p class="muted" style="font-size:12.5px;margin:0">{lang==='ar'?'تُفتح رسالتك في واتساب جاهزة للإرسال.':'Your message opens in WhatsApp, ready to send.'}</p></form>
+<div class="cgrid">
+  <div>
+    <div class="cbox"><span class="lbl">{lang==='ar'?'اتصل بنا':'Talk to us'}</span>
+      <a class="cline" href="tel:+9611745752"><span class="ci"><Icon n="phone" /></span><span><small>{lang==='ar'?'الهاتف':'Phone'}</small><b dir="ltr">01 745 752</b></span></a>
+      <a class="cline" href={`https://wa.me/${menu.branches[0].wa}`} target="_blank" rel="noopener"><span class="ci wa"><Icon n="wa" /></span><span><small>WhatsApp</small><b dir="ltr">+961 3 215 616</b></span></a>
+      <a class="cline" href="mailto:info@qasralhalaweyat.com"><span class="ci"><Icon n="mail" /></span><span><small>{lang==='ar'?'البريد':'Email'}</small><b>info@qasralhalaweyat.com</b></span></a>
+      <a class="cline" href="mailto:sales@qasralhalaweyat.com"><span class="ci"><Icon n="box" /></span><span><small>{lang==='ar'?'الجملة والمناسبات':'Wholesale & events'}</small><b>sales@qasralhalaweyat.com</b></span></a>
+    </div>
+    <div class="cbox"><span class="lbl">{t(lang,'sec_branches')}</span>{menu.branches.map((b: any) => <div class="cbr"><b>{L(b.name,lang)}</b><div class="info"><Icon n="pin" s={16} /><span>{L(b.area,lang)}</span></div>{b.open ? <div class="info"><Icon n="clock" s={16} /><span>{L(b.hours,lang)}</span></div> : <span class="pill-soon"><Icon n="hourglass" />{L(b.note,lang)}</span>}</div>)}</div>
+  </div>
+  <form class="cbox form" id="cf"><span class="lbl">{lang==='ar'?'أرسل رسالة':'Send a message'}</span><h2 class="disp">{lang==='ar'?'كيف نقدر نساعدك؟':'How can we help?'}</h2><div class="field"><label>{t(lang,'name')}</label><input id="cfName" required></div><div class="field"><label>{t(lang,'phone')} / Email</label><input id="cfContact" required></div><div class="field"><label>{lang==='ar'?'الرسالة':'Message'}</label><textarea id="cfMsg" rows="5" required></textarea></div><button class="btn p" type="submit"><Icon n="wa" />{lang==='ar'?'إرسال عبر واتساب':'Send via WhatsApp'}</button><p class="muted" style="font-size:13px;margin:0">{lang==='ar'?'تُفتح رسالتك في واتساب جاهزة للإرسال.':'Your message opens in WhatsApp, ready to send.'}</p></form>
 </div></div>
+<style is:global>
+.cgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start} @media (max-width:860px){.cgrid{grid-template-columns:1fr}}
+.cbox{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;margin-bottom:22px;display:grid;gap:14px}
+.cbox.form h2{font-size:34px;margin:0 0 6px}
+.cline{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:6px 0}
+.cline .ci{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-deep)} .cline .ci.wa{background:#E7F7EE;color:#1FA855}
+.cline small{display:block;font-size:12px;color:var(--muted)} .cline b{font-weight:700;font-size:15px} .cline:hover b{color:var(--gold-deep)}
+.cbr{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px;justify-items:start} .cbr b{font-family:var(--display);font-size:21px;font-weight:600} [dir=rtl] .cbr b{font-family:var(--ar);font-size:18px}
+.field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.field input,.field textarea{border-radius:14px;border:1px solid var(--line);background:var(--ivory)} .field input:focus,.field textarea:focus{border-color:var(--gold);background:#fff}
+</style>
 <script is:inline>document.getElementById('cf').onsubmit=e=>{e.preventDefault();const g=i=>document.getElementById(i).value.trim();window.open(`https://wa.me/${document.body.dataset.wa}?text=${encodeURIComponent(g('cfName')+' ('+g('cfContact')+')\n'+g('cfMsg'))}`,'_blank');};</script>
 </Base>

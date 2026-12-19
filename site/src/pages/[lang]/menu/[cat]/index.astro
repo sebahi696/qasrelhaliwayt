@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import Icon from '../../../../components/Icon.astro';
 import PageHead from '../../../../components/PageHead.astro';
 import PCard from '../../../../components/PCard.astro';
 import { langs, t, L, money, type Lang } from '../../../../i18n';
@@ -10,9 +11,11 @@ const items = menu.items.filter((i: any) => i.cat === c.id);
 const desc = lang === 'ar' ? `${L(c.name,lang)} من قصر الحلويات العربية في بيروت — ${items.length} صنف مع الأسعار.` : `${L(c.name,lang)} from Qasr Al Halaweyat, Beirut — ${items.length} items with prices. ${c.intl ? 'Ships worldwide by DHL.' : 'Delivery and pickup in Lebanon.'}`;
 ---
 <Base lang={lang} title={L(c.name,lang)} description={desc} path={`menu/${c.id}`} image={items.find((i:any)=>i.img)?.img ? `${base}${items.find((i:any)=>i.img).img}` : undefined}>
-<PageHead big={c.name.ar} crumb={{href:`${base}/${lang}/menu/`,label:t(lang,'menu_title')}} eyebrow={c.intl ? '✈ ' + t(lang,'ships') : t(lang,'in_lebanon')} title={L(c.name,lang)} sub={`${items.length} ${lang==='ar'?'صنف':'items'}`} img={items.find((i:any)=>i.img)?.img} small />
-<div class="wrap" style="padding-top:44px">
+<PageHead big={c.name.ar} crumb={{href:`${base}/${lang}/menu/`,label:t(lang,'menu_title')}} eyebrow={c.intl ? t(lang,'ships') : t(lang,'in_lebanon')} title={L(c.name,lang)} sub={`${items.length} ${lang==='ar'?'صنف':'items'}`} img={items.find((i:any)=>i.img)?.img} small />
+<nav class="tabs-bar"><div class="wrap tabs">{menu.categories.map((x: any) => <a href={`${base}/${lang}/menu/${x.id}/`} aria-current={x.id===c.id?"page":undefined}>{L(x.name,lang)}</a>)}</div></nav>
+<div class="wrap" style="padding-top:56px">
 <div class="grid c4">{items.map((i: any) => <PCard i={i} lang={lang} href={`${base}/${lang}/menu/${c.id}/${i.id}/`} />)}</div>
-{!c.intl && <div class="card" style="margin-top:36px;padding:26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--indigo);color:#fff;border:0;border-radius:26px"><div style="flex:1;min-width:240px"><b style="font-size:19px;display:block">{t(lang,'lb_title')}</b><span style="opacity:.9">{t(lang,'lb_sub')}</span></div><a class="btn g" href={`${base}/app/`}>{t(lang,'cta_app')}</a><a class="btn wa" href={`https://wa.me/${menu.branches[0].wa}`} target="_blank" rel="noopener">💬 WhatsApp</a></div>}
+{!c.intl && <div class="cta-band" style="margin-top:80px"><div class="tx"><span class="lbl">{lang==='ar'?'اطلب الآن':'Order now'}</span><b>{t(lang,'lb_title')}</b><span class="s">{t(lang,'lb_sub')}</span></div><div class="acts"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a><a class="btn lt" href={`https://wa.me/${menu.branches[0].wa}`} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></div>}
 </div>
+<style is:global>.tabs-bar{position:sticky;top:67px;z-index:5;background:rgba(251,246,236,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)} @media (max-width:1060px){.tabs-bar{top:61px}}</style>
 </Base>

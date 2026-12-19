@@ -4,6 +4,8 @@
 // then refreshed in the browser from the live panel settings. "Order" opens the app's Worldwide store
 // (/app/#ship-<lang>-<country>-<item>), which runs in the browser — no install needed — and has the one checkout.
 import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import wb from '../../../data/whitebg.json';
 import PageHead from '../../../components/PageHead.astro';
 import PCard from '../../../components/PCard.astro';
 import { langs, t, L, money, type Lang } from '../../../i18n';
@@ -37,29 +39,40 @@ const orderUrl = (id?: number) => `${base}/app/#ship-${lang}${id ? '-' + id : ''
 @media (max-width:760px){ .ishop-top{grid-template-columns:1fr} .ishop-steps{grid-template-columns:1fr} .ishop-bar select{min-width:0;width:100%} }
 </style>
 <PageHead big="العالم" eyebrow="DHL Express" title={t(lang,'shop_title')} sub={t(lang,'shop_sub')} img="/app/img/store-ww.webp" />
-<div class="wrap" style="padding-top:40px">
-  <div class="ishop-top">
-    <div></div>
-    <div style="display:grid;gap:6px;justify-items:start"><a class="btn g" id="ishopGo" href={orderUrl()} style="height:52px;padding:0 22px;font-size:16px">🌍 {T.open} →</a><span class="muted" style="font-size:12.5px">{T.noapp}</span></div>
+<div class="wrap" style="padding-top:0">
+  <div class="ifbar">
+    <div><span class="ci"><Icon n="plane" /></span><div><small>DHL Express</small><b id="ishopEst">{lang === 'ar' ? 'سعر DHL المباشر عند الطلب' : 'Live DHL price at checkout'}</b></div></div>
+    <div><span class="ci"><Icon n="bag" /></span><div><small>{T.min}</small><b class="money" id="ishopMin">{money(I.minOrderUsd)}</b></div></div>
+    <div><span class="ci"><Icon n="box" /></span><div><small>{T.free}</small><b class="money" id="ishopFree">{money(I.freeOver)}</b></div></div>
+    <a class="btn p" id="ishopGo" href={orderUrl()}><Icon n="globe" />{T.open}</a>
   </div>
-  <div id="ishopOff">⏳ {T.off}</div>
-  <div class="card ishop-bar">
-    <div style="flex:1;min-width:200px;display:flex;gap:18px;flex-wrap:wrap">
-      <div><div class="k">DHL Express</div><div class="v" id="ishopEst">{lang === 'ar' ? 'سعر DHL المباشر عند الطلب' : 'Live DHL price at checkout'}</div></div>
-      <div><div class="k">{T.min}</div><div class="v money" id="ishopMin">{money(I.minOrderUsd)}</div></div>
-      <div><div class="k">{T.free}</div><div class="v money" id="ishopFree">{money(I.freeOver)}</div></div>
-    </div>
-  </div>
-  <div class="ishop-steps"><div class="card"><b>1</b><span>{T.h1}</span></div><div class="card"><b>2</b><span>{T.h2}</span></div><div class="card"><b>3</b><span>{T.h3}</span></div></div>
-  <div class="cats" id="ishopCats" style="margin-top:14px">{cats.map(c => <a class="catchip" href={`#${c.id}`}>{c.emoji} {L(c.name,lang)}</a>)}<a class="catchip" href={`${base}/${lang}/menu/`}>🇱🇧 {t(lang,'in_lebanon')}</a></div>
-  <div id="ishopList">
-  {cats.map(c => <section id={c.id} style="padding-top:26px"><h2 class="disp" style="font-size:30px;margin:0 0 14px">{c.emoji} {L(c.name,lang)}</h2><div class="grid c4">{items.filter(i => i.cat === c.id).map(i => <div class="card pcard"><a href={orderUrl(i.id)} class="ph" style="display:block">{img(i) ? <img src={img(i)} alt={L(i.name,lang)} loading="lazy" width="400" height="400"/> : <div class="e">🍯</div>}</a><div class="b"><a href={orderUrl(i.id)} class="n" style="text-decoration:none">{L(i.name,lang)}</a><div class="row" style="justify-content:space-between;margin-top:6px"><div class="pr money" style="margin:0">{money(i.price)} <small>{unitL(i.unit)}</small></div><a class="btn p sm" href={orderUrl(i.id)}>{T.order} →</a></div></div></div>)}</div></section>)}
-  </div>
-  <section class="sec"><p class="muted" style="font-size:14px">📦 {t(lang,'ship_note')} <a href={`${base}/${lang}/shipping/`}>{t(lang,'shipping_title')} →</a></p></section>
+  <div id="ishopOff"><Icon n="hourglass" s={16} /> {T.off}</div>
+  <div class="isteps"><div><b>01</b><span>{T.h1}</span></div><div><b>02</b><span>{T.h2}</span></div><div><b>03</b><span>{T.h3}</span></div></div>
 </div>
+<nav class="tabs-bar"><div class="wrap tabs" id="ishopCats">{cats.map(c => <a href={`#${c.id}`}>{L(c.name,lang)}</a>)}<a href={`${base}/${lang}/menu/`}>{t(lang,'in_lebanon')}</a></div></nav>
+<div class="wrap">
+  <div id="ishopList">
+  {cats.map((c, n) => <section id={c.id} class="msec"><div class="sec-h"><div><span class="lbl"><b>{String(n+1).padStart(2,'0')}</b>DHL Express</span><h2 class="disp">{L(c.name,lang)}</h2></div></div><div class="grid c4">{items.filter(i => i.cat === c.id).map(i => <a class="pcard" href={orderUrl(i.id)}><div class="ph">{img(i) ? <img class={(wb as string[]).includes(String(i.img).match(/item_(\d+)/)?.[1]||'')?'wb':''} src={img(i)} alt={L(i.name,lang)} loading="lazy" width="400" height="400"/> : <div class="e"><Icon n="box" s={40} /></div>}</div><div class="b"><div class="n">{L(i.name,lang)}</div><div class="ft"><div class="pr money">{money(i.price)} <small>{unitL(i.unit)}</small></div><span class="add"><Icon n="plus" s={17} /></span></div></div></a>)}</div></section>)}
+  </div>
+  <p class="shipnote"><Icon n="shield" s={18} /> <span>{t(lang,'ship_note')} <a href={`${base}/${lang}/shipping/`}>{t(lang,'shipping_title')}</a></span></p>
+</div>
+<style is:global>
+.ifbar{position:relative;margin-top:-44px;z-index:2;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:0;align-items:center;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 50px rgba(90,30,34,.08);padding:10px}
+.ifbar>div{display:flex;gap:12px;align-items:center;padding:14px 18px;border-inline-end:1px solid var(--line)} .ifbar>div:nth-child(3){border:0}
+.ifbar .ci{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-deep);flex:none}
+.ifbar small{display:block;font-size:12px;color:var(--muted)} .ifbar b{font-size:14.5px}
+.ifbar .btn{margin:0 8px}
+#ishopOff{display:none;align-items:center;gap:8px;margin:16px 0 0;padding:14px 18px;border-radius:16px;background:var(--gold-soft);color:var(--gold-deep);font-size:14px}
+.isteps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:44px 0 10px}
+.isteps div{display:flex;gap:14px;align-items:flex-start;font-size:14.5px;line-height:1.6;color:#4a3a3d} .isteps b{font-family:var(--display);font-weight:600;font-size:34px;line-height:.9;color:var(--gold)}
+.tabs-bar{position:sticky;top:67px;z-index:5;background:rgba(251,246,236,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:30px} @media (max-width:1060px){.tabs-bar{top:61px}}
+.msec{padding-top:70px;scroll-margin-top:150px} .msec .sec-h{margin-bottom:28px} .msec .sec-h h2{font-size:clamp(32px,3.4vw,44px)}
+.shipnote{display:flex;gap:10px;align-items:flex-start;margin-top:60px;padding:20px 22px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--muted);line-height:1.6} .shipnote .ic{color:var(--gold);margin-top:2px}
+@media (max-width:900px){.ifbar{grid-template-columns:1fr 1fr;margin-top:-30px}.ifbar>div{border:0;padding:10px}.ifbar>div:first-child{grid-column:1/-1}.ifbar .btn{grid-column:1/-1;margin:6px}.isteps{grid-template-columns:1fr;gap:16px}}
+</style>
 <script is:inline src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
 <script is:inline src={`${base}/app/data.js`} defer></script>
-<script is:inline define:vars={{ lang, base, T, U: Object.fromEntries(['kg','half','plate','piece','tray','box','cup','pcs12'].map(u => [u, t(lang,'u_'+u)])), daysW: t(lang,'days'), inLb: t(lang,'in_lebanon') }}>
+<script is:inline define:vars={{ lang, base, T, WB: wb, U: Object.fromEntries(['kg','half','plate','piece','tray','box','cup','pcs12'].map(u => [u, t(lang,'u_'+u)])), daysW: t(lang,'days'), inLb: t(lang,'in_lebanon') }}>
 document.addEventListener('DOMContentLoaded', () => {
   const D = window.QASR; if (!D) return;
   const Lx = o => o && typeof o === 'object' ? (o[lang] || o.en || '') : (o || '');
@@ -69,15 +82,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const link = id => `${base}/app/#ship-${lang}${id ? '-' + id : ''}`;   // no country here: the customer picks it at checkout
   function render() {
     document.getElementById('ishopEst').textContent = (lang === 'ar' ? 'سعر DHL المباشر لبلدك ومدينتك عند الدفع' : 'Live DHL price for your country and city at checkout') + ' · ' + D.shipCountries().length + (lang === 'ar' ? ' دولة' : ' countries');
-    document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); { const fe = document.getElementById('ishopFree'); if (isFinite(D.intl.freeOver)) fe.textContent = money(D.intl.freeOver); else fe.parentElement.style.display = 'none'; }
-    document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'block';
+    document.getElementById('ishopMin').textContent = money(D.intl.minOrderUsd); { const fe = document.getElementById('ishopFree'); if (isFinite(D.intl.freeOver)) fe.textContent = money(D.intl.freeOver); else fe.parentElement.parentElement.style.display = 'none'; }
+    document.getElementById('ishopOff').style.display = D.settings.intlLive ? 'none' : 'flex';
     document.getElementById('ishopGo').href = link();
     const cats = D.liveCategories().filter(x => x.intl && !x.hidden);
     const items = (D.menuFor ? D.menuFor('intl') : D.liveItems()).filter(it => cats.some(x => x.id === it.cat) && !it.noIntl && !it.hidden);
-    document.getElementById('ishopCats').innerHTML = cats.filter(x => items.some(i => i.cat === x.id)).map(x => `<a class="catchip" href="#${esc(x.id)}">${esc(x.emoji || '')} ${esc(Lx(x.name))}</a>`).join('') + `<a class="catchip" href="${base}/${lang}/menu/">🇱🇧 ${esc(inLb)}</a>`;
-    document.getElementById('ishopList').innerHTML = cats.map(x => { const its = items.filter(i => i.cat === x.id); if (!its.length) return '';
-      return `<section id="${esc(x.id)}" style="padding-top:26px"><h2 class="disp" style="font-size:30px;margin:0 0 14px">${esc(x.emoji || '')} ${esc(Lx(x.name))}</h2><div class="grid c4">${its.map(i => { const so = i.available === false; const u = i.unit && U[i.unit] ? ` <small>${esc(U[i.unit])}</small>` : ''; const im = imgOf(i);
-        return `<div class="card pcard ${so ? 'so' : ''}"><a href="${so ? '#' : link(i.id)}" class="ph" style="display:block">${im ? `<img src="${esc(im)}" alt="${esc(Lx(i.name))}" loading="lazy" width="400" height="400">` : '<div class="e">🍯</div>'}</a><div class="b"><span class="n">${esc(Lx(i.name))}</span><div class="row" style="justify-content:space-between;margin-top:6px"><div class="pr money" style="margin:0">${money(i.price)}${u}</div>${so ? `<span class="chip" style="font-size:12px">${esc(T.soldout)}</span>` : `<a class="btn p sm" href="${link(i.id)}">${esc(T.order)} →</a>`}</div></div></div>`; }).join('')}</div></section>`; }).join('');
+    document.getElementById('ishopCats').innerHTML = cats.filter(x => items.some(i => i.cat === x.id)).map(x => `<a href="#${esc(x.id)}">${esc(Lx(x.name))}</a>`).join('') + `<a href="${base}/${lang}/menu/">${esc(inLb)}</a>`;
+    const PLUS = '<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    let n = 0;
+    document.getElementById('ishopList').innerHTML = cats.map(x => { const its = items.filter(i => i.cat === x.id); if (!its.length) return ''; n++;
+      return `<section id="${esc(x.id)}" class="msec"><div class="sec-h"><div><span class="lbl"><b>${String(n).padStart(2,'0')}</b>DHL Express</span><h2 class="disp">${esc(Lx(x.name))}</h2></div></div><div class="grid c4">${its.map(i => { const so = i.available === false; const u = i.unit && U[i.unit] ? ` <small>${esc(U[i.unit])}</small>` : ''; const im = imgOf(i); const w = (String(i.img||'').match(/item_(\d+)/)||[])[1]; const wbc = w && WB.includes(w) ? 'wb' : '';
+        return `<a class="pcard ${so ? 'so' : ''}" href="${so ? '#' : link(i.id)}"><div class="ph">${im ? `<img class="${wbc}" src="${esc(im)}" alt="${esc(Lx(i.name))}" loading="lazy" width="400" height="400">` : ''}${so ? `<span class="tag">${esc(T.soldout)}</span>` : ''}</div><div class="b"><div class="n">${esc(Lx(i.name))}</div><div class="ft"><div class="pr money">${money(i.price)}${u}</div><span class="add">${PLUS}</span></div></div></a>`; }).join('')}</div></section>`; }).join('');
   }
   try { render(); } catch (e) { console.warn(e); }
   D.syncConfig().then(() => { try { render(); } catch (e) { console.warn(e); } });
