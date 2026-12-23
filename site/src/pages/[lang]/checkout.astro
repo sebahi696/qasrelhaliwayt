@@ -28,7 +28,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
       <div class="mapbox"><div id="map"></div><div class="pin" aria-hidden="true"><svg width="34" height="44" viewBox="0 0 40 52"><path d="M20 51S38 31.5 38 19A18 18 0 1 0 2 19c0 12.5 18 32 18 32z" fill="#5A1E22"/><circle cx="20" cy="19" r="7" fill="#F3DC9A"/></svg></div>
         <form class="msearch" id="mSearchF"><Icon n="search" s={16} /><input id="mSearch" placeholder={ar ? 'ابحث عن منطقة أو شارع' : 'Search area or street'} autocomplete="off"></form><div class="mres" id="mRes" hidden></div>
         <button type="button" class="mloc" id="mLoc" aria-label={ar ? 'موقعي' : 'Use my location'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
-        <div class="mload" id="mLoad">{ar ? 'جارٍ تحميل الخريطة…' : 'Loading map…'}</div></div>
+        <button type="button" class="munl" id="mUnlock">{ar ? 'تعديل الدبوس' : 'Adjust pin'}</button><div class="mload" id="mLoad">{ar ? 'جارٍ تحميل الخريطة…' : 'Loading map…'}</div></div>
       <div class="zone" id="zone"><span class="dot"></span><div><b id="zPlace">—</b><small id="zSub"></small></div></div>
       <div class="frow"><label class="fl"><span>{ar ? 'البناية *' : 'Building *'}</span><input id="aBldg" maxlength="80" autocomplete="address-line1"></label><label class="fl sm"><span>{ar ? 'الطابق' : 'Floor'}</span><input id="aFloor" maxlength="20" inputmode="numeric"></label></div>
       <button type="button" class="addl" id="addNote">+ {ar ? 'إرشادات للسائق' : 'Directions for the driver'}</button>
@@ -132,6 +132,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 .mres{position:absolute;top:58px;left:10px;right:10px;z-index:5;background:#fff;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.15);max-height:180px;overflow:auto}
 .mres button{display:block;width:100%;text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px} .mres button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .mloc{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--indigo);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.munl{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;height:40px;padding:0 18px;border-radius:999px;background:var(--indigo);color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.2)} @media (pointer:coarse){.munl{display:block} #map{touch-action:pan-y pinch-zoom} .mapbox.lockd .leaflet-container{touch-action:pan-y pinch-zoom!important} .mapbox:not(.lockd){outline:3px solid var(--gold);outline-offset:-3px}}
 .mload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;z-index:0}
 .leaflet-control-zoom{display:none}
 .zone{display:flex;gap:12px;align-items:center;padding:2px 2px}
@@ -210,6 +211,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
  .mbar>div{display:grid} .mbar small{font-size:11.5px;color:var(--muted);font-weight:700} .mbar b{font-size:19px;font-weight:800}
  .mbar .btn{flex:1;height:52px;border-radius:14px;font-size:15px} .mbar .btn[disabled]{background:#E9DFD0;color:#9C8E86}
 }
+@media (max-width:960px){.fl input,.fl select,.fl textarea,.promo input,.msearch input{font-size:16px}} html,body{overflow-x:clip}
 @media (max-width:700px){.co-lock{display:none}.co-back span{display:none}.co-ttl h1{font-size:25px}.co-top .wrap{min-height:62px}}
 .co-empty{text-align:center;padding:90px 0} .co-empty h2{font-family:var(--display);font-size:40px;font-weight:600;margin:0 0 8px} .co-empty p{color:var(--muted);margin:0 0 24px}
 .co-done{max-width:640px;padding-top:50px;text-align:center}
@@ -290,7 +292,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return null; }
   async function initMap() { if (M.map || ST !== 'lb' || S.type !== 'delivery' || S.xAddr) return; try { await loadLeaflet(); } catch (e) { $('#mLoad').textContent = W('The map needs an internet connection.', 'الخريطة تحتاج اتصالاً بالإنترنت.'); return; }
     const b = brOpen()[0] || br()[0]; const start = draft.pin ? [draft.pin.lat, draft.pin.lng] : [b.lat || 33.8938, b.lng || 35.5018];
-    M.map = window.L.map('map', { zoomControl: true, attributionControl: true }).setView(start, draft.pin ? 18 : 15);
+    const touch = matchMedia('(pointer: coarse)').matches;
+    M.map = window.L.map('map', { zoomControl: true, attributionControl: true, dragging: !touch, touchZoom: !touch, scrollWheelZoom: !touch, doubleClickZoom: !touch, tap: false }).setView(start, draft.pin ? 18 : 15);
+    if (touch) { const box = $('.mapbox'); box.classList.add('lockd'); $('#mUnlock').onclick = () => { const on = !box.classList.contains('lockd'); if (on) { box.classList.add('lockd'); M.map.dragging.disable(); M.map.touchZoom.disable(); } else { box.classList.remove('lockd'); M.map.dragging.enable(); M.map.touchZoom.enable(); } $('#mUnlock').textContent = on ? W('Adjust pin', 'تعديل الدبوس') : W('Done', 'تم'); }; }
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(M.map);
     M.map.on('movestart', () => $('.mapbox .pin').classList.add('up'));
     M.map.on('moveend', () => { $('.mapbox .pin').classList.remove('up'); const c = M.map.getCenter(); S.pin = { lat: c.lat, lng: c.lng }; S.names = null; render(); clearTimeout(M.t); M.t = setTimeout(() => rev(c.lat, c.lng), 500); });
@@ -432,10 +436,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const PAY = { o: null, snap: null, lib: null };
   const payMsg = (t, k) => { const m = $('#payMsg'); m.hidden = !t; m.className = 'pmsg ' + (k || ''); m.textContent = t || ''; };
   const decodeJwt = j => { let p = j.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; return JSON.parse(atob(p)); };
-  async function loadUC(jwt) { const d = decodeJwt(jwt); const c = d.ctx && d.ctx[0] && d.ctx[0].data || {}; if (!c.clientLibrary) throw new Error('clientLibrary'); if (window.VAS && window.VAS.UnifiedCheckout && PAY.lib === c.clientLibrary) return; await new Promise((res, rej) => { const o = $('#ucSdk'); if (o) o.remove(); const sc = document.createElement('script'); sc.id = 'ucSdk'; sc.src = c.clientLibrary; sc.crossOrigin = 'anonymous'; if (c.clientLibraryIntegrity) sc.integrity = c.clientLibraryIntegrity; sc.onload = res; sc.onerror = () => rej(new Error('SDK')); document.head.appendChild(sc); }); PAY.lib = c.clientLibrary; }
+  async function loadUC(jwt) { const d = decodeJwt(jwt); const c = d.ctx && d.ctx[0] && d.ctx[0].data || {}; if (!c.clientLibrary) throw new Error('clientLibrary'); if (window.VAS && window.VAS.UnifiedCheckout && PAY.lib === c.clientLibrary) return; await new Promise((res, rej) => { const o = $('#ucSdk'); if (o) o.remove(); const sc = document.createElement('script'); sc.id = 'ucSdk'; sc.src = c.clientLibrary; sc.crossOrigin = 'anonymous'; if (c.clientLibraryIntegrity) sc.integrity = c.clientLibraryIntegrity; sc.onload = res; sc.onerror = () => rej(new Error('SDK')); document.head.appendChild(sc); }); PAY.lib = c.clientLibrary;
+    for (let i = 0; i < 60 && !(window.VAS && window.VAS.UnifiedCheckout); i++) await new Promise(r => setTimeout(r, 100));   /* the areeba library finishes setting itself up a moment after it loads */
+    if (!(window.VAS && window.VAS.UnifiedCheckout)) { PAY.lib = null; throw new Error('VAS'); } }
   function startPay(o, snap) { PAY.o = o; PAY.snap = snap; $('#payAmt').textContent = fmt(o.total); $('#paySub').textContent = `${W('Order', 'طلب')} #${o.id}`; $('#payCash').hidden = o.type === 'intl'; $('#pay').classList.add('on'); $('#payBg').classList.add('on'); runPay(); }
   function why(cj) { const s = String(cj.status || ''), r = String(cj.reason || ''); if (/DECLINED/.test(s) || /DECLINE|INSUFFICIENT|EXPIRED|STOLEN|LOST|CVN|AVS/i.test(r)) return W('Your bank declined this card. Please check the details or try another card.', 'رفض البنك هذه البطاقة. تحقق من البيانات أو جرّب بطاقة أخرى.'); if (/AUTHENTICATION|3DS|PAYER_AUTH/i.test(s + r)) return W('The bank verification (OTP) was not completed. Please try again.', 'لم يكتمل تحقق البنك (OTP). حاول مجدداً.'); return cj.message || cj.error || W('The payment did not go through. Please try again.', 'لم تتم عملية الدفع. حاول مجدداً.'); }
-  async function runPay() { const o = PAY.o; payMsg(''); $('#payRetry').hidden = true; $('#ucSel').innerHTML = ''; $('#ucPay').innerHTML = '<div class="spin"></div>';
+  async function runPay(again) { const o = PAY.o; payMsg(''); $('#payRetry').hidden = true; $('#ucSel').innerHTML = ''; $('#ucPay').innerHTML = '<div class="spin"></div>';
     try { const r = await fetch('/api/pay/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id }) }); const j = await r.json();
       if (j.paid) return paid();
       if (j.error === 'priceMismatch') { $('#ucPay').innerHTML = ''; payMsg(o.type === 'intl' ? W('The DHL price changed, so your card was not charged. Please place the order again, or message us on WhatsApp.', 'تغيّر سعر DHL، لذلك لم يُخصم أي مبلغ. أعد الطلب أو راسلنا عبر واتساب.') : W('We could not confirm the prices of this order, so your card was not charged. You can pay cash instead.', 'لم نتمكن من تأكيد الأسعار، لذلك لم يُخصم أي مبلغ. يمكنك الدفع نقداً.'), 'bad'); return; }
@@ -443,11 +449,12 @@ document.addEventListener('DOMContentLoaded', () => {
       await loadUC(j.jwt); $('#ucPay').innerHTML = ''; const client = await window.VAS.UnifiedCheckout(j.jwt); const co = await client.createCheckout({ autoProcessing: true }); const result = await co.mount({ paymentSelection: '#ucSel', paymentScreen: '#ucPay' });
       payMsg(W('Confirming your payment…', 'جارٍ تأكيد الدفعة…')); const c = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id, jwt: result }) }); const cj = await c.json();
       if (cj.ok) paid(); else { payMsg(why(cj), 'bad'); $('#payRetry').hidden = false; $('#ucSel').innerHTML = ''; $('#ucPay').innerHTML = ''; }
-    } catch (e) { console.warn('pay', e); payMsg(W('The secure payment form could not open. Please try again.', 'تعذّر فتح نموذج الدفع الآمن. حاول مجدداً.'), 'bad'); $('#payRetry').hidden = false; $('#ucPay').innerHTML = '';
+    } catch (e) { console.warn('pay', e); if (!again && !/priceMismatch/.test(String(e && e.message))) { PAY.lib = null; return runPay(true); }   /* first-load hiccup: retry once by itself */
+      payMsg(W('The secure payment form could not open. Please try again.', 'تعذّر فتح نموذج الدفع الآمن. حاول مجدداً.') + (e && e.message ? ' (' + String(e.message).slice(0, 60) + ')' : ''), 'bad'); $('#payRetry').hidden = false; $('#ucPay').innerHTML = '';
       try { const r = await fetch('/api/pay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id }) }); const j = await r.json(); if (j.paid) paid(); } catch (x) {} } }
   function closePay() { $('#pay').classList.remove('on'); $('#payBg').classList.remove('on'); }
   function paid() { closePay(); Q.CART[ST].cart = []; Q.save(ST); done(PAY.snap, true); }
-  $('#payRetry').onclick = runPay;
+  $('#payRetry').onclick = () => runPay(true);
   $('#payLater').onclick = () => { closePay(); toast(W('Payment cancelled — your order was not sent. You can try again.', 'أُلغي الدفع — لم يُرسل طلبك. يمكنك المحاولة مجدداً.')); };
   $('#payCash').onclick = async () => { const o = PAY.o; try { const r = await fetch('/api/pay/cash', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id, phone: o.customer.phone }) }); const j = await r.json(); if (j.ok) { o.pay = 'cash'; closePay(); Q.CART[ST].cart = []; Q.save(ST); done(PAY.snap, false); } else toast(j.error || 'Error'); } catch (e) { toast('Error'); } };
 
