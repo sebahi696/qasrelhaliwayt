@@ -4,10 +4,10 @@
 import { configured, sbGetOrder } from '../../_lib/cybs.js';
 
 // After paying: the app shows its own result screen; a payment link shows the small result page below.
-// (The old website checkout is retired — website orders are paid in the app's Worldwide store, so 'site' also lands in the app.)
+// Website orders return to the website checkout page, which shows the result.
 function dest(origin, { back, lang, status, id }) {
   if (back === 'link') return `${origin}/api/pay/start?order=${encodeURIComponent(id || '')}&lang=${lang}&back=link&done=${status}`;
-  return `${origin}/app/#pay-${status}-${id || ''}`;
+  return `${origin}/${lang === 'ar' ? 'ar' : 'en'}/checkout/?pay=${status}&order=${encodeURIComponent(id || '')}`;
 }
 function donePage(lang, id, row, status) {
   const ar = lang === 'ar'; const T = (en, a) => ar ? a : en; const paid = !!(row.data || {}).paid; const ok = paid || status === 'ok';
@@ -55,7 +55,7 @@ export async function onRequestGet({ request, env }) {
 <script>
 const ORDER=${JSON.stringify(id)}, BACK=${JSON.stringify(back)}, LANG=${JSON.stringify(lang)};
 const msg=document.getElementById('msg'), spin=document.getElementById('spin'), retry=document.getElementById('retry');
-const DEST=s=>BACK==='link'?location.origin+'/api/pay/start?order='+ORDER+'&lang='+LANG+'&back=link&done='+s:location.origin+'/app/#pay-'+s+'-'+ORDER;
+const DEST=s=>BACK==='link'?location.origin+'/api/pay/start?order='+ORDER+'&lang='+LANG+'&back=link&done='+s:location.origin+'/'+(LANG==='ar'?'ar':'en')+'/checkout/?pay='+s+'&order='+ORDER;
 document.getElementById('cancel').onclick=()=>location.href=DEST('cancel');
 function say(cls,t){ msg.className='msg '+cls; msg.textContent=t; }
 function decode(jwt){ let p=jwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); while(p.length%4) p+='='; return JSON.parse(atob(p)); }

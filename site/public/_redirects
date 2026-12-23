@@ -1,5 +1,10 @@
 # Cloudflare Pages redirects — old Shopify URLs to the new site
 / /en/ 302
+# The customer app (PWA) is parked — customers order on the website. The staff panel stays at /app/admin.
+/app /en/ 302
+/app/ /en/ 302
+/app/index.html /en/ 302
+/app/manifest.json /en/ 302
 /collections/all /en/shop/ 301
 /collections/baklava /en/shop/#baklava 301
 /collections/maamoul /en/shop/#maamoul 301

@@ -24,7 +24,7 @@ const wwNav: [string,string,boolean][] = [[url(lang,'shop'), AR?'المتجر':'
 <html lang={lang} dir={dir} data-store={store}>
 <head>
 <meta charset="utf-8">
-<script is:inline>(function(){var h=document.documentElement,s=h.getAttribute("data-store");try{if(s==="auto"){s=localStorage.getItem("qasr_site_store")||"lb";h.setAttribute("data-store",s);}else if(s==="lb"||s==="ww"){localStorage.setItem("qasr_site_store",s);}}catch(e){if(s==="auto")h.setAttribute("data-store","lb");}})();</script>
+<script is:inline>(function(){var h=document.documentElement,s=h.getAttribute("data-store");try{if(s==="auto"){var m=location.search.match(/[?&]s=(lb|ww)/);s=(m&&m[1])||localStorage.getItem("qasr_site_store")||"lb";h.setAttribute("data-store",s);}else if(s==="lb"||s==="ww"){localStorage.setItem("qasr_site_store",s);}}catch(e){if(s==="auto")h.setAttribute("data-store","lb");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{fullTitle}</title>
 <meta name="description" content={description}>
@@ -42,8 +42,11 @@ const wwNav: [string,string,boolean][] = [[url(lang,'shop'), AR?'المتجر':'
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
 <script type="application/ld+json" set:html={JSON.stringify(org)} />
 {jsonld.map(j => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
-<script is:inline define:vars={{ lang, base }}>window.QS = { lang, base };</script>
+{store !== 'none' && <>
+<script is:inline defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script is:inline defer src={`${base}/app/config.js`}></script>
+<script is:inline defer src={`${base}/app/data.js`}></script>
+<script is:inline defer src={`${base}/js/qshop.js?v=1`}></script></>}
 <style is:global>
 :root{--gold:#B08C2E;--gold2:#F3DC9A;--gold-deep:#8A6A1E;--gold-soft:#F6EBCF;--indigo:#5A1E22;--indigo-deep:#331016;--indigo-soft:#F3E4E6;--rose:#973E4D;--turq:#B08C2E;--ivory:#FBF6EC;--paper:#fff;--sand:#EADFCB;--line:#EFE4D4;--ink:#2A1116;--muted:#7A6A6E;--ok:#2E9E5B;--ok-bg:#E6F4EB;--danger:#B3261E;--display:'Cormorant Garamond',Georgia,serif;--body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;--ar:'El Messiri','Segoe UI',Tahoma,sans-serif;--arb:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--w:1200px;color-scheme:light}
 *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -131,7 +134,7 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
 .sec.dark .wrap{position:relative} .sec.dark .sec-h p{color:rgba(251,246,236,.7)} .sec.dark .lbl{color:var(--gold2)} .sec.dark .lbl::after{background:var(--gold2)}
 @media (max-width:760px){.sec.dark{margin-top:72px;padding:70px 0 76px}}
 /* product card */
-.pcard{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);position:relative}
+.pcard{display:flex;flex-direction:column;color:var(--ink);position:relative} .pcard a{text-decoration:none;color:inherit} .pcard .ph{display:block}
 .pcard .ph{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)} .pcard .ph img.wb{object-fit:contain;padding:7%}
 .pcard:hover .ph img{transform:scale(1.05)}
@@ -143,8 +146,8 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
 .pcard .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .pcard .pr{font-weight:700;font-size:15px;color:var(--indigo)} .pcard .pr small{font-weight:500;font-size:12.5px;color:var(--muted)}
 .pcard .add{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(176,140,46,.55);color:var(--gold-deep);transition:background .25s,color .25s,border-color .25s}
-.pcard:hover .add{background:var(--indigo);border-color:var(--indigo);color:var(--gold2)}
-.dark .pcard{color:var(--ivory)} .dark .pcard .n{color:var(--ivory)} .dark .pcard .pr{color:var(--gold2)} .dark .pcard .pr small,.dark .pcard .d{color:rgba(251,246,236,.6)} .dark .pcard .ph{border-color:transparent} .dark .pcard .add{border-color:rgba(243,220,154,.5);color:var(--gold2)} .dark .pcard:hover .add{background:var(--gold2);color:var(--indigo-deep)}
+.pcard .add:hover{background:var(--indigo);border-color:var(--indigo);color:var(--gold2)}
+.dark .pcard{color:var(--ivory)} .dark .pcard .n{color:var(--ivory)} .dark .pcard .pr{color:var(--gold2)} .dark .pcard .pr small,.dark .pcard .d{color:rgba(251,246,236,.6)} .dark .pcard .ph{border-color:transparent} .dark .pcard .add{border-color:rgba(243,220,154,.5);color:var(--gold2)} .dark .pcard .add:hover{background:var(--gold2);color:var(--indigo-deep)}
 .pcard.so{opacity:.5;pointer-events:none}
 @media (max-width:560px){.pcard .ph{border-radius:16px} .pcard .n{font-size:17px} .pcard .b{padding-top:12px} .pcard .d{display:none} .pcard .add{width:34px;height:34px} .pcard .add .ic{width:15px;height:15px}}
 /* page head */
@@ -229,6 +232,61 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
 @media (max-width:1060px){.hdr-cart{width:auto!important;padding:0 10px!important;gap:6px}}
 [data-store=none] .h-none{grid-template-columns:1fr auto 1fr}
 
+
+/* ===== website shop: options dialog, cart drawer, toast ===== */
+html.qs-lock{overflow:hidden}
+.qs-bg{position:fixed;inset:0;background:rgba(33,10,14,.45);backdrop-filter:blur(2px);z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}
+.qs-bg.on{opacity:1;pointer-events:auto}
+.qs-x{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--ink);flex:none}
+.qs-opt{visibility:hidden;position:fixed;left:50%;top:50%;width:min(900px,calc(100% - 28px));max-height:calc(100% - 36px);overflow:auto;transform:translate(-50%,-46%);opacity:0;pointer-events:none;background:var(--ivory);border-radius:26px;z-index:61;transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1);box-shadow:0 40px 100px rgba(0,0,0,.3)}
+.qs-opt.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;visibility:visible}
+.qs-opt>.qs-x{position:absolute;top:14px;inset-inline-end:14px;z-index:2}
+#qsOptIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.qo-ph{position:relative;background:#fff;min-height:420px;border-radius:26px 0 0 26px;overflow:hidden} [dir=rtl] .qo-ph{border-radius:0 26px 26px 0}
+.qo-ph>img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0} .qo-ph>img.wb{object-fit:contain;padding:8%}
+.qo-ph0{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--indigo) url(/app/img/bag-pattern.webp) center/340px;text-align:center;padding:20px}
+.qo-ph0 img{width:70px;filter:brightness(0) saturate(100%) invert(88%) sepia(25%) saturate(600%) hue-rotate(350deg)} .qo-ph0 i{font-style:normal;font-family:var(--display);font-size:24px;color:var(--gold2)}
+.qo-tx{padding:40px 34px 30px;display:flex;flex-direction:column;gap:8px}
+.qo-tx h3{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.05;margin:6px 0 0} [dir=rtl] .qo-tx h3{font-family:var(--ar);font-size:26px}
+.qo-o{font-family:var(--ar);color:var(--gold);font-size:19px} [dir=rtl] .qo-o{font-family:var(--display);font-size:20px}
+.qo-p{font-size:22px;font-weight:700;color:var(--indigo)} .qo-p small{font-size:13px;color:var(--muted);font-weight:500}
+.qo-tx p{color:var(--muted);line-height:1.7;margin:2px 0 0;font-size:14.5px}
+.qo-g{border:0;margin:12px 0 0;padding:0;display:grid;gap:8px} .qo-g legend{font-weight:800;font-size:14px;margin-bottom:8px;padding:0} .qo-g legend small{font-weight:600;color:var(--muted);font-size:12px;margin-inline-start:6px}
+.qo-c{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:start;font-size:14.5px;font-weight:600;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.qo-c.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,140,46,.13);background:#FFFCF5}
+.qo-c .grow{flex:1} .qo-ex{font-size:13px;color:var(--muted);font-weight:700}
+.qo-r{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(90,30,34,.3);display:grid;place-items:center;flex:none;color:#fff} .qo-r.sq{border-radius:6px} .qo-c.on .qo-r{background:var(--indigo);border-color:var(--indigo)}
+.qo-n{display:grid;gap:6px;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--muted)} .qo-n input{height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 14px;font:inherit;font-weight:500;color:var(--ink)}
+.qo-row{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+.qo-q{display:flex;align-items:center;border:1px solid rgba(90,30,34,.22);border-radius:999px;height:50px;padding:0 4px;background:#fff} .qo-q button{width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--indigo)} .qo-q b{min-width:26px;text-align:center}
+.qo-a{flex:1;height:50px;justify-content:space-between;padding:0 22px}
+@media (max-width:720px){.qs-opt.on{transform:none} .qs-opt{top:auto;bottom:0;left:0;right:0;width:100%;max-height:92vh;transform:translateY(100%);border-radius:24px 24px 0 0} .qs-opt.on{transform:none} #qsOptIn{grid-template-columns:1fr} .qo-ph{aspect-ratio:16/11;border-radius:24px 24px 0 0!important} .qo-tx{padding:20px 18px calc(18px + env(safe-area-inset-bottom))} .qo-tx h3{font-size:28px} .qo-row{position:sticky;bottom:0;background:var(--ivory);padding-bottom:4px}}
+.qs-cd{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100%);background:var(--ivory);z-index:62;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s linear .45s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.15)}
+[dir=rtl] .qs-cd{transform:translateX(-105%)} .qs-cd.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)} body{overflow-x:clip}
+.qs-cd header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.qs-cd h3{font-family:var(--display);font-weight:600;font-size:28px;margin:0;line-height:1} [dir=rtl] .qs-cd h3{font-family:var(--ar);font-size:22px} .qs-cd header small{color:var(--gold-deep);font-weight:700;font-size:12px}
+.qs-cl{flex:1;overflow:auto;padding:4px 22px}
+.qs-l{display:grid;grid-template-columns:70px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.qs-l .im{width:70px;height:70px;border-radius:14px;overflow:hidden;background:var(--indigo) url(/app/img/bag-pattern.webp) center/160px;border:1px solid var(--line)} .qs-l .im img{width:100%;height:100%;object-fit:cover} .qs-l .im img.wb{object-fit:contain;background:#fff;padding:6%}
+.qs-l b{display:block;font-family:var(--display);font-weight:600;font-size:18px;line-height:1.15} [dir=rtl] .qs-l .mid b{font-family:var(--ar);font-size:16px}
+.qs-l small{display:block;color:var(--muted);font-size:12px;margin-top:3px} .qs-l small.nt{font-style:italic}
+.qs-q{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;height:32px;margin-top:8px;background:#fff} .qs-q button{width:30px;height:30px;font-size:16px;color:var(--indigo)} .qs-q span{min-width:20px;text-align:center;font-weight:700;font-size:13px}
+.qs-l .rt{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:10px} .qs-l .rt b{font-family:var(--body);font-size:14.5px;font-weight:700} .qs-l .rm{font-size:12px;color:var(--muted);text-decoration:underline}
+.qs-e{padding:70px 10px;text-align:center;color:var(--muted)} .qs-e b{display:block;font-family:var(--display);font-size:26px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.qs-ft{padding:16px 22px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;display:grid;gap:10px}
+.qs-r{display:flex;justify-content:space-between;font-size:15px} .qs-r b{font-size:18px} .qs-r.s{font-size:12.5px;color:var(--muted)}
+.qs-go{height:54px;justify-content:space-between;padding:0 22px;font-size:15px} .qs-go[aria-disabled=true]{background:#E9DFD0;color:#9C8E86;pointer-events:none}
+.qs-sec{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#5E7A5E;font-weight:600}
+.qs-c{font-size:13px;font-weight:700;color:var(--indigo);text-decoration:underline;padding:4px}
+.qs-min{background:var(--gold-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--gold-deep)} .qs-min .tr{height:5px;border-radius:3px;background:rgba(255,255,255,.8);margin-top:8px;overflow:hidden} .qs-min .tr i{display:block;height:100%;background:var(--indigo)}
+.qs-fc{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:10px;height:54px;padding:0 22px 0 18px;border-radius:999px;background:var(--indigo);color:var(--ivory);font-weight:700;box-shadow:0 16px 40px rgba(51,16,22,.35)}
+.qs-fc b{min-width:24px;height:24px;border-radius:12px;background:var(--gold2);color:var(--indigo-deep);display:grid;place-items:center;font-size:12px;padding:0 6px}
+@media (max-width:760px){.qs-fc:not([hidden]){display:flex}}
+.qs-toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:70;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;transition:.3s;box-shadow:0 14px 30px rgba(0,0,0,.2);max-width:calc(100% - 30px);text-align:center}
+.qs-toast.show{opacity:1;transform:translate(-50%,0)}
+.qs-bump{animation:qsb .5s} @keyframes qsb{40%{transform:scale(1.08)}}
+.pcard .add{cursor:pointer} button.add{border:1px solid rgba(176,140,46,.55);background:transparent}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -238,7 +296,7 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
   <div class="wrap hrow h-lb">
     <div class="hside l"><button class="burger" data-burger aria-label="Menu" aria-expanded="false"><Icon n="menu" s={20} /></button><nav class="main nl">{lbNav.slice(0,3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav></div>
     <a class="hlogo" href={url(lang,'lebanon')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>{AR?'متجر لبنان':'lebanon store'}</span></a>
-    <div class="hside r"><nav class="main nr">{lbNav.slice(3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a><a class="hdr-order" href={`${base}/app/#lb-${lang}`} aria-label={t(lang,'nav_app')}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="t">{AR?'اطلب الآن':'Order now'}</span></a></div>
+    <div class="hside r"><nav class="main nr">{lbNav.slice(3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a><a class="hdr-order hdr-cart" href={url(lang,'menu')+'?cart=1'} aria-label={AR?'السلة':'Cart'}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="t">{AR?'السلة':'Cart'}</span><b class="hc-n" hidden>0</b></a></div>
   </div>
   <div class="wrap hrow h-ww">
     <div class="hside l"><button class="burger" data-burger aria-label="Menu" aria-expanded="false"><Icon n="menu" s={20} /></button><nav class="main nl">{wwNav.slice(0,3).map(([h,l,c]) => <a href={h} aria-current={c?'page':undefined}>{l}</a>)}</nav></div>
@@ -248,8 +306,8 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
   <div class="wrap hrow h-none">
     <div></div><a class="hlogo" href={url(lang,'')} aria-label={t(lang,'brand')}><img src={`${base}/img/menu/mark.webp`} alt="" width="86" height="96"><span>qasr al halaweyat</span></a><div class="hside r"><a class="langsw" href={url(ol)} hreflang={ol} lang={ol}>{ol === 'ar' ? 'ع' : 'EN'}</a></div>
   </div></div>
-  <nav class="mnav m-lb" id="mainNav">{lbNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={`${base}/app/#lb-${lang}`}>{t(lang,'nav_app')}</a></nav>
-  <nav class="mnav m-ww">{wwNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={url(lang,'shop')+'?cart=1'}>{AR?'السلة':'Cart'}</a></nav>
+  <nav class="mnav m-lb" id="mainNav">{lbNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={url(lang,'menu')+'?cart=1'} data-qs-cart="lb">{AR?'السلة':'Cart'}</a></nav>
+  <nav class="mnav m-ww">{wwNav.map(([h,l]) => <a href={h}>{l}</a>)}<a href={url(lang,'')}>{AR?'تغيير المتجر':'Change store'}</a><a class="cta" href={url(lang,'shop')+'?cart=1'} data-qs-cart="ww">{AR?'السلة':'Cart'}</a></nav>
 </header>
 {(store === 'lb' || store === 'ww') && path !== 'lebanon' && path !== 'shop' ? <StoreBar lang={lang} store={store} /> : null}
 
@@ -261,7 +319,7 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
       <p class="about">{lang==='ar'?'حلويات عربية على الطريقة الطرابلسية، تُصنع كل صباح في بيروت منذ ١٩٨٠ — توصيل في لبنان وشحن إلى كل العالم.':'Tripoli-style Arabic sweets, made every morning in Beirut since 1980 — delivered across Lebanon and shipped worldwide.'}</p>
       <div class="soc"><a href="https://www.instagram.com/qasralhalaweyat/" target="_blank" rel="noopener" aria-label="Instagram"><Icon n="ig" /></a><a href="https://www.facebook.com/QasrAlHalaweyat/" target="_blank" rel="noopener" aria-label="Facebook"><Icon n="fb" /></a><a href="https://www.tiktok.com/@qasralhalaweyat" target="_blank" rel="noopener" aria-label="TikTok"><Icon n="tt" /></a><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon n="wa" /></a></div></div>
     <div class="lk"><h4>{t(lang,'nav_menu')}</h4>{menu.categories.map(c => <a href={url(lang,`menu/${c.id}`)}>{(c.name as any)[lang]}</a>)}</div>
-    <div class="lk"><h4>{lang==='ar'?'اكتشف':'Explore'}</h4><a href={url(lang,'shop')}>{t(lang,'shop_title')}</a><a href={url(lang,'shipping')}>{t(lang,'shipping_title')}</a><a href={url(lang,'branches')}>{t(lang,'nav_branches')}</a><a href={url(lang,'about')}>{t(lang,'nav_about')}</a><a href={url(lang,'contact')}>{t(lang,'nav_contact')}</a><a href={`${base}/app/`}>{t(lang,'nav_app')}</a></div>
+    <div class="lk"><h4>{lang==='ar'?'اكتشف':'Explore'}</h4><a href={url(lang,'shop')}>{t(lang,'shop_title')}</a><a href={url(lang,'shipping')}>{t(lang,'shipping_title')}</a><a href={url(lang,'branches')}>{t(lang,'nav_branches')}</a><a href={url(lang,'about')}>{t(lang,'nav_about')}</a><a href={url(lang,'contact')}>{t(lang,'nav_contact')}</a><a href={url(lang,'menu')}>{AR?'اطلب أونلاين':'Order online'}</a></div>
     <div><h4>{t(lang,'nav_contact')}</h4><a class="ct" href="tel:+9611745752"><Icon n="phone" s={16} /> <span dir="ltr">01 745 752</span></a><a class="ct" href={`https://wa.me/${wa}`} target="_blank" rel="noopener"><Icon n="wa" s={16} /> <span dir="ltr">+961 3 215 616</span></a><a class="ct" href="mailto:info@qasralhalaweyat.com"><Icon n="mail" s={16} /> info@qasralhalaweyat.com</a><a class="ct" href={url(lang,'branches')}><Icon n="pin" s={16} /> {lang==='ar'?'الملا · قصقص · عرمون':'Malla · Kaskas · Aramoun'}</a></div>
   </div>
   <div class="wrap fine"><span>© {new Date().getFullYear()} Qasr Al Halaweyat · {t(lang,'rights')}</span><span class="pay"><span>VISA</span><span>MASTERCARD</span><span>DHL EXPRESS</span></span><span><a href={url(lang,'terms')}>{lang==='ar'?'شروط البيع':'Terms of sale'}</a> · <a href={url(lang,'refunds')}>{lang==='ar'?'الاسترداد والإلغاء':'Refunds'}</a> · <a href={url(lang,'privacy')}>{t(lang,'privacy')}</a> · <a href={`${base}/staff/`}>Staff</a></span></div>
@@ -270,7 +328,7 @@ body.bare{height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction
 <div class="toast" id="toast"></div>
 
 <script is:inline>
-(()=>{const h=document.getElementById('top');document.querySelectorAll('[data-burger]').forEach(b=>b.onclick=()=>{const st=document.documentElement.getAttribute('data-store');const n=document.querySelector(st==='ww'?'.mnav.m-ww':'.mnav.m-lb');const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);});try{const c=JSON.parse(localStorage.getItem('qasr_cart')||'null');if(c&&c.mode==='intl'&&Date.now()-c.at<864e5){const n=c.cart.reduce((a,l)=>a+l.qty,0);document.querySelectorAll('.hc-n').forEach(e=>{e.textContent=n;e.hidden=!n;});}}catch(e){}})();
+(()=>{const h=document.getElementById('top');document.querySelectorAll('[data-burger]').forEach(b=>b.onclick=()=>{const st=document.documentElement.getAttribute('data-store');const n=document.querySelector(st==='ww'?'.mnav.m-ww':'.mnav.m-lb');const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.classList.toggle('x',o);});})();
 </script>
 </body>
 </html>

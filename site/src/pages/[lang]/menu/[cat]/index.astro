@@ -14,8 +14,8 @@ const desc = lang === 'ar' ? `${L(c.name,lang)} من قصر الحلويات ا�
 <PageHead big={c.name.ar} crumb={{href:`${base}/${lang}/menu/`,label:t(lang,'menu_title')}} eyebrow={c.intl ? t(lang,'ships') : t(lang,'in_lebanon')} title={L(c.name,lang)} sub={`${items.length} ${lang==='ar'?'صنف':'items'}`} img={items.find((i:any)=>i.img)?.img} small />
 <nav class="tabs-bar"><div class="wrap tabs">{menu.categories.map((x: any) => <a href={`${base}/${lang}/menu/${x.id}/`} aria-current={x.id===c.id?"page":undefined}>{L(x.name,lang)}</a>)}</div></nav>
 <div class="wrap" style="padding-top:56px">
-<div class="grid c4">{items.map((i: any) => <PCard i={i} lang={lang} href={`${base}/${lang}/menu/${c.id}/${i.id}/`} />)}</div>
-{!c.intl && <div class="cta-band" style="margin-top:80px"><div class="tx"><span class="lbl">{lang==='ar'?'اطلب الآن':'Order now'}</span><b>{t(lang,'lb_title')}</b><span class="s">{t(lang,'lb_sub')}</span></div><div class="acts"><a class="btn g" href={`${base}/app/#lb-${lang}`}><Icon n="bag" />{t(lang,'cta_app')}</a><a class="btn lt" href={`https://wa.me/${menu.branches[0].wa}`} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></div>}
+<div class="grid c4">{items.map((i: any) => <PCard i={i} lang={lang} store="lb" href={`${base}/${lang}/menu/${c.id}/${i.id}/`} />)}</div>
+{!c.intl && <div class="cta-band" style="margin-top:80px"><div class="tx"><span class="lbl">{lang==='ar'?'اطلب الآن':'Order now'}</span><b>{t(lang,'lb_title')}</b><span class="s">{t(lang,'lb_sub')}</span></div><div class="acts"><button class="btn g" type="button" data-qs-cart="lb"><Icon n="bag" />{lang==='ar'?'عرض السلة':'View cart'}</button><a class="btn lt" href={`https://wa.me/${menu.branches[0].wa}`} target="_blank" rel="noopener"><Icon n="wa" class="w" />WhatsApp</a></div></div>}
 </div>
 <style is:global>.tabs-bar{position:sticky;top:67px;z-index:5;background:rgba(251,246,236,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)} @media (max-width:1060px){.tabs-bar{top:61px}}</style>
 </Base>

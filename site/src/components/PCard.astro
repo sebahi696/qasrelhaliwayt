@@ -2,10 +2,11 @@
 import { t, L, money, type Lang } from '../i18n';
 import Icon from './Icon.astro';
 import wb from '../data/whitebg.json';
-interface Props { i: any; lang: Lang; href: string; desc?: boolean; icon?: string; badge?: boolean }
-const { i, lang, href, desc = true, icon = 'plus', badge = true } = Astro.props;
+interface Props { i: any; lang: Lang; href: string; desc?: boolean; badge?: boolean; store?: 'lb' | 'ww' }
+const { i, lang, href, desc = true, badge = true, store = 'lb' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const id = String(i.img || '').match(/item_(\d+)/)?.[1];
 const white = id ? (wb as string[]).includes(id) : false;
+const ar = lang === 'ar';
 ---
-<a class="pcard" href={href}><div class="ph">{i.img ? <img class={white ? 'wb' : ''} src={`${base}${i.img}`} alt={L(i.name,lang)} loading="lazy" width="400" height="400"/> : <div class="e"><Icon n="box" s={40} /></div>}{badge && i.popular && <span class="tag"><Icon n="star" />{t(lang,'popular')}</span>}</div><div class="b"><div class="n">{L(i.name,lang)}</div>{desc && L(i.desc,lang) && <div class="d">{L(i.desc,lang)}</div>}<div class="ft"><div class="pr money">{money(i.price)} {i.unit && <small>{t(lang,'u_'+i.unit)}</small>}</div><span class="add" aria-hidden="true"><Icon n={icon} s={17} class={icon==='arrow'?'flip':''} /></span></div></div></a>
+<article class="pcard"><a class="ph" href={href}>{i.img ? <img class={white ? 'wb' : ''} src={`${base}${i.img}`} alt={L(i.name,lang)} loading="lazy" width="400" height="400"/> : <div class="e"><Icon n="box" s={40} /></div>}{badge && i.popular && <span class="tag"><Icon n="star" />{t(lang,'popular')}</span>}</a><div class="b"><a class="n" href={href}>{L(i.name,lang)}</a>{desc && L(i.desc,lang) && <div class="d">{L(i.desc,lang)}</div>}<div class="ft"><div class="pr money">{money(i.price)} {i.unit && <small>{t(lang,'u_'+i.unit)}</small>}</div><button class="add" type="button" data-qs-add={i.id} data-qs-store={store} aria-label={ar ? 'أضف إلى السلة' : 'Add to cart'}><Icon n="plus" s={17} /></button></div></div></article>

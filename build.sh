@@ -12,7 +12,7 @@ cp -r ../app/. dist/app/
 cp ../staff/index.html dist/staff/
 # cache-bust the app shell scripts and the SW cache name with the git commit
 BUILD="$(git -C .. rev-parse --short HEAD 2>/dev/null || date +%s)"
-sed -i "s/__BUILD__/$BUILD/g" dist/app/index.html dist/app/admin.html
+sed -i "s/__BUILD__/$BUILD/g" dist/app/admin.html
 sed -i "s/const V = '\([^']*\)';/const V = '\1-$BUILD';/" dist/app/sw.js
 printf '{"build":"%s","at":"%s"}' "$BUILD" "$(date -u +%FT%TZ)" > dist/app/version.json   # devices compare this to their own build and refresh
 touch dist/.nojekyll

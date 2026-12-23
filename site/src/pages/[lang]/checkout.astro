@@ -1,0 +1,395 @@
+---
+// Website checkout — /<lang>/checkout/?s=lb (Lebanon: delivery with a map pin, or pickup) | ?s=ww (Worldwide: DHL + card).
+// Orders go to /api/order (same as before, source 'website'); card payments use areeba Unified Checkout (/api/pay/session → /api/pay/confirm).
+// Prices, branches, delivery zones, promo codes and settings come live from the staff panel (window.QASR via /app/data.js).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { langs, type Lang } from '../../i18n';
+export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
+---
+<Base lang={lang} title={ar ? 'إتمام الطلب' : 'Checkout'} description="" path="checkout" noindex>
+<div class="co-top"><div class="wrap"><a class="co-back" id="coBack" href="#"><Icon n="back" s={16} class="flip" /><span>{ar ? 'متابعة التسوق' : 'Continue shopping'}</span></a><div class="co-ttl"><h1>{ar ? 'إتمام الطلب' : 'Checkout'}</h1><span id="coStore"></span></div><div class="co-lock"><Icon n="shield" s={16} />{ar ? 'دفع آمن' : 'Secure checkout'}</div></div></div>
+
+<div class="wrap co-grid" id="coMain">
+  <div class="co-l">
+    <!-- LEBANON -->
+    <section class="cs lbOnly"><h2><i>1</i>{ar ? 'كيف تريد طلبك؟' : 'How would you like it?'}</h2>
+      <div class="seg2"><button type="button" data-type="delivery" class="on"><Icon n="truck" s={22} /><b>{ar ? 'توصيل' : 'Delivery'}</b><small id="segDelS">{ar ? 'إلى بابك' : 'To your door'}</small></button><button type="button" data-type="pickup"><Icon n="pin" s={22} /><b>{ar ? 'استلام من الفرع' : 'Pickup'}</b><small>{ar ? 'جاهز خلال ٢٠ دقيقة' : 'Ready in about 20 min'}</small></button></div>
+    </section>
+    <section class="cs lbOnly" id="secAddr"><h2><i>2</i>{ar ? 'عنوان التوصيل' : 'Delivery address'}</h2>
+      <p class="hint">{ar ? 'حرّك الخريطة حتى يكون الدبوس على مدخل البناية.' : 'Move the map so the pin sits on your building’s entrance.'}</p>
+      <div class="mapbox"><div id="map"></div><div class="pin" aria-hidden="true"><svg width="40" height="52" viewBox="0 0 40 52"><path d="M20 51S38 31.5 38 19A18 18 0 1 0 2 19c0 12.5 18 32 18 32z" fill="#5A1E22"/><circle cx="20" cy="19" r="7" fill="#F3DC9A"/></svg></div>
+        <form class="msearch" id="mSearchF"><Icon n="search" s={17} /><input id="mSearch" placeholder={ar ? 'ابحث عن منطقة أو شارع' : 'Search an area or street'} autocomplete="off"></form><div class="mres" id="mRes" hidden></div>
+        <button type="button" class="mloc" id="mLoc"><Icon n="pin" s={16} />{ar ? 'موقعي' : 'Use my location'}</button>
+        <div class="mload" id="mLoad">{ar ? 'جارٍ تحميل الخريطة…' : 'Loading map…'}</div></div>
+      <div class="zone" id="zone"><div class="zi"><Icon n="pin" s={18} /></div><div><b id="zPlace">—</b><small id="zSub"></small></div></div>
+      <div class="f3"><label class="fl"><span>{ar ? 'البناية *' : 'Building *'}</span><input id="aBldg" maxlength="80" autocomplete="address-line1"></label><label class="fl"><span>{ar ? 'الطابق' : 'Floor'}</span><input id="aFloor" maxlength="20"></label><label class="fl w2"><span>{ar ? 'إرشادات للسائق' : 'Directions for the driver'}</span><input id="aNote" maxlength="200" placeholder={ar ? 'بالقرب من…، مدخل خلفي…' : 'Near…, back entrance…'}></label></div>
+    </section>
+    <section class="cs lbOnly" id="secPick" hidden><h2><i>2</i>{ar ? 'اختر الفرع' : 'Choose a branch'}</h2><div class="brs" id="brs"></div></section>
+
+    <!-- WORLDWIDE -->
+    <section class="cs wwOnly"><h2><i>1</i>{ar ? 'عنوان الشحن' : 'Shipping address'}</h2>
+      <div class="f2"><label class="fl w2"><span>{ar ? 'البلد *' : 'Country *'}</span><select id="wCountry"></select></label><label class="fl"><span>{ar ? 'المدينة *' : 'City *'}</span><input id="wCity" maxlength="60" autocomplete="address-level2"></label><label class="fl" id="wPostF"><span>{ar ? 'الرمز البريدي *' : 'Postcode *'}</span><input id="wPost" maxlength="16" autocomplete="postal-code"></label><label class="fl w2"><span>{ar ? 'الشارع والرقم *' : 'Street address *'}</span><input id="wStreet" maxlength="120" autocomplete="address-line1"></label><label class="fl w2"><span>{ar ? 'البناية، الشقة (اختياري)' : 'Building, apartment (optional)'}</span><input id="wBldg" maxlength="80" autocomplete="address-line2"></label></div>
+      <div class="dhlbox" id="dhlBox"></div>
+    </section>
+
+    <!-- BOTH -->
+    <section class="cs"><h2><i class="nC">3</i>{ar ? 'معلومات التواصل' : 'Contact details'}</h2>
+      <div class="f2"><label class="fl w2"><span>{ar ? 'الاسم الكامل *' : 'Full name *'}</span><input id="cName" maxlength="80" autocomplete="name"></label><label class="fl"><span>{ar ? 'رقم الهاتف *' : 'Phone *'}</span><input id="cPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="+961 3 123 456"></label><label class="fl"><span id="cEmailL">{ar ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}</span><input id="cEmail" type="email" maxlength="120" autocomplete="email"></label></div>
+      <p class="hint" id="cHint">{ar ? 'نتصل بك أو نراسلك على واتساب لتأكيد الطلب.' : 'We call or WhatsApp you to confirm the order.'}</p>
+    </section>
+    <section class="cs lbOnly"><h2><i>4</i>{ar ? 'متى؟' : 'When?'}</h2>
+      <div class="seg2 sm"><button type="button" data-when="asap" class="on"><Icon n="clock" s={20} /><b>{ar ? 'بأسرع وقت' : 'As soon as possible'}</b><small id="whenEta"></small></button><button type="button" data-when="later"><Icon n="search" s={20} /><b>{ar ? 'حدّد موعداً' : 'Schedule'}</b><small>{ar ? 'حتى ٧ أيام مسبقاً' : 'Up to 7 days ahead'}</small></button></div>
+      <div id="sched" hidden><div class="sdays" id="sDays"></div><div class="sslots" id="sSlots"></div></div>
+    </section>
+    <section class="cs"><h2><i class="nP">5</i>{ar ? 'الدفع' : 'Payment'}</h2>
+      <div class="pays" id="pays"></div>
+      <label class="fl" style="margin-top:14px"><span id="notesL">{ar ? 'ملاحظات على الطلب' : 'Order notes'}</span><textarea id="cNotes" rows="2" maxlength="400"></textarea></label>
+    </section>
+  </div>
+
+  <aside class="co-r"><div class="osum" id="sum">
+    <div class="osum-h"><h3>{ar ? 'طلبك' : 'Your order'}</h3><button type="button" class="lnk" id="editCart">{ar ? 'تعديل' : 'Edit'}</button></div>
+    <div class="osum-l" id="sumL"></div>
+    <form class="promo" id="promoF" hidden><input id="promoIn" placeholder={ar ? 'رمز الخصم' : 'Promo code'} maxlength="24" autocapitalize="characters"><button class="btn o sm" type="submit">{ar ? 'تطبيق' : 'Apply'}</button></form>
+    <div id="promoMsg" class="pmsg" hidden></div>
+    <div class="tots" id="tots"></div>
+    <div id="minW"></div>
+    <div id="tsBox"></div>
+    <button class="btn p place" id="place" type="button"><span>{ar ? 'تأكيد الطلب' : 'Place order'}</span><b id="placeT"></b></button>
+    <div class="osec"><Icon n="shield" s={14} /><span id="secT"></span></div>
+    <p class="terms">{ar ? 'بتأكيد الطلب أنت توافق على ' : 'By placing your order you agree to our '}<a href={`/${lang}/terms/`} target="_blank">{ar ? 'شروط البيع' : 'Terms of sale'}</a>{ar ? ' و' : ' and '}<a href={`/${lang}/refunds/`} target="_blank">{ar ? 'سياسة الاسترداد' : 'Refund policy'}</a>.</p>
+  </div></aside>
+</div>
+
+<div class="wrap co-empty" id="coEmpty" hidden><h2>{ar ? 'سلتك فارغة' : 'Your cart is empty'}</h2><p>{ar ? 'أضف بعض الحلويات ثم عد إلى هنا.' : 'Add a few sweets, then come back here.'}</p><div class="row" style="justify-content:center"><a class="btn p" href={`/${lang}/menu/`}>{ar ? 'متجر لبنان' : 'Lebanon store'}</a><a class="btn o" href={`/${lang}/shop/`}>{ar ? 'إلى كل العالم' : 'Worldwide shop'}</a></div></div>
+
+<div class="wrap co-done" id="coDone" hidden></div>
+
+<!-- card payment -->
+<div class="pay-bg" id="payBg"></div>
+<div class="pay" id="pay" role="dialog" aria-modal="true"><div class="pay-h"><div><small>{ar ? 'دفع آمن' : 'Secure payment'}</small><b id="payAmt"></b><span id="paySub"></span></div><Icon n="shield" s={22} /></div>
+  <div id="payMsg" class="pmsg" hidden></div><div id="ucSel"></div><div id="ucPay"></div>
+  <div class="row pay-a"><button class="btn o sm" type="button" id="payRetry" hidden>{ar ? 'حاول مجدداً' : 'Try again'}</button><button class="btn o sm" type="button" id="payCash" hidden>{ar ? 'الدفع نقداً بدلاً من ذلك' : 'Pay cash instead'}</button><button class="lnk" type="button" id="payLater">{ar ? 'إغلاق' : 'Close'}</button></div>
+  <p class="pay-n">{ar ? 'تتم معالجة الدفع عبر areeba. لا نخزّن بيانات بطاقتك.' : 'Payment is processed by areeba. We never store your card details.'}</p></div>
+
+<style is:global>
+.co-top{background:#fff;border-bottom:1px solid var(--line)} .co-top .wrap{display:flex;align-items:center;gap:16px;min-height:76px}
+.co-back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--indigo);font-weight:700;font-size:13.5px} [dir=rtl] .co-back{font-family:var(--arb)}
+.co-ttl{margin-inline:auto;text-align:center} .co-ttl h1{font-family:var(--display);font-weight:600;font-size:32px;margin:0;line-height:1} [dir=rtl] .co-ttl h1{font-family:var(--ar);font-size:26px} .co-ttl span{font-size:12px;color:var(--gold-deep);font-weight:700;letter-spacing:.14em;text-transform:uppercase} [dir=rtl] .co-ttl span{letter-spacing:0}
+.co-lock{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#5E7A5E}
+@media (max-width:700px){.co-lock{display:none}.co-back span{display:none}.co-ttl h1{font-size:26px}}
+.co-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;align-items:start;padding-top:34px}
+@media (max-width:960px){.co-grid{grid-template-columns:1fr;gap:18px}}
+.cs{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 26px 24px;margin-bottom:18px}
+.cs h2{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:600;font-size:25px;margin:0 0 18px;line-height:1.1} [dir=rtl] .cs h2{font-family:var(--ar);font-size:20px}
+.cs h2 i{font:800 12px/1 var(--body);font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--indigo);color:var(--gold2);flex:none}
+.hint{font-size:13px;color:var(--muted);margin:-6px 0 14px;line-height:1.5}
+[data-st=lb] .wwOnly,[data-st=ww] .lbOnly{display:none!important}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg2 button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:start;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--ivory);color:var(--ink);transition:.2s}
+.seg2 button .ic{grid-row:span 2;color:var(--gold-deep)} .seg2 button b{font-size:15px} .seg2 button small{font-size:12px;color:var(--muted)}
+[dir=rtl] .seg2 button b,[dir=rtl] .seg2 button small{font-family:var(--arb)}
+.seg2 button.on{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(90,30,34,.1)} .seg2 button.on .ic{color:var(--indigo)}
+.seg2.sm button{padding:13px 14px}
+.fl{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)} [dir=rtl] .fl{font-family:var(--arb)}
+.fl input,.fl select,.fl textarea{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--ivory);padding:0 14px;font:500 15px var(--body);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s} [dir=rtl] .fl input,[dir=rtl] .fl textarea,[dir=rtl] .fl select{font-family:var(--arb)}
+.fl textarea{height:auto;padding:12px 14px;resize:vertical}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:0;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(176,140,46,.15)}
+.fl.err input,.fl.err select{border-color:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.1)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px} .f3{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px} .w2{grid-column:1/-1}
+@media (max-width:560px){.f2,.f3{grid-template-columns:1fr}}
+.mapbox{position:relative;height:360px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#EDE6DA}
+#map{position:absolute;inset:0;z-index:1}
+.mapbox .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:3;pointer-events:none;transition:transform .2s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))} .mapbox .pin.up{transform:translate(-50%,-112%)}
+.msearch{position:absolute;top:12px;left:12px;right:12px;z-index:4;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;height:46px;padding:0 16px;box-shadow:0 8px 20px rgba(0,0,0,.12)} .msearch .ic{color:var(--muted)} .msearch input{flex:1;border:0;outline:0;font:500 14.5px var(--body);background:transparent}
+.mres{position:absolute;top:64px;left:12px;right:12px;z-index:5;background:#fff;border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.15);max-height:220px;overflow:auto}
+.mres button{display:block;width:100%;text-align:start;padding:11px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px} .mres button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.mloc{position:absolute;bottom:12px;inset-inline-end:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;height:40px;padding:0 14px;font-weight:700;font-size:13px;color:var(--indigo);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.mload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;z-index:0}
+.zone{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--ivory);border:1px solid var(--line)}
+.zone .zi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-deep);flex:none}
+.zone b{display:block;font-size:14.5px} .zone small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.zone.ok{background:#EEF7F0;border-color:#CFE6D6} .zone.ok .zi{background:#D9EFE0;color:#1E6B3D} .zone.ok small{color:#1E6B3D;font-weight:700}
+.zone.bad{background:#FBEDEC;border-color:#F0CFCC} .zone.bad .zi{background:#F6DAD7;color:#B3261E} .zone.bad small{color:#B3261E;font-weight:700}
+.brs{display:grid;gap:10px}
+.brs button{display:flex;gap:14px;align-items:center;text-align:start;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--ivory);color:var(--ink)}
+.brs button.on{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(90,30,34,.1)} .brs button[disabled]{opacity:.5}
+.brs .rd{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(90,30,34,.3);flex:none;display:grid;place-items:center} .brs button.on .rd{border:7px solid var(--indigo)}
+.brs b{display:block;font-family:var(--display);font-size:20px;font-weight:600} [dir=rtl] .brs b{font-family:var(--ar);font-size:17px} .brs small{display:block;font-size:12.5px;color:var(--muted)}
+.sdays{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px;scrollbar-width:none}
+.sdays button{flex:none;min-width:74px;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--ivory);display:grid;gap:2px;text-align:center} .sdays button small{font-size:11px;color:var(--muted);font-weight:700} .sdays button b{font-size:14px}
+.sdays button.on{background:var(--indigo);border-color:var(--indigo);color:#fff} .sdays button.on small{color:var(--gold2)}
+.sslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
+.sslots button{height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px} .sslots button.on{background:var(--gold2);border-color:var(--gold)}
+.pays{display:grid;gap:10px}
+.pays button{display:flex;gap:14px;align-items:center;text-align:start;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--ivory);color:var(--ink)}
+.pays button.on{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(90,30,34,.1)}
+.pays .pi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-deep);flex:none}
+.pays b{display:block;font-size:15px} .pays small{display:block;font-size:12.5px;color:var(--muted)} .pays .cards{margin-inline-start:auto;display:flex;gap:4px} .pays .cards i{font-style:normal;font-size:10px;font-weight:800;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted);background:#fff}
+[dir=rtl] .pays b,[dir=rtl] .pays small{font-family:var(--arb)}
+.dhlbox{margin-top:16px}
+.dhlq{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--ivory);border:1px solid var(--line);font-size:14px} .dhlq .ic{color:var(--gold-deep)} .dhlq b{margin-inline-start:auto;font-size:16px} .dhlq.ok{background:#EEF7F0;border-color:#CFE6D6} .dhlq.bad{background:#FBEDEC;border-color:#F0CFCC;color:#B3261E}
+.co-r{position:sticky;top:130px}
+@media (max-width:960px){.co-r{position:static}}
+.osum{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:14px;box-shadow:0 24px 50px rgba(90,30,34,.06)}
+.osum-h{display:flex;align-items:center;justify-content:space-between} .osum-h h3{font-family:var(--display);font-weight:600;font-size:26px;margin:0} [dir=rtl] .osum-h h3{font-family:var(--ar);font-size:21px}
+.lnk{font-size:13px;font-weight:700;color:var(--indigo);text-decoration:underline}
+.osum-l{display:grid;gap:12px;max-height:320px;overflow:auto;padding-inline-end:4px}
+.sl{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center}
+.sl .im{position:relative;width:54px;height:54px;border-radius:12px;background:var(--indigo) url(/app/img/bag-pattern.webp) center/120px;border:1px solid var(--line)} .sl .im img{width:100%;height:100%;object-fit:cover;border-radius:11px} .sl .im img.wb{object-fit:contain;background:#fff;padding:5%}
+.sl .q{position:absolute;top:-7px;inset-inline-end:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--indigo);color:var(--gold2);font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 6px;border:2px solid #fff}
+.sl b{display:block;font-size:14px;line-height:1.3} .sl small{display:block;font-size:12px;color:var(--muted)} .sl .p{font-weight:700;font-size:14px}
+.promo{display:flex;gap:8px} .promo input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ivory);padding:0 14px;font:600 14px var(--body);text-transform:uppercase}
+.pmsg{font-size:13px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);color:var(--gold-deep);line-height:1.5} .pmsg.ok{background:#EEF7F0;color:#1E6B3D} .pmsg.bad{background:#FBEDEC;color:#B3261E}
+.tots{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.tots div{display:flex;justify-content:space-between;font-size:14.5px} .tots div span:first-child{color:var(--muted)} .tots .disc span:last-child{color:#1E6B3D;font-weight:700}
+.tots .tot{padding-top:12px;margin-top:4px;border-top:1px dashed var(--line)} .tots .tot span{color:var(--ink)!important;font-family:var(--display);font-weight:600;font-size:26px} [dir=rtl] .tots .tot span:first-child{font-family:var(--ar);font-size:20px}
+.place{height:58px;justify-content:space-between;padding:0 24px;font-size:16px;border-radius:16px} .place[disabled]{background:#E9DFD0;color:#9C8E86;cursor:not-allowed}
+.place .spin{width:20px;height:20px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto} @keyframes spin{to{transform:rotate(360deg)}}
+.osum .osec{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#5E7A5E}
+.terms{font-size:11.5px;color:var(--muted);text-align:center;margin:0;line-height:1.5} .terms a{color:var(--gold-deep)}
+#tsBox{display:flex;justify-content:center} #tsBox:empty{display:none} #coMain[hidden],#coEmpty[hidden],#coDone[hidden],#secAddr[hidden],#secPick[hidden],#sched[hidden],#wPostF[hidden],#promoF[hidden]{display:none!important}
+.co-empty{text-align:center;padding:90px 0} .co-empty h2{font-family:var(--display);font-size:40px;font-weight:600;margin:0 0 8px} .co-empty p{color:var(--muted);margin:0 0 24px}
+.co-done{max-width:680px;padding-top:50px;text-align:center}
+.co-done .ck{width:86px;height:86px;border-radius:50%;margin:0 auto 22px;display:grid;place-items:center;background:var(--indigo);color:var(--gold2);box-shadow:0 0 0 10px var(--gold-soft)}
+.co-done h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,52px);margin:0;line-height:1.05} [dir=rtl] .co-done h2{font-family:var(--ar)}
+.co-done .lead{color:var(--muted);font-size:16.5px;line-height:1.7;margin:14px auto 28px;max-width:52ch}
+.co-done .box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;text-align:start;display:grid;gap:10px}
+.co-done .box .r{display:flex;justify-content:space-between;gap:12px;font-size:14.5px} .co-done .box .r span:first-child{color:var(--muted)}
+.co-done .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.pay-bg{position:fixed;inset:0;background:rgba(33,10,14,.5);z-index:80;opacity:0;pointer-events:none;transition:.3s} .pay-bg.on{opacity:1;pointer-events:auto}
+.pay{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto;background:var(--ivory);border-radius:24px;z-index:81;padding:22px;opacity:0;pointer-events:none;transition:.35s;display:grid;gap:14px}
+.pay.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.pay-h{display:flex;align-items:center;justify-content:space-between;background:var(--indigo);color:#fff;border-radius:16px;padding:16px 18px} .pay-h small{display:block;color:var(--gold2);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase} .pay-h b{display:block;font-family:var(--display);font-size:30px;font-weight:600} .pay-h span{font-size:12.5px;opacity:.8} .pay-h .ic{color:var(--gold2)}
+#ucPay:empty,#ucSel:empty{display:none} #ucPay .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--indigo);border-radius:50%;animation:spin .8s linear infinite;margin:20px auto}
+.pay-a{justify-content:center} .pay-n{font-size:11.5px;color:var(--muted);text-align:center;margin:0}
+</style>
+
+<script is:inline define:vars={{ lang }}>
+document.addEventListener('DOMContentLoaded', () => {
+  const AR = lang === 'ar'; const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const W = (en, ar) => AR ? ar : en;
+  const ST = new URLSearchParams(location.search).get('s') === 'ww' ? 'ww' : (new URLSearchParams(location.search).get('s') === 'lb' ? 'lb' : (document.documentElement.getAttribute('data-store') === 'ww' ? 'ww' : 'lb'));
+  document.body.dataset.st = ST; document.body.classList.add('no-fc'); $('#coMain').dataset.st = ST; document.documentElement.setAttribute('data-store', ST);
+  $('#coStore').textContent = ST === 'ww' ? W('Worldwide · DHL Express', 'إلى كل العالم · DHL Express') : W('Lebanon store', 'متجر لبنان');
+  $('#coBack').href = `/${lang}/${ST === 'ww' ? 'shop' : 'menu'}/`;
+  if (ST === 'ww') { $$('.nC').forEach(e => e.textContent = '2'); $$('.nP').forEach(e => e.textContent = '3'); $('#cEmailL').textContent = W('Email *', 'البريد الإلكتروني *'); $('#cHint').textContent = W('We email your DHL tracking number and order updates.', 'نرسل رقم تتبع DHL وتحديثات الطلب على بريدك.'); $('#notesL').textContent = W('Gift message or notes (optional)', 'رسالة هدية أو ملاحظات (اختياري)'); }
+  const S = { type: 'delivery', when: 'asap', sched: null, day: null, pay: 'cash', branch: null, pin: null, names: null, area: '', place: '', country: null, promo: null, busy: false };
+  const NO_POSTCODE = ['AE','QA','HK','MO','AG','AO','AW','BS','BZ','BJ','BW','BF','BI','CM','CF','TD','KM','CG','CD','CK','CI','DJ','DM','GQ','ER','FJ','GM','GD','GH','GY','KI','LY','ML','MR','NR','NU','RW','KN','LC','ST','SC','SL','SB','SO','SR','SY','TL','TG','TK','TO','TT','TV','UG','VU','YE','ZW','IE','PA'];
+  let Q, D, L, esc, money;
+  const fmt = n => money(n);
+  const cart = () => Q.CART[ST].cart;
+  const br = () => D.liveBranches();
+  const brOpen = () => br().filter(b => b.open && !b.paused);
+  const toast = m => Q.toast(m);
+  const draft = (() => { try { return JSON.parse(localStorage.getItem('qasr_web_contact') || '{}'); } catch (e) { return {}; } })();
+
+  /* ---------- delivery zones (same rules as the server price check) ---------- */
+  const normZ = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(el|al|ad|ar|as|at|az|ech|esh|ash|ec|es|ed|en|er|et|ez)[\s-]+/g, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+  function matchZone(names, zones) { const c = (names || []).map(normZ).filter(x => x.length > 2); for (const z of zones) { const alts = String(z).split('/').map(normZ).filter(Boolean); if (alts.some(zl => c.some(x => x === zl || x.includes(zl) || zl.includes(x)))) return z; } return null; }
+  function km(a, b) { const R = 6371, r = x => x * Math.PI / 180; const dLa = r(b.lat - a.lat), dLn = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  function zoneQuote(a, b) { if (!a || !b) return null; const k = (b.lat && a.lat) ? km({ lat: b.lat, lng: b.lng }, a) : 0; const tiers = (b.feeTiers || []).filter(x => x && +x.upTo > 0).sort((x, y) => x.upTo - y.upTo);
+    if (tiers.length) { const t = tiers.find(x => k <= +x.upTo); return { zone: t ? `${k.toFixed(1)} km` : null, km: k, ok: !!t, fee: t ? +t.fee : 0, tier: true }; }
+    const max = b.radiusKm || 8; const zone = matchZone(a.names || [a.area], b.zones || []); const ok = zone ? k <= max + 3 : k <= max; const fee = zone ? ((b.zoneFees && b.zoneFees[zone] != null) ? +b.zoneFees[zone] : +b.deliveryFee) : (b.outerFee != null ? +b.outerFee : +(+b.deliveryFee + 1).toFixed(2)); return { zone, km: k, ok, fee }; }
+  /* the branch that delivers to the pin: an open branch that covers it, cheapest first, then nearest */
+  function bestBranch() { if (!S.pin) return null; const a = { lat: S.pin.lat, lng: S.pin.lng, names: S.names || [], area: S.area }; const c = brOpen().map(b => ({ b, q: zoneQuote(a, b) })).filter(x => x.q && x.q.ok).sort((x, y) => (x.q.fee - y.q.fee) || (x.q.km - y.q.km)); return c[0] || null; }
+  function curBranch() { if (ST !== 'lb') return null; if (S.type === 'pickup') return br().find(b => b.id === S.branch) || null; const bb = bestBranch(); return bb ? bb.b : null; }
+
+  /* ---------- money ---------- */
+  const sub = () => cart().reduce((a, l) => a + l.unit * l.qty, 0);
+  const weight = () => cart().reduce((a, l) => { const it = Q.itemOf(l.id, 'ww'); return a + (it ? Q.lineWeight(it, l) : 0); }, 0);
+  function fees() { const s = sub(); let del = 0, ship = 0, disc = 0, pending = false;
+    if (ST === 'ww') { if (s >= (+D.intl.freeOver || Infinity)) ship = 0; else if (liveShip()) ship = +liveShip().price; else pending = true; }
+    else if (S.type === 'delivery') { const bb = bestBranch(); if (bb) del = bb.q.fee; else pending = !S.pin; if (D.settings.dealsOn) disc += s * 0.10; }
+    if (S.promo && D.settings.dealsOn) disc += S.promo.type === 'percent' ? s * S.promo.value / 100 : +S.promo.value;
+    disc = Math.min(disc, s); const total = Math.max(0, s + del + ship - disc); return { sub: s, del, ship, disc, total: Math.round(total * 100) / 100, pending }; }
+  function minRule() { const s = sub(); if (ST === 'ww') { const m = +D.intl.minOrderUsd || 0; return { ok: s >= m, min: m, short: m - s }; } const b = curBranch(); const m = S.type === 'delivery' && b ? +b.minOrder || 0 : 0; return { ok: s >= m, min: m, short: m - s }; }
+
+  /* ---------- DHL live price ---------- */
+  const DQ = { q: null, key: '', t: null, st: 'idle' };
+  const cityNow = () => $('#wCity').value.trim().toLowerCase().replace(/\s+/g, ' ');
+  function liveShip() { const q = DQ.q; if (!q || q.country !== S.country || !(q.exp > Date.now())) return null; if (q.city && q.city !== cityNow()) return null; return q.weight >= Math.max(0.5, Math.ceil(weight() * 2) / 2) ? q : null; }
+  function dhlQuote() { if (ST !== 'ww') return; clearTimeout(DQ.t); DQ.t = setTimeout(async () => { const city = $('#wCity').value.trim(); if (!S.country || city.length < 2) { DQ.st = 'idle'; render(); return; } const key = [S.country, city.toLowerCase(), Math.ceil(weight() * 2) / 2, $('#wPost').value.trim()].join('|'); if (key === DQ.key && DQ.st !== 'fail') return; DQ.key = key; DQ.st = 'busy'; render();
+      try { const r = await fetch('/api/dhl/rates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country: S.country, city, postal: $('#wPost').value.trim(), weightKg: weight() }) }); const j = await r.json(); if (DQ.key !== key) return; DQ.q = j.live ? j.quote : null; DQ.st = j.live ? 'ok' : 'fail'; }
+      catch (e) { if (DQ.key !== key) return; DQ.q = null; DQ.st = 'fail'; } render(); }, 650); }
+
+  /* ---------- map ---------- */
+  const M = { map: null, rq: 0, t: null };
+  function loadLeaflet() { if (window.L && window.L.map) return Promise.resolve(); if (M.p) return M.p; M.p = new Promise((res, rej) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c); const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = res; sc.onerror = () => { M.p = null; rej(new Error('map')); }; document.head.appendChild(sc); }); return M.p; }
+  async function geoNames(lat, lng) {
+    try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`); if (r.ok) { const j = await r.json(); const a = j.address; if (a) { const road = a.road || a.pedestrian || a.footway || ''; const area = a.neighbourhood || a.quarter || a.suburb || a.city_district || a.village || a.town || a.city || ''; return { names: [a.neighbourhood, a.quarter, a.suburb, a.city_district, a.hamlet, a.village, a.town, a.city, a.municipality, a.road].filter(Boolean), area, place: [road, area].filter(Boolean).join(', ') || (j.display_name || '').split(',').slice(0, 2).join(','), sub: [a.city || a.town || a.village, a.state].filter(Boolean).join(', ') }; } } } catch (e) {}
+    try { const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`); if (r.ok) { const f = ((await r.json()).features || [])[0]; if (f) { const p = f.properties || {}; const area = p.locality || p.district || p.city || p.county || ''; return { names: [p.locality, p.district, p.city, p.county, p.street].filter(Boolean), area, place: [p.street, area].filter(Boolean).join(', ') || p.name || '', sub: [p.city, p.state].filter(Boolean).join(', ') }; } } } catch (e) {}
+    return null; }
+  async function initMap() { if (M.map || ST !== 'lb' || S.type !== 'delivery') return; try { await loadLeaflet(); } catch (e) { $('#mLoad').textContent = W('The map needs an internet connection.', 'الخريطة تحتاج اتصالاً بالإنترنت.'); return; }
+    const b = brOpen()[0] || br()[0]; const start = draft.pin ? [draft.pin.lat, draft.pin.lng] : [b.lat || 33.8938, b.lng || 35.5018];
+    M.map = window.L.map('map', { zoomControl: true, attributionControl: true }).setView(start, draft.pin ? 18 : 15);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(M.map);
+    M.map.on('movestart', () => $('.mapbox .pin').classList.add('up'));
+    M.map.on('moveend', () => { $('.mapbox .pin').classList.remove('up'); const c = M.map.getCenter(); S.pin = { lat: c.lat, lng: c.lng }; S.names = null; render(); clearTimeout(M.t); M.t = setTimeout(() => rev(c.lat, c.lng), 500); });
+    $('#mLoad').hidden = true; setTimeout(() => { M.map.invalidateSize(); const c = M.map.getCenter(); S.pin = { lat: c.lat, lng: c.lng }; rev(c.lat, c.lng); }, 60); if (!draft.pin) locate(true); }
+  async function rev(lat, lng) { const q = ++M.rq; $('#zPlace').textContent = '…'; const g = await geoNames(lat, lng); if (q !== M.rq) return; if (g) { S.names = g.names; S.area = g.area; S.place = g.place; } else { S.names = []; S.area = ''; S.place = ''; } render(); }
+  function locate(quiet) { if (!navigator.geolocation) { if (!quiet) toast(W('Location is not available', 'الموقع غير متاح')); return; } navigator.geolocation.getCurrentPosition(p => { M.map && M.map.setView([p.coords.latitude, p.coords.longitude], 18); }, () => { if (!quiet) toast(W('Could not get your location — move the map to your address.', 'تعذّر تحديد موقعك — حرّك الخريطة إلى عنوانك.')); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }); }
+  $('#mLoc').onclick = () => locate(false);
+  $('#mSearchF').onsubmit = async e => { e.preventDefault(); const q = $('#mSearch').value.trim(); if (q.length < 3) return; const box = $('#mRes'); box.hidden = false; box.innerHTML = '<div style="padding:12px 16px;color:var(--muted)">…</div>';
+    try { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=lb&limit=6&accept-language=${AR ? 'ar,en' : 'en'}`); const j = await r.json(); box.innerHTML = j.length ? j.map((x, i) => `<button type="button" data-i="${i}">${esc(x.name || x.display_name.split(',')[0])}<small>${esc(x.display_name.split(',').slice(1, 4).join(','))}</small></button>`).join('') : `<div style="padding:12px 16px;color:var(--muted)">${W('No results', 'لا نتائج')}</div>`;
+      $$('#mRes button').forEach(b => b.onclick = () => { const x = j[+b.dataset.i]; box.hidden = true; M.map && M.map.setView([+x.lat, +x.lon], 17); }); } catch (e) { box.innerHTML = `<div style="padding:12px 16px;color:var(--muted)">${W('Search is unavailable', 'البحث غير متاح')}</div>`; } };
+
+  /* ---------- schedule ---------- */
+  function hours(b) { const tx = (b && b.hours && b.hours.en) || ''; const m = tx.match(/(\d{1,2})(?::(\d\d))?\s*(AM|PM)\s*[–-]\s*(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i); const h = (H, Mi, ap) => ((+H % 12) + (/pm/i.test(ap) ? 12 : 0)) * 60 + (+Mi || 0); return m ? [h(m[1], m[2], m[3]), h(m[4], m[5], m[6])] : [8 * 60, 22 * 60]; }
+  function slots(day) { const [o, c] = hours(curBranch() || brOpen()[0]); const now = new Date(); const b = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day); let s = o + 60; if (day === 0) s = Math.max(s, Math.ceil((now.getHours() * 60 + now.getMinutes() + 60) / 30) * 30); const out = []; for (let m = s; m <= c - 30; m += 30) out.push(new Date(b.getFullYear(), b.getMonth(), b.getDate(), Math.floor(m / 60), m % 60).getTime()); return out; }
+  const loc = AR ? 'ar-LB' : 'en-GB';
+  function renderSched() { if (S.day == null) S.day = slots(0).length ? 0 : 1;
+    $('#sDays').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(d => { const dt = new Date(); dt.setDate(dt.getDate() + d); const n = slots(d).length; return `<button type="button" data-d="${d}" class="${S.day === d ? 'on' : ''}" ${n ? '' : 'disabled style="opacity:.4"'}><small>${d === 0 ? W('Today', 'اليوم') : d === 1 ? W('Tomorrow', 'غداً') : dt.toLocaleDateString(loc, { weekday: 'short' })}</small><b>${dt.toLocaleDateString(loc, { day: 'numeric', month: 'short' })}</b></button>`; }).join('');
+    const sl = slots(S.day); $('#sSlots').innerHTML = sl.length ? sl.map(ts => `<button type="button" data-ts="${ts}" class="${S.sched === ts ? 'on' : ''}">${new Date(ts).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</button>`).join('') : `<div style="grid-column:1/-1;color:var(--muted);font-size:13px">${W('No times left this day', 'لا أوقات متاحة في هذا اليوم')}</div>`;
+    $$('#sDays button').forEach(b => b.onclick = () => { S.day = +b.dataset.d; S.sched = null; renderSched(); render(); }); $$('#sSlots button').forEach(b => b.onclick = () => { S.sched = +b.dataset.ts; renderSched(); render(); }); }
+
+  /* ---------- render ---------- */
+  function render() { if (!Q || !D) return;
+    if (!cart().length && !$('#coDone').innerHTML) { $('#coMain').hidden = true; $('#coEmpty').hidden = false; return; }
+    const f = fees(), b = curBranch();
+    // address / zone
+    if (ST === 'lb') {
+      $('#secAddr').hidden = S.type !== 'delivery'; $('#secPick').hidden = S.type !== 'pickup';
+      if (S.type === 'delivery') { const z = $('#zone'); const bb = bestBranch(); const near = S.pin ? brOpen().map(x => ({ x, q: zoneQuote({ lat: S.pin.lat, lng: S.pin.lng, names: S.names || [], area: S.area }, x) })).sort((a, c) => a.q.km - c.q.km)[0] : null;
+        $('#zPlace').textContent = S.names == null ? '…' : (S.place || W('Pinned location', 'موقع محدد'));
+        z.className = 'zone ' + (!S.pin || S.names == null ? '' : bb ? 'ok' : 'bad');
+        $('#zSub').textContent = !S.pin ? '' : S.names == null ? W('Checking the delivery area…', 'نتحقق من منطقة التوصيل…') : bb ? `${W('Delivered from', 'التوصيل من')} ${L(bb.b.name).split(' · ')[0]} · ${bb.q.km.toFixed(1)} km · ${W('delivery', 'التوصيل')} ${fmt(bb.q.fee)} · ${bb.b.eta || ''}` : `${W('Sorry — we don’t deliver here yet', 'عذراً — لا نوصل إلى هنا حالياً')}${near ? ` (${near.q.km.toFixed(1)} km)` : ''}. ${W('You can choose pickup instead.', 'يمكنك اختيار الاستلام من الفرع.')}`;
+        $('#segDelS').textContent = bb ? `${fmt(bb.q.fee)} · ${bb.b.eta || ''}` : W('To your door', 'إلى بابك'); }
+      else { $('#brs').innerHTML = br().map(x => { const ok = x.open && !x.paused; return `<button type="button" data-b="${esc(x.id)}" class="${S.branch === x.id ? 'on' : ''}" ${ok ? '' : 'disabled'}><span class="rd"></span><span><b>${esc(L(x.name))}</b><small>${esc(L(x.area))}</small><small>${ok ? esc(L(x.hours)) : esc(L(x.note) || W('Closed', 'مغلق'))}</small></span></button>`; }).join('');
+        $$('#brs button').forEach(x => x.onclick = () => { S.branch = x.dataset.b; render(); }); }
+      $('#whenEta').textContent = b && b.eta ? (S.type === 'pickup' ? W('Ready in about 20 min', 'جاهز خلال ٢٠ دقيقة تقريباً') : b.eta) : '';
+      $('#sched').hidden = S.when !== 'later';
+    }
+    // DHL box
+    if (ST === 'ww') { const lq = liveShip(); $('#dhlBox').innerHTML = !S.country || $('#wCity').value.trim().length < 2 ? `<div class="dhlq"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.8 3.5 5.6 3.5 8.5s-1 5.7-3.5 8.5c-2.5-2.8-3.5-5.6-3.5-8.5s1-5.7 3.5-8.5z"/></svg>${W('Enter your country and city to see the DHL Express price.', 'أدخل البلد والمدينة لرؤية سعر DHL Express.')}</div>` : DQ.st === 'busy' ? `<div class="dhlq">${W('Getting the live DHL price…', 'نحصل على سعر DHL المباشر…')}</div>` : lq ? `<div class="dhlq ok">DHL Express · ${lq.weight} kg${lq.days ? ' · ' + esc(lq.days) : ''}<b>${fmt(lq.price)}</b></div>` : DQ.st === 'fail' ? `<div class="dhlq bad">${W('DHL could not price this address. Check the city and postcode.', 'لم تتمكن DHL من تسعير هذا العنوان. تحقق من المدينة والرمز البريدي.')}</div>` : ''; }
+    // payments
+    const cardOn = !!D.settings.cardOn; if (ST === 'ww') S.pay = 'card'; else if (!cardOn && S.pay === 'card') S.pay = 'cash';
+    const opts = ST === 'ww' ? ['card'] : (cardOn ? ['cash', 'card'] : ['cash']);
+    $('#pays').innerHTML = opts.map(p => `<button type="button" data-p="${p}" class="${S.pay === p ? 'on' : ''}"><span class="pi">${p === 'cash' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'}</span><span><b>${p === 'cash' ? (S.type === 'pickup' ? W('Cash at pickup', 'نقداً عند الاستلام') : W('Cash on delivery', 'نقداً عند التسليم')) : W('Credit or debit card', 'بطاقة ائتمان أو خصم')}</b><small>${p === 'cash' ? W('Pay when you receive your order', 'ادفع عند استلام طلبك') : W('Secure payment by areeba · 3-D Secure', 'دفع آمن عبر areeba · تحقق البنك')}</small></span>${p === 'card' ? '<span class="cards"><i>VISA</i><i>MC</i></span>' : ''}</button>`).join('');
+    $$('#pays button').forEach(x => x.onclick = () => { S.pay = x.dataset.p; render(); });
+    // summary
+    $('#sumL').innerHTML = cart().map(l => { const it = Q.itemOf(l.id, ST); if (!it) return ''; const im = Q.imgOf(it); return `<div class="sl"><div class="im">${im ? `<img class="${Q.wbc(it)}" src="${esc(im)}" alt="">` : ''}<span class="q">${l.qty}</span></div><div><b>${esc(L(it.name))}</b>${l.opts ? `<small>${esc(l.opts)}</small>` : ''}${l.note ? `<small>“${esc(l.note)}”</small>` : ''}</div><span class="p">${fmt(l.unit * l.qty)}</span></div>`; }).join('');
+    $('#promoF').hidden = !(D.settings.dealsOn && D.livePromos().some(p => p.active));
+    const rows = [[W('Subtotal', 'المجموع الفرعي'), fmt(f.sub)]];
+    if (ST === 'ww') rows.push([`${W('Shipping', 'الشحن')} · DHL${liveShip() ? ' · ' + liveShip().weight + ' kg' : ''}`, liveShip() ? fmt(f.ship) : (DQ.st === 'busy' ? '…' : W('Enter city', 'أدخل المدينة'))]);
+    else if (S.type === 'delivery') rows.push([W('Delivery', 'التوصيل'), bestBranch() ? fmt(f.del) : (S.pin ? '—' : W('Pin your address', 'حدّد عنوانك'))]);
+    else rows.push([W('Pickup', 'الاستلام'), W('Free', 'مجاناً')]);
+    if (f.disc > 0) rows.push([`${W('Discount', 'الخصم')}${S.promo ? ' · ' + esc(S.promo.code) : (S.type === 'delivery' ? ' · ' + W('10% online delivery', '١٠٪ توصيل أونلاين') : '')}`, '−' + fmt(f.disc), 'disc']);
+    rows.push([W('Total', 'المجموع'), f.pending ? '…' : fmt(f.total), 'tot']);
+    $('#tots').innerHTML = rows.map(r => `<div class="${r[2] || ''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+    const mr = minRule(); $('#minW').innerHTML = mr.ok ? '' : `<div class="pmsg">${W('Minimum order', 'الحد الأدنى للطلب')} <b>${fmt(mr.min)}</b> · ${W('add', 'أضف')} <b>${fmt(mr.short)}</b> ${W('more', 'بعد')}</div>`;
+    $('#placeT').textContent = f.pending ? '' : fmt(f.total);
+    $('#secT').textContent = ST === 'ww' ? W('Secure card payment · Visa · Mastercard', 'دفع آمن بالبطاقة · فيزا · ماستركارد') : (S.pay === 'card' ? W('Secure card payment by areeba', 'دفع آمن بالبطاقة عبر areeba') : W('Pay cash when you receive it', 'ادفع نقداً عند الاستلام'));
+    if (!S.busy) $('#place').disabled = !mr.ok;
+  }
+
+  /* ---------- inputs ---------- */
+  $$('.seg2 [data-type]').forEach(x => x.onclick = () => { S.type = x.dataset.type; $$('.seg2 [data-type]').forEach(y => y.classList.toggle('on', y === x)); if (S.type === 'pickup' && !S.branch) S.branch = (brOpen()[0] || {}).id; render(); if (S.type === 'delivery') { initMap(); setTimeout(() => M.map && M.map.invalidateSize(), 50); } });
+  $$('.seg2 [data-when]').forEach(x => x.onclick = () => { S.when = x.dataset.when; $$('.seg2 [data-when]').forEach(y => y.classList.toggle('on', y === x)); if (S.when === 'later') renderSched(); render(); });
+  ['#wCity', '#wPost'].forEach(q => $(q).addEventListener('input', () => { dhlQuote(); render(); }));
+  $('#wCountry').onchange = () => { S.country = $('#wCountry').value || null; $('#wPostF').hidden = !S.country || NO_POSTCODE.includes(S.country); DQ.key = ''; dhlQuote(); render(); };
+  $('#editCart').onclick = () => Q.openCart(ST);
+  $('#promoF').onsubmit = e => { e.preventDefault(); const code = $('#promoIn').value.trim().toUpperCase(); const m = $('#promoMsg'); const p = D.livePromos().find(x => x.active && String(x.code).toUpperCase() === code); m.hidden = false;
+    if (!p) { S.promo = null; m.className = 'pmsg bad'; m.textContent = W('This code is not valid.', 'هذا الرمز غير صالح.'); }
+    else if (sub() < (+p.minOrder || 0)) { S.promo = null; m.className = 'pmsg bad'; m.textContent = `${W('This code needs a minimum order of', 'هذا الرمز يتطلب حداً أدنى')} ${fmt(p.minOrder)}`; }
+    else { S.promo = { code: p.code, type: p.type, value: +p.value, minOrder: +p.minOrder || 0 }; m.className = 'pmsg ok'; m.textContent = `✓ ${p.code} · ${p.type === 'percent' ? p.value + '%' : fmt(p.value)} ${W('off', 'خصم')}`; }
+    render(); };
+  ['#cName', '#cPhone', '#cEmail'].forEach(q => { const k = q.slice(2).toLowerCase(); if (draft[k]) $(q).value = draft[k]; });
+  if (draft.bldg) $('#aBldg').value = draft.bldg; if (draft.floor) $('#aFloor').value = draft.floor; if (draft.note) $('#aNote').value = draft.note;
+  if (draft.ww) { $('#wCity').value = draft.ww.city || ''; $('#wPost').value = draft.ww.post || ''; $('#wStreet').value = draft.ww.street || ''; $('#wBldg').value = draft.ww.bldg || ''; }
+
+  /* ---------- Turnstile ---------- */
+  const TS_KEY = '0x4AAAAAAGbsPauRyrmmBzuT'; const TS = { id: null, tok: null, wait: [] };
+  function tsLoad() { if (window.turnstile) return Promise.resolve(); if (!tsLoad.p) tsLoad.p = new Promise(r => { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); }); return tsLoad.p; }
+  async function tsInit() { await tsLoad(); if (!window.turnstile || TS.id !== null) return; try { TS.id = turnstile.render('#tsBox', { sitekey: TS_KEY, appearance: 'interaction-only', theme: 'light', language: lang, callback: t => { TS.tok = t; TS.wait.splice(0).forEach(f => f(t)); }, 'expired-callback': () => { TS.tok = null; try { turnstile.reset(TS.id); } catch (e) {} }, 'error-callback': () => { TS.tok = null; } }); } catch (e) {} }
+  async function tsToken() { await tsInit(); if (TS.tok) return TS.tok; if (!window.turnstile || TS.id === null) return null; return Promise.race([new Promise(r => TS.wait.push(r)), new Promise(r => setTimeout(() => r(null), 15000))]); }
+  function tsReset() { TS.tok = null; if (window.turnstile && TS.id !== null) try { turnstile.reset(TS.id); } catch (e) {} }
+
+  /* ---------- place the order ---------- */
+  const bad = (sel, msg) => { const f = $(sel); const w = f && f.closest('.fl'); if (w) { w.classList.add('err'); setTimeout(() => w.classList.remove('err'), 2500); } (w || f || $('#place')).scrollIntoView({ behavior: 'smooth', block: 'center' }); if (f && f.focus) setTimeout(() => f.focus({ preventScroll: true }), 300); toast(msg); };
+  $('#place').onclick = async () => { if (S.busy) return;
+    const name = $('#cName').value.trim(), phone = $('#cPhone').value.trim(), email = $('#cEmail').value.trim(); const intl = ST === 'ww';
+    if (intl && !D.settings.intlLive) { const msg = W('Hello Qasr Al Halaweyat, I would like to order for shipping abroad:', 'مرحباً قصر الحلويات، أود طلباً للشحن إلى الخارج:') + '\n' + cart().map(l => { const it = Q.itemOf(l.id, ST); return `${l.qty}× ${it ? L(it.name) : l.id}`; }).join('\n'); toast(W('Online ordering abroad opens very soon — we will confirm on WhatsApp.', 'الطلب من الخارج يُفتح قريباً — سنؤكد عبر واتساب.')); setTimeout(() => window.open('https://wa.me/9613215616?text=' + encodeURIComponent(msg), '_blank'), 500); return; }
+    if (!minRule().ok) { toast(W('Your order is below the minimum.', 'طلبك أقل من الحد الأدنى.')); return; }
+    let sa = null, b = null, bq = null;
+    if (intl) { if (!S.country) return bad('#wCountry', W('Choose your country', 'اختر بلدك')); if ($('#wCity').value.trim().length < 2) return bad('#wCity', W('Enter your city', 'أدخل مدينتك')); if (!$('#wPostF').hidden && !$('#wPost').value.trim()) return bad('#wPost', W('Enter your postcode', 'أدخل الرمز البريدي')); if (!$('#wStreet').value.trim()) return bad('#wStreet', W('Enter your street address', 'أدخل عنوان الشارع')); }
+    else if (S.type === 'delivery') { const bb = bestBranch(); if (!S.pin || S.names == null) { $('#secAddr').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(W('Pin your address on the map', 'حدّد عنوانك على الخريطة')); return; } if (!bb) { $('#secAddr').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(W('We don’t deliver to this location yet — choose pickup or move the pin.', 'لا نوصل إلى هذا الموقع حالياً — اختر الاستلام أو حرّك الدبوس.')); return; } if (!$('#aBldg').value.trim()) return bad('#aBldg', W('Enter your building', 'أدخل اسم البناية')); b = bb.b; bq = bb.q; sa = { lat: S.pin.lat, lng: S.pin.lng, area: S.area, place: S.place, bldg: $('#aBldg').value.trim(), floor: $('#aFloor').value.trim(), note: $('#aNote').value.trim() }; }
+    else { b = br().find(x => x.id === S.branch); if (!b || !b.open || b.paused) { $('#secPick').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(W('Choose a branch', 'اختر الفرع')); return; } }
+    if (!name) return bad('#cName', W('Enter your name', 'أدخل اسمك'));
+    if (phone.replace(/\D/g, '').length < 7) return bad('#cPhone', W('Enter a valid phone number', 'أدخل رقم هاتف صحيح'));
+    if ((intl || email) && !/^\S+@\S+\.\S+$/.test(email)) return bad('#cEmail', W('Enter a valid email', 'أدخل بريداً إلكترونياً صحيحاً'));
+    if (!intl && S.when === 'later' && !S.sched) { $('#sched').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(W('Pick a time', 'اختر الوقت')); return; }
+    const f = fees(); if (intl && !liveShip()) { DQ.key = ''; dhlQuote(); toast(W('Getting the DHL price for your city — try again in a moment.', 'نحسب سعر DHL لمدينتك — حاول بعد لحظة.')); return; }
+    try { localStorage.setItem('qasr_web_contact', JSON.stringify({ name, phone, email, pin: S.pin || draft.pin, bldg: $('#aBldg').value.trim(), floor: $('#aFloor').value.trim(), note: $('#aNote').value.trim(), ww: { city: $('#wCity').value.trim(), post: $('#wPost').value.trim(), street: $('#wStreet').value.trim(), bldg: $('#wBldg').value.trim(), country: S.country } })); } catch (e) {}
+    const ctry = intl ? D.shipCountries().find(c => c.code === S.country) : null;
+    const addr = intl ? [$('#wStreet').value, $('#wBldg').value, ($('#wCity').value + ' ' + $('#wPost').value), L(ctry.name)].map(x => x && x.trim()).filter(Boolean).join(', ') : sa ? [sa.area, sa.place, sa.bldg && ('Bldg ' + sa.bldg), sa.floor && ('Floor ' + sa.floor), sa.note].filter(Boolean).join(', ') : '';
+    const id = 'Q' + String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 10));
+    const lq = intl ? liveShip() : null;
+    const order = { id, ts: Date.now(), status: 'received', branch: intl ? 'intl' : b.id, type: intl ? 'intl' : S.type, country: intl ? S.country : undefined, city: intl ? $('#wCity').value.trim() : undefined, postal: intl ? $('#wPost').value.trim() : undefined, weight: intl ? Math.max(1, Math.ceil(weight())) : undefined,
+      lines: cart().map(l => ({ id: l.id, qty: l.qty, opts: l.opts, sel: l.sel, price: l.unit, note: l.note })), rewards: [], shipQuote: lq || undefined, dhlProduct: lq ? lq.code : undefined,
+      customer: { name, phone, email, address: addr, geo: sa ? { lat: sa.lat, lng: sa.lng } : undefined, area: sa ? sa.area : undefined, zone: bq ? (bq.tier ? 'tier' : (bq.zone || 'other')) : undefined, km: bq ? +bq.km.toFixed(2) : undefined },
+      eta: intl && ctry && ctry.days ? ctry.days + ' ' + W('days', 'أيام') : undefined,
+      notes: [S.when === 'later' && S.sched ? '📅 ' + new Date(S.sched).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '', $('#cNotes').value.trim()].filter(Boolean).join(' — '),
+      when: intl ? 'asap' : S.when, scheduledFor: !intl && S.when === 'later' ? S.sched : undefined,
+      subtotal: f.sub, delivery: intl ? f.ship : f.del, discount: f.disc, total: f.total, pay: S.pay, promo: S.promo ? S.promo.code : undefined, source: 'website', lang };
+    const pb = $('#place'); S.busy = true; pb.disabled = true; const pbH = pb.innerHTML; pb.innerHTML = '<span class="spin"></span>';
+    const res = await D.placeOrder(order, await tsToken()); S.busy = false; pb.disabled = false; pb.innerHTML = pbH; tsReset(); render();
+    if (!res.ok) { toast(res.message === 'offline' ? W('No internet connection — your order was not sent.', 'لا يوجد اتصال — لم يُرسل طلبك.') : (res.message || W('Your order could not be sent. Please try again.', 'تعذّر إرسال طلبك. حاول مجدداً.'))); return; }
+    try { const mine = JSON.parse(localStorage.getItem('qasr_web_orders') || '[]'); mine.unshift({ id, at: Date.now(), total: f.total, st: ST }); localStorage.setItem('qasr_web_orders', JSON.stringify(mine.slice(0, 30))); } catch (e) {}
+    const snap = { order, f, branch: b ? L(b.name) : '', country: ctry ? L(ctry.name) : '', items: cart().map(l => { const it = Q.itemOf(l.id, ST); return `${l.qty} × ${it ? L(it.name) : l.id}${l.opts ? ' (' + l.opts + ')' : ''}`; }) };
+    try { sessionStorage.setItem('qasr_last_order', JSON.stringify(snap)); } catch (e) {}
+    Q.CART[ST].cart = []; Q.save(ST);
+    if (S.pay === 'card') startPay(order, snap); else done(snap, false);
+  };
+
+  /* ---------- card payment (areeba Unified Checkout) ---------- */
+  const PAY = { o: null, snap: null, lib: null };
+  const payMsg = (t, k) => { const m = $('#payMsg'); m.hidden = !t; m.className = 'pmsg ' + (k || ''); m.textContent = t || ''; };
+  const decodeJwt = j => { let p = j.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; return JSON.parse(atob(p)); };
+  async function loadUC(jwt) { const d = decodeJwt(jwt); const c = d.ctx && d.ctx[0] && d.ctx[0].data || {}; if (!c.clientLibrary) throw new Error('clientLibrary'); if (window.VAS && window.VAS.UnifiedCheckout && PAY.lib === c.clientLibrary) return; await new Promise((res, rej) => { const o = $('#ucSdk'); if (o) o.remove(); const sc = document.createElement('script'); sc.id = 'ucSdk'; sc.src = c.clientLibrary; sc.crossOrigin = 'anonymous'; if (c.clientLibraryIntegrity) sc.integrity = c.clientLibraryIntegrity; sc.onload = res; sc.onerror = () => rej(new Error('SDK')); document.head.appendChild(sc); }); PAY.lib = c.clientLibrary; }
+  function startPay(o, snap) { PAY.o = o; PAY.snap = snap; $('#payAmt').textContent = fmt(o.total); $('#paySub').textContent = `${W('Order', 'طلب')} #${o.id}`; $('#payCash').hidden = o.type === 'intl'; $('#pay').classList.add('on'); $('#payBg').classList.add('on'); runPay(); }
+  function why(cj) { const s = String(cj.status || ''), r = String(cj.reason || ''); if (/DECLINED/.test(s) || /DECLINE|INSUFFICIENT|EXPIRED|STOLEN|LOST|CVN|AVS/i.test(r)) return W('Your bank declined this card. Please check the details or try another card.', 'رفض البنك هذه البطاقة. تحقق من البيانات أو جرّب بطاقة أخرى.'); if (/AUTHENTICATION|3DS|PAYER_AUTH/i.test(s + r)) return W('The bank verification (OTP) was not completed. Please try again.', 'لم يكتمل تحقق البنك (OTP). حاول مجدداً.'); return cj.message || cj.error || W('The payment did not go through. Please try again.', 'لم تتم عملية الدفع. حاول مجدداً.'); }
+  async function runPay() { const o = PAY.o; payMsg(''); $('#payRetry').hidden = true; $('#ucSel').innerHTML = ''; $('#ucPay').innerHTML = '<div class="spin"></div>';
+    try { const r = await fetch('/api/pay/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id }) }); const j = await r.json();
+      if (j.paid) return paid();
+      if (j.error === 'priceMismatch') { $('#ucPay').innerHTML = ''; payMsg(o.type === 'intl' ? W('The DHL price changed, so your card was not charged. Please place the order again, or message us on WhatsApp.', 'تغيّر سعر DHL، لذلك لم يُخصم أي مبلغ. أعد الطلب أو راسلنا عبر واتساب.') : W('We could not confirm the prices of this order, so your card was not charged. You can pay cash instead.', 'لم نتمكن من تأكيد الأسعار، لذلك لم يُخصم أي مبلغ. يمكنك الدفع نقداً.'), 'bad'); return; }
+      if (!r.ok || !j.jwt) throw new Error(j.error || ('session ' + r.status));
+      await loadUC(j.jwt); $('#ucPay').innerHTML = ''; const client = await window.VAS.UnifiedCheckout(j.jwt); const co = await client.createCheckout({ autoProcessing: true }); const result = await co.mount({ paymentSelection: '#ucSel', paymentScreen: '#ucPay' });
+      payMsg(W('Confirming your payment…', 'جارٍ تأكيد الدفعة…')); const c = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id, jwt: result }) }); const cj = await c.json();
+      if (cj.ok) paid(); else { payMsg(why(cj), 'bad'); $('#payRetry').hidden = false; $('#ucSel').innerHTML = ''; $('#ucPay').innerHTML = ''; }
+    } catch (e) { console.warn('pay', e); payMsg(W('The secure payment form could not open. Please try again.', 'تعذّر فتح نموذج الدفع الآمن. حاول مجدداً.'), 'bad'); $('#payRetry').hidden = false; $('#ucPay').innerHTML = '';
+      try { const r = await fetch('/api/pay/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id }) }); const j = await r.json(); if (j.paid) paid(); } catch (x) {} } }
+  function closePay() { $('#pay').classList.remove('on'); $('#payBg').classList.remove('on'); }
+  function paid() { closePay(); done(PAY.snap, true); }
+  $('#payRetry').onclick = runPay;
+  $('#payLater').onclick = () => { closePay(); done(PAY.snap, false, true); };
+  $('#payCash').onclick = async () => { const o = PAY.o; try { const r = await fetch('/api/pay/cash', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id, phone: o.customer.phone }) }); const j = await r.json(); if (j.ok) { o.pay = 'cash'; closePay(); done(PAY.snap, false); } else toast(j.error || 'Error'); } catch (e) { toast('Error'); } };
+
+  /* ---------- confirmation ---------- */
+  function done(snap, isPaid, unpaid) { const o = snap.order, f = snap.f, intl = o.type === 'intl';
+    const lead = unpaid ? W('Your order is saved but not paid yet. We will contact you to complete the payment, or you can message us on WhatsApp.', 'طلبك محفوظ لكنه غير مدفوع بعد. سنتواصل معك لإتمام الدفع، أو راسلنا عبر واتساب.')
+      : intl ? W('Your sweets are packed in sealed tins and handed to DHL within 24 hours. We email you the tracking number.', 'تُغلّف حلوياتك في علب محكمة وتُسلّم إلى DHL خلال ٢٤ ساعة، ونرسل لك رقم التتبع بالبريد.')
+      : o.type === 'pickup' ? W('We are preparing your order. We will call or WhatsApp you when it is ready at the branch.', 'نحضّر طلبك الآن، وسنتصل بك أو نراسلك عبر واتساب عندما يجهز في الفرع.')
+      : W('We are preparing your order. Our driver will call you on arrival.', 'نحضّر طلبك الآن، وسيتصل بك السائق عند الوصول.');
+    const where = intl ? `DHL Express · ${esc(snap.country)} · ${esc(o.city || '')}` : o.type === 'pickup' ? `${W('Pickup at', 'استلام من')} ${esc(snap.branch)}` : `${W('Delivery to', 'توصيل إلى')} ${esc(o.customer.area || o.customer.address || '')}`;
+    const wa = 'https://wa.me/9613215616?text=' + encodeURIComponent(W(`Hello, about my order #${o.id}`, `مرحباً، بخصوص طلبي رقم ${o.id}`));
+    $('#coDone').innerHTML = `<div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <h2>${unpaid ? W('Order saved', 'تم حفظ الطلب') : W('Thank you', 'شكراً لك') + (o.customer.name ? ', ' + esc(o.customer.name.split(' ')[0]) : '') + '!'}</h2><p class="lead">${lead}</p>
+      <div class="box"><div class="r"><span>${W('Order number', 'رقم الطلب')}</span><b>#${esc(o.id)}</b></div><div class="r"><span>${W('Items', 'الأصناف')}</span><span style="text-align:end">${snap.items.map(esc).join('<br>')}</span></div><div class="r"><span>${intl ? W('Shipping', 'الشحن') : W('Service', 'الخدمة')}</span><span>${where}</span></div><div class="r"><span>${W('Payment', 'الدفع')}</span><span>${isPaid ? '✓ ' + W('Paid by card', 'مدفوع بالبطاقة') : o.pay === 'card' ? W('Card — not paid yet', 'بطاقة — غير مدفوع بعد') : W('Cash', 'نقداً')}</span></div><div class="r" style="font-size:17px"><span>${W('Total', 'المجموع')}</span><b>${fmt(o.total)}</b></div></div>
+      <div class="acts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="#1FA855"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>${W('Message us on WhatsApp', 'راسلنا عبر واتساب')}</a><a class="btn p" href="/${lang}/${intl ? 'shop' : 'menu'}/">${W('Continue shopping', 'متابعة التسوق')}</a></div>`;
+    $('#coMain').hidden = true; $('#coEmpty').hidden = true; $('#coDone').hidden = false; scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  /* ---------- start ---------- */
+  function boot() { Q = window.QS; if (!Q || !Q.D) return false; D = Q.D; L = Q.L; esc = Q.esc; money = Q.money;
+    if (ST === 'ww' && !$('#wCountry').options.length) { const cs = D.shipCountries().slice().sort((a, b) => L(a.name).localeCompare(L(b.name), lang)); $('#wCountry').innerHTML = `<option value="">${W('Select your country', 'اختر بلدك')}</option>` + cs.map(c => `<option value="${esc(c.code)}">${esc(c.flag || '')} ${esc(L(c.name))}</option>`).join(''); const pre = draft.ww && draft.ww.country; if (pre && cs.some(c => c.code === pre)) { $('#wCountry').value = pre; S.country = pre; } $('#wPostF').hidden = !S.country || NO_POSTCODE.includes(S.country); dhlQuote(); }
+    if (ST === 'lb' && !S.branch) S.branch = (brOpen()[0] || {}).id;
+    render(); if (ST === 'lb') initMap(); tsInit(); return true; }
+  // returning from a hosted payment page (?pay=ok|fail&order=…)
+  const pq = new URLSearchParams(location.search); if (pq.get('pay')) { try { const snap = JSON.parse(sessionStorage.getItem('qasr_last_order') || 'null'); if (snap && snap.order.id === pq.get('order')) { const go = () => { if (!boot()) return setTimeout(go, 100); done(snap, pq.get('pay') === 'ok', pq.get('pay') !== 'ok'); }; go(); return; } } catch (e) {} }
+  const go = () => { if (!boot()) setTimeout(go, 100); }; go();
+  document.addEventListener('qs:change', () => render()); document.addEventListener('qs:data', () => { if (Q) render(); });
+});
+</script>
+</Base>

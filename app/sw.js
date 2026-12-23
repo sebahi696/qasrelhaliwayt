@@ -1,6 +1,6 @@
-// Qasr PWA service worker — cache-first for the app shell & photos, network-first for HTML so updates land.
+// Staff panel service worker (the customer app is parked in /pwa-app) — cache-first for photos, network-first for HTML so updates land.
 const V = 'qasr-v40';
-const SHELL = ['./', './index.html', './admin.html', './config.js', './data.js', './manifest.json', './admin.webmanifest', './img/mark.webp', './img/mark-sm.webp', './img/mark_white.webp', './img/banner.webp', './img/gallery1.webp', './img/gallery2.webp', './img/gallery3.webp'];
+const SHELL = ['./admin.html', './config.js', './data.js', './admin.webmanifest', './img/mark.webp', './img/mark-sm.webp', './img/mark_white.webp', './img/banner.webp', './img/gallery1.webp', './img/gallery2.webp', './img/gallery3.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -8,7 +8,7 @@ self.addEventListener('fetch', e => {
   if (/supabase\.co$|openstreetmap\.org$|cybersource\.com$/.test(u.hostname)) return; // live data / map tiles / payments: never cached
   if (u.origin !== location.origin) { e.respondWith(caches.open(V).then(async c => { const h = await c.match(e.request); const f = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => h); return h || f; })); return; }
   if (e.request.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('.js')) {
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { caches.open(V).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request).then(h => h || caches.match('./index.html'))));
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { caches.open(V).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request).then(h => h || caches.match('./admin.html'))));
     return;
   }
   e.respondWith(caches.match(e.request).then(h => h || fetch(e.request).then(r => { if (r.ok) caches.open(V).then(c => c.put(e.request, r.clone())); return r; })));
