@@ -249,7 +249,7 @@ window.QASR = (function () {
   const fromRow = r => safe({ ...r.data, status: r.status, id: r.id });
   function mergeRows(rows) { (rows || []).forEach(r => { const o = fromRow(r); const i = ORDERS.findIndex(x => x.id === o.id); if (i >= 0) ORDERS[i] = o; else ORDERS.push(o); }); ORDERS.sort((a, b) => b.ts - a.ts); save(KEY, ORDERS); emit(); }
   // Payment links (type 'paylink', made in the panel) live in the orders table but are not food orders.
-  function getOrders() { return ORDERS.filter(o => o.type !== 'paylink'); }
+  function getOrders() { return ORDERS.filter(o => o.type !== 'paylink' && o.status !== 'awaiting_payment'); }   // unpaid card orders stay hidden until paid
   function getPayLinks() { return ORDERS.filter(o => o.type === 'paylink'); }
   function setOrders(o) { ORDERS = o; save(KEY, o); emit(); }
   // Customers place orders through the server (bot check + validation); resolves { ok, message }.

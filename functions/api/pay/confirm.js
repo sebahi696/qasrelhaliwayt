@@ -2,6 +2,7 @@
 import { configured, verifyResultJwt, sbGetOrder, sbPatchOrder, svcHeaders, json } from '../../_lib/cybs.js';
 import { orderEmail, sendMail } from '../../_lib/mail.js';
 import { pushStaff } from '../../_lib/push.js';
+import { releaseOrder } from '../../_lib/release.js';
 
 export async function onRequestPost({ request, env }) {
   if (!configured(env) || !env.SUPABASE_SERVICE_KEY) return json({ error: 'Online payment is not enabled yet.' }, 503);
@@ -23,6 +24,7 @@ export async function onRequestPost({ request, env }) {
   const pay = { checks: { amountOk, refOk, curOk, dupOk }, status, outcome: res.outcome, transactionId: res.id, approvalCode: proc.approvalCode, rrn: proc.retrievalReferenceNumber, responseCode: proc.responseCode, amount: paidAmt, currency: amt.currency, card: det.paymentInformation && det.paymentInformation.card ? { type: det.paymentInformation.card.type, last4: det.paymentInformation.card.suffix } : undefined, error: good ? undefined : reasonOf(res), at: Date.now(), mismatch: good ? undefined : { ok, amountOk, refOk, curOk } };
   const nd = { ...d, paid: good, payRef: good ? res.id : d.payRef, paidAt: good ? Date.now() : d.paidAt, payment: { ...(d.payment || {}), ...pay, attempts: ((d.payment && d.payment.attempts) || 0) + 1 } };
   await sbPatchOrder(env, id, { data: nd });
+  if (good && row.status === 'awaiting_payment') { await releaseOrder(env, id); return json({ ok: true, status, amount: paidAmt, id: res.id }); }   // the new-order alert says it's paid
   if (good) { try { await Promise.all([sendMail(env, { kind: 'shop', ...orderEmail({ ...nd, id }, 'paid') }), pushStaff(env, { title: `💳 Paid · ${id}`, body: `$${(+nd.total || 0).toFixed(2)} received online`, tag: 'paid-' + id }, null, nd.type === 'intl' ? 'intl' : 'lb')]); } catch (e) {} }
   return json({ ok: good, status, amount: paidAmt, id: res.id, reason: good ? undefined : reasonOf(res) });
 }

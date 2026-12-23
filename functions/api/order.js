@@ -3,6 +3,7 @@
 // 3) insert with the service key (anonymous inserts are closed in the database)  4) alert the shop (push + e-mail).
 import { onRequestPost as notify } from './notify.js';
 import { liveCatalog, rewardsUsed, priceCheck } from '../_lib/pricing.js';
+import { AWAIT } from '../_lib/release.js';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } });
 export const onRequestOptions = () => new Response(null, { headers: cors });
@@ -59,8 +60,10 @@ export async function onRequestPost(ctx) {
   const safe = (v, d = 0) => d > 6 ? null : typeof v === 'string' ? v.slice(0, 2000).replace(/[<>"`]/g, ch => SAFE_CH[ch]) : Array.isArray(v) ? v.slice(0, 80).map(x => safe(x, d + 1)) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).slice(0, 80).map(([k, x]) => [String(k).slice(0, 60), safe(x, d + 1)])) : v;
   Object.assign(o, safe(o)); if (Array.isArray(o.lines)) o.lines.forEach(l => { l.qty = Math.max(1, Math.min(200, Math.round(+l.qty) || 1)); l.price = +l.price || 0; });
   const { paid, payRef, paidAt, priceCheck, notifiedAt, history, driverToken, doneAt, dhl, ...clean } = o;
-  const data = { ...clean, rewards: used.map(r => r.id), pointsSpent: cost || undefined, status: 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
-  const row = { id, status: 'received', branch: o.branch, type: o.type, source: o.source === 'website' ? 'website' : 'app',
+  // Card orders (and every order abroad) wait for the payment: hidden from staff until paid — see _lib/release.js
+  const awaitPay = o.pay === 'card' || o.type === 'intl';
+  const data = { ...clean, rewards: used.map(r => r.id), pointsSpent: cost || undefined, status: awaitPay ? AWAIT : 'received', ts: Date.now(), turnstile: ts.off ? 'off' : 'ok' };
+  const row = { id, status: data.status, branch: o.branch, type: o.type, source: o.source === 'website' ? 'website' : 'app',
     customer_phone: String(o.customer.phone).trim().slice(0, 40), customer_name: String(o.customer.name).trim().slice(0, 120), total: Math.round(+o.total * 100) / 100, ts: data.ts, data };
   // price check for every order — card payments are refused on a mismatch later; cash orders get flagged for staff
   if (C) { try { const pc = await priceCheck(env, { ...row, data }); if (!pc.ok) data.priceCheck = { ...pc, charged: row.total, at: Date.now() }; } catch (e) {} }
@@ -78,6 +81,7 @@ export async function onRequestPost(ctx) {
     return J({ error: 'could not save order', detail: (await ins.text()).slice(0, 160) }, 424);
   }
 
+  if (awaitPay) return J({ ok: true, id, ts: data.ts, points, awaitingPayment: true });
   const alert = notify({ request: new Request('https://internal/api/notify', { method: 'POST', body: JSON.stringify({ order: id }) }), env }).catch(() => {});
   if (ctx.waitUntil) ctx.waitUntil(alert); else await alert;
   return J({ ok: true, id, ts: data.ts, points });

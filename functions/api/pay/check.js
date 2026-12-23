@@ -4,6 +4,7 @@
 // carries THIS order's reference, the exact amount in USD, and isn't already used by another order marks it paid.
 // Staff (Authorization: Bearer …) may add {peek:true} to see what areeba holds for an order without changing anything.
 import { configured, cybsFetch, sbGetOrder, sbPatchOrder, svcHeaders, json } from '../../_lib/cybs.js';
+import { releaseOrder } from '../../_lib/release.js';
 import { staffFrom } from '../../_lib/staffauth.js';
 import { orderEmail, sendMail } from '../../_lib/mail.js';
 import { pushStaff } from '../../_lib/push.js';
@@ -39,6 +40,7 @@ export async function onRequestPost({ request, env }) {
   const fresh = await sbGetOrder(env, id); if (fresh && (fresh.data || {}).paid) return json({ ok: true, paid: true, already: true });
   const nd = { ...d, paid: true, payRef: hit.id, paidAt: Date.now(), payment: { ...stamp, status: 'CAPTURED', transactionId: hit.id, amount: hit.amount, currency: hit.currency || 'USD', reconciled: true, checks: { amountOk: true, refOk: true, curOk: true, dupOk: true } } };
   await sbPatchOrder(env, id, { data: nd });
+  if (row.status === 'awaiting_payment') { await releaseOrder(env, id); return json({ ok: true, paid: true, id: hit.id, reconciled: true }); }
   try { await Promise.all([sendMail(env, { kind: 'shop', ...orderEmail({ ...nd, id }, 'paid') }), pushStaff(env, { title: `💳 Paid · ${id}`, body: `$${(+nd.total || 0).toFixed(2)} received online (confirmed with areeba)`, tag: 'paid-' + id }, null, nd.type === 'intl' ? 'intl' : 'lb')]); } catch (e) {}
   return json({ ok: true, paid: true, id: hit.id, reconciled: true });
 }

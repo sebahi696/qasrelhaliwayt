@@ -13,6 +13,7 @@ export async function onRequestPost({ request, env }) {
     : await fetch(`${url}/rest/v1/rpc/my_orders`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) });
   const rows = r.ok ? await r.json() : []; const row = rows[0]; if (!row) return new Response('not found', { status: 404, headers: cors });
   const o = { ...row.data, status: row.status, id: row.id };
+  if (row.status === 'awaiting_payment') return new Response('awaiting payment', { status: 409, headers: cors }); // card orders alert only once paid
   if (Date.now() - (+o.ts || 0) > 15 * 60 * 1000) return new Response('too old', { status: 409, headers: cors }); // only fresh orders trigger alerts
   // once per order: replaying this endpoint must not spam the shop
   const svc = String(env.SUPABASE_SERVICE_KEY || '').replace(/[^\x21-\x7e]/g, '');
