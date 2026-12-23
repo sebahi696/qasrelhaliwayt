@@ -3,8 +3,8 @@ import { t, otherLang, type Lang } from '../i18n';
 import menu from '../data/menu.json';
 import Icon from '../components/Icon.astro';
 import StoreBar from '../components/StoreBar.astro';
-interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean; bare?: boolean; store?: 'lb'|'ww'|'none'|'auto' }
-const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false, bare = false, store = 'auto' } = Astro.props;
+interface Props { lang: Lang; title: string; description: string; path: string; image?: string; jsonld?: any[]; noindex?: boolean; shop?: boolean; bare?: boolean; nofooter?: boolean; store?: 'lb'|'ww'|'none'|'auto' }
+const { lang, title, description, path, image, jsonld = [], noindex = false, shop = false, bare = false, nofooter = false, store = 'auto' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const site = (Astro.site?.toString() || 'https://qasralhalaweyat.com').replace(/\/$/, '');
 const url = (l: Lang, p = path) => `${base}/${l}/${p}`.replace(/\/+/g, '/').replace(/\/?$/, '/');
@@ -313,7 +313,7 @@ html.qs-lock{overflow:hidden}
 
 <slot />
 
-{!bare && <footer><i class="fz" aria-hidden="true"></i>
+{!bare && !nofooter && <footer><i class="fz" aria-hidden="true"></i>
   <div class="wrap ftop">
     <div><a class="flogo" href={url(lang,'')}><img src={`${base}/img/menu/mark_white-sm.webp`} alt="" width="54" height="64"><span><b>Qasr Al Halaweyat</b><small>قصر الحلويات العربية</small></span></a>
       <p class="about">{lang==='ar'?'حلويات عربية على الطريقة الطرابلسية، تُصنع كل صباح في بيروت منذ ١٩٨٠ — توصيل في لبنان وشحن إلى كل العالم.':'Tripoli-style Arabic sweets, made every morning in Beirut since 1980 — delivered across Lebanon and shipped worldwide.'}</p>

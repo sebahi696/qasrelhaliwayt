@@ -8,7 +8,7 @@ import { langs, type Lang } from '../../i18n';
 export function getStaticPaths() { return langs.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 ---
-<Base lang={lang} title={ar ? 'إتمام الطلب' : 'Checkout'} description="" path="checkout" noindex>
+<Base lang={lang} title={ar ? 'إتمام الطلب' : 'Checkout'} description="" path="checkout" noindex nofooter>
 <div class="co-top"><div class="wrap"><a class="co-back" id="coBack" href="#"><Icon n="back" s={16} class="flip" /><span>{ar ? 'متابعة التسوق' : 'Continue shopping'}</span></a><div class="co-ttl"><h1>{ar ? 'إتمام الطلب' : 'Checkout'}</h1><span id="coStore"></span></div><div class="co-lock"><Icon n="shield" s={15} />{ar ? 'دفع آمن' : 'Secure checkout'}</div></div></div>
 
 <button class="msum" id="mSum" type="button"><span class="msum-l"><Icon n="bag" s={18} /><b id="mSumN"></b></span><span class="msum-r"><b id="mSumT"></b><i id="mSumI">{ar ? 'عرض' : 'Show'}</i></span></button>
@@ -79,6 +79,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 </div>
 <div class="mbar" id="mBar"><div><small id="mBarL">{ar ? 'المجموع' : 'Total'}</small><b id="mBarT"></b></div><button class="btn p" type="button" id="mBarBtn"></button></div>
 
+<div class="co-foot"><div class="wrap"><div class="cf-l"><Icon n="shield" s={16} /><span>{ar ? 'دفع آمن عبر areeba · بياناتك محمية' : 'Secure payment by areeba · your details are protected'}</span></div><div class="cf-r"><a href="https://wa.me/9613215616" target="_blank" rel="noopener"><Icon n="wa" s={15} />{ar ? 'تحتاج مساعدة؟' : 'Need help?'}</a><a href={`/${lang}/terms/`}>{ar ? 'الشروط' : 'Terms'}</a><a href={`/${lang}/refunds/`}>{ar ? 'الاسترداد' : 'Refunds'}</a><a href={`/${lang}/privacy/`}>{ar ? 'الخصوصية' : 'Privacy'}</a></div></div></div>
 <div class="wrap co-empty" id="coEmpty" hidden><h2>{ar ? 'سلتك فارغة' : 'Your cart is empty'}</h2><p>{ar ? 'أضف بعض الحلويات ثم عد إلى هنا.' : 'Add a few sweets, then come back here.'}</p><div class="row" style="justify-content:center"><a class="btn p" href={`/${lang}/menu/`}>{ar ? 'متجر لبنان' : 'Lebanon store'}</a><a class="btn o" href={`/${lang}/shop/`}>{ar ? 'إلى كل العالم' : 'Worldwide shop'}</a></div></div>
 <div class="wrap co-done" id="coDone" hidden></div>
 
@@ -93,7 +94,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 .co-back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--indigo);font-weight:700;font-size:13.5px}
 .co-ttl{margin-inline:auto;text-align:center} .co-ttl h1{font-family:var(--display);font-weight:600;font-size:30px;margin:0;line-height:1} [dir=rtl] .co-ttl h1{font-family:var(--ar);font-size:24px} .co-ttl span{font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:.14em;text-transform:uppercase} [dir=rtl] .co-ttl span{letter-spacing:0}
 .co-lock{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#4E7656}
-.co-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:start;padding-top:30px;max-width:1080px}
+.co-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:start;padding-top:30px;max-width:1080px;min-height:calc(100vh - 330px)}
 .co-l{display:grid;gap:30px}
 .blk{display:grid;gap:12px}
 .blk .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -203,7 +204,7 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 /* phone layout: collapsed summary on top, sticky pay bar at the bottom */
 .msum,.mbar{display:none}
 @media (max-width:960px){
- .co-grid{grid-template-columns:1fr;gap:28px;padding-top:18px;padding-bottom:110px}
+ .co-grid{grid-template-columns:1fr;gap:28px;padding-top:18px;padding-bottom:0}
  .co-r{position:static;order:2} .co-r .place,.co-r .osec{display:none}
  .msum{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 20px;background:#F6EFE3;border-bottom:1px solid var(--line);color:var(--ink)}
  .msum-l,.msum-r{display:flex;align-items:center;gap:10px} .msum-l .ic{color:var(--gold-deep)} .msum b{font-size:14px} .msum i{font-style:normal;font-size:12.5px;font-weight:800;color:var(--indigo);text-decoration:underline}
@@ -213,6 +214,8 @@ const lang = Astro.params.lang as Lang; const ar = lang === 'ar';
 }
 @media (max-width:960px){.fl input,.fl select,.fl textarea,.promo input,.msearch input{font-size:16px}} html,body{overflow-x:clip}
 @media (max-width:700px){.co-lock{display:none}.co-back span{display:none}.co-ttl h1{font-size:25px}.co-top .wrap{min-height:62px}}
+.co-foot{margin-top:48px;border-top:1px solid var(--line);background:#fff} .co-foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;min-height:64px;padding-top:14px;padding-bottom:14px;max-width:1080px} .cf-l{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#4E7656} .cf-r{display:flex;gap:18px;flex-wrap:wrap} .cf-r a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none} .cf-r a:hover{color:var(--indigo)} .cf-r .ic{color:#1FA855} body:has(#coDone:not([hidden])) .co-foot{margin-top:60px}
+@media (max-width:960px){.co-foot{margin-top:8px;padding-bottom:calc(84px + env(safe-area-inset-bottom))} .co-foot .wrap{justify-content:center;text-align:center}}
 .co-empty{text-align:center;padding:90px 0} .co-empty h2{font-family:var(--display);font-size:40px;font-weight:600;margin:0 0 8px} .co-empty p{color:var(--muted);margin:0 0 24px}
 .co-done{max-width:640px;padding-top:50px;text-align:center}
 .co-done .ckb{width:84px;height:84px;border-radius:50%;margin:0 auto 22px;display:grid;place-items:center;background:var(--indigo);color:var(--gold2);box-shadow:0 0 0 10px var(--gold-soft);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
