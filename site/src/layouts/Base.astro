@@ -77,7 +77,7 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
  .mnav{display:block;position:absolute;top:100%;left:0;right:0;background:var(--indigo-deep);max-height:0;overflow:hidden;transition:max-height .35s} .mnav.open{max-height:80vh;overflow:auto} .mnav a{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;color:var(--ivory);text-decoration:none;font-family:var(--display);font-size:24px;font-weight:600;border-bottom:1px solid rgba(243,220,154,.15)} [dir=rtl] .mnav a{font-family:var(--ar);font-size:20px} .mnav a::after{content:"›";color:var(--gold2);font-family:var(--body);font-size:22px} [dir=rtl] .mnav a::after{content:"‹"} .mnav a.cta{background:var(--gold2);color:var(--indigo-deep);font-family:var(--body);font-size:16px;font-weight:800}}
 @media (max-width:1060px){.hb .mz{width:96px;background-size:auto 200%}}
 .drawer-bg{position:fixed;inset:0;background:rgba(20,24,40,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s} .drawer-bg.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--ivory);z-index:41;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column} [dir=rtl] .drawer{transform:translateX(-100%)} .drawer.on{transform:none}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(420px,100%);background:var(--ivory);z-index:41;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column} [dir=rtl] .drawer{transform:translateX(-100%)} .drawer.on{transform:none}
 .drawer .dh{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)} .drawer .dh h3{margin:0;font-size:22px;flex:1} .drawer .dl{flex:1;overflow:auto;padding:10px 20px}
 .drawer .df{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
 .cl{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center} .cl img{width:58px;height:58px;border-radius:12px;object-fit:cover} .cl .n{font-weight:800;font-size:14px} .cl .s{font-size:12px;color:var(--muted)} .cl .q{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;height:34px;background:var(--paper)} .cl .q button{width:32px;height:100%;font-weight:700} .cl .q span{min-width:22px;text-align:center;font-weight:800;font-size:14px}
@@ -139,7 +139,7 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
 .pcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)} .pcard .ph img.wb{object-fit:contain;padding:7%}
 .pcard:hover .ph img{transform:scale(1.05)}
 .pcard .ph .e{display:grid;place-items:center;height:100%;color:var(--gold)}
-.pcard .ph .tag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.pcard .ph .tag{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
 .pcard .b{padding:16px 2px 0;display:flex;flex-direction:column;gap:5px}
 .pcard .n{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.15;color:var(--ink)} [dir=rtl] .pcard .n{font-family:var(--ar);font-size:18px;font-weight:600}
 .pcard .d{font-size:13.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -187,7 +187,7 @@ nav.main a:hover::after,nav.main a[aria-current]::after{transform:none} nav.main
 /* footer */
 footer{position:relative;background:var(--indigo-deep);color:rgba(251,246,236,.72);margin-top:120px;overflow:hidden}
 footer::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold2) 50%,var(--gold) 82%,transparent)}
-footer .fz{position:absolute;top:0;inset-inline-end:0;width:320px;height:100%;background:url(/img/menu/hdr-r.webp) left top/auto 460px no-repeat;opacity:.07;pointer-events:none;-webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent)}
+footer .fz{position:absolute;top:0;right:0;width:320px;height:100%;background:url(/img/menu/hdr-r.webp) left top/auto 460px no-repeat;opacity:.07;pointer-events:none;-webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent)}
 footer .ftop{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:40px;padding-top:80px;padding-bottom:50px}
 footer .flogo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ivory)} footer .flogo img{height:64px;width:auto} footer .flogo b{display:block;font-family:var(--display);font-weight:600;font-size:24px;line-height:1.1} footer .flogo small{display:block;font-family:var(--ar);color:var(--gold2);font-size:14px}
 footer .about{font-size:14px;line-height:1.7;margin:18px 0 22px;max-width:36ch}
@@ -209,7 +209,7 @@ footer .pay{display:flex;gap:8px;align-items:center} footer .pay span{border:1px
 .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .bc{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 28px 28px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .3s,transform .3s}
 .bc:hover{box-shadow:0 24px 50px rgba(90,30,34,.09);transform:translateY(-3px)}
-.bc .num{position:absolute;top:24px;inset-inline-end:26px;font-family:var(--display);font-size:42px;color:rgba(176,140,46,.35);line-height:1}
+.bc .num{position:absolute;top:24px;right:26px;font-family:var(--display);font-size:42px;color:rgba(176,140,46,.35);line-height:1}
 .bc h3{margin:0 0 4px;font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1} [dir=rtl] .bc h3{font-family:var(--ar);font-size:22px}
 .bc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .bc.soon{background:transparent;border-style:dashed} .bc.soon h3{color:var(--muted)}
@@ -240,7 +240,7 @@ html.qs-lock{overflow:hidden}
 .qs-x{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--ink);flex:none}
 .qs-opt{visibility:hidden;position:fixed;left:50%;top:50%;width:min(900px,calc(100% - 28px));max-height:calc(100% - 36px);overflow:auto;transform:translate(-50%,-46%);opacity:0;pointer-events:none;background:var(--ivory);border-radius:26px;z-index:61;transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1);box-shadow:0 40px 100px rgba(0,0,0,.3)}
 .qs-opt.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;visibility:visible}
-.qs-opt>.qs-x{position:absolute;top:14px;inset-inline-end:14px;z-index:2}
+.qs-opt>.qs-x{position:absolute;top:14px;right:14px;z-index:2}
 #qsOptIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
 .qo-ph{position:relative;background:#fff;min-height:420px;border-radius:26px 0 0 26px;overflow:hidden} [dir=rtl] .qo-ph{border-radius:0 26px 26px 0}
 .qo-ph>img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0} .qo-ph>img.wb{object-fit:contain;padding:8%}
@@ -261,7 +261,7 @@ html.qs-lock{overflow:hidden}
 .qo-q{flex:none;display:flex;align-items:center;border:1px solid rgba(90,30,34,.22);border-radius:999px;height:50px;padding:0 4px;background:#fff} .qo-q button{width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--indigo)} .qo-q b{min-width:26px;text-align:center}
 .qo-a{flex:1;min-width:0;height:50px;justify-content:space-between;padding:0 18px;gap:8px}
 @media (max-width:720px){.qs-opt.on{transform:none} .qs-opt{top:auto;bottom:0;left:0;right:0;width:100%;max-height:92vh;transform:translateY(100%);border-radius:24px 24px 0 0} .qs-opt.on{transform:none} #qsOptIn{grid-template-columns:minmax(0,1fr)} .qo-ph{min-height:0;aspect-ratio:16/10;width:100%;border-radius:24px 24px 0 0!important} .qo-tx{padding:20px 18px calc(18px + env(safe-area-inset-bottom))} .qo-tx h3{font-size:28px} .qo-row{position:sticky;bottom:0;background:var(--ivory);padding-bottom:4px}}
-.qs-cd{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100%);background:var(--ivory);z-index:62;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s linear .45s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.15)}
+.qs-cd{position:fixed;top:0;bottom:0;right:0;width:min(440px,100%);background:var(--ivory);z-index:62;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s linear .45s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.15)}
 [dir=rtl] .qs-cd{transform:translateX(-105%)} .qs-cd.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)} body{overflow-x:clip}
 .qs-cd header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
 .qs-cd h3{font-family:var(--display);font-weight:600;font-size:28px;margin:0;line-height:1} [dir=rtl] .qs-cd h3{font-family:var(--ar);font-size:22px} .qs-cd header small{color:var(--gold-deep);font-weight:700;font-size:12px}
@@ -287,7 +287,22 @@ html.qs-lock{overflow:hidden}
 .qs-bump{animation:qsb .5s} @keyframes qsb{40%{transform:scale(1.08)}}
 .pcard .add{cursor:pointer} button.add{border:1px solid rgba(176,140,46,.55);background:transparent}
 
+
+/* robustness on every phone (older Android browsers, big system font sizes) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports not (overflow-x:clip){html,body{overflow-x:hidden}}
+img,svg,video{max-width:100%}
+@media (max-width:420px){.btn{white-space:normal;height:auto;min-height:46px;padding-top:10px;padding-bottom:10px;text-align:center;line-height:1.2}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* RTL side positions (physical, works on older Android browsers) */
+[dir=rtl] .drawer{right:auto;left:0}
+[dir=rtl] .pcard .ph .tag{left:auto;right:12px}
+[dir=rtl] footer .fz{right:auto;left:0}
+[dir=rtl] .bc .num{right:auto;left:26px}
+[dir=rtl] .qs-opt>.qs-x{right:auto;left:14px}
+[dir=rtl] .qs-cd{right:auto;left:0}
 </style>
 </head>
 <body data-lang={lang} data-base={base} data-wa={wa} class={bare ? "bare" : undefined}>
